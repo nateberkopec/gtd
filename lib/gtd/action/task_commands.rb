@@ -14,6 +14,8 @@ module GTD
         payload = { content: options[:text] }
         payload[:priority] = options[:priority] || 2
         payload[:due_string] = options[:date] if options[:date]
+        payload[:description] = options[:description] if options[:description]
+        payload[:parent_id] = options[:parent_id] if options[:parent_id]
 
         if options[:project]
           proj_id = @api.lookup_project_id(options[:project])
@@ -35,7 +37,6 @@ module GTD
         end
 
         response = @api.post('tasks', payload)
-        sync_todoist
 
         if response && response['id']
           puts "#{response['id']} #{options[:text]}"
@@ -50,6 +51,7 @@ module GTD
         update_payload = {}
         update_payload[:content] = options[:text] if options[:text]
         update_payload[:priority] = options[:priority] if options[:priority]
+        update_payload[:description] = options[:description] if options[:description]
 
         if options[:date]
           update_payload[:due_string] = options[:date]
@@ -92,15 +94,48 @@ module GTD
           @api.sync_command(uuid, 'item_move', args)
         end
 
-        sync_todoist
         puts @api.task_url(options[:id])
+        0
+      end
+
+      def reopen_task
+        task_id = @positional_args[0] || @options[:id]
+        raise ArgumentError, 'task ID required for reopen command' unless task_id
+
+        @api.post("tasks/#{task_id}/reopen")
+        puts @api.task_url(task_id)
+        0
+      end
+
+      def show_task
+        task_id = @positional_args[0] || @options[:id]
+        raise ArgumentError, 'task ID required for show command' unless task_id
+
+        task = @api.get("tasks/#{task_id}")
+        print_task_detail(task)
         0
       end
 
       private
 
-      def sync_todoist
-        system('todoist', 'sync')
+      def print_task_line(task)
+        parts = ["#{task['id']} [P#{task['priority']}] #{task['content']}"]
+        parts << "  (due: #{task.dig('due', 'string')})" if task['due']
+        parts << "  [@#{task['labels'].join(', @')}]" if task['labels'] && !task['labels'].empty?
+        puts parts.join
+      end
+
+      def print_task_detail(task)
+        puts "ID:          #{task['id']}"
+        puts "Content:     #{task['content']}"
+        puts "Description: #{task['description']}" if task['description'] && !task['description'].empty?
+        puts "Project:     #{task['project_id']}"
+        puts "Section:     #{task['section_id']}" if task['section_id']
+        puts "Parent:      #{task['parent_id']}" if task['parent_id']
+        puts "Priority:    #{task['priority']}"
+        puts "Due:         #{task.dig('due', 'string')}" if task['due']
+        puts "Labels:      #{task['labels'].join(', ')}" if task['labels'] && !task['labels'].empty?
+        puts "URL:         #{task['url']}"
       end
     end
   end

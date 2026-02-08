@@ -7,6 +7,15 @@ module GTD
         0
       end
 
+      def show_project
+        project_id = @positional_args[0] || @options[:id]
+        raise ArgumentError, 'project ID required for project-show command' unless project_id
+
+        project = @api.get("projects/#{project_id}")
+        print_project_detail(project)
+        0
+      end
+
       def add_project(options)
         raise ArgumentError, '--name required for project-add command' unless options[:name]
 
@@ -14,7 +23,6 @@ module GTD
         payload[:parent_id] = options[:parent_id] if options[:parent_id]
 
         response = @api.post('projects', payload)
-        sync_todoist
 
         if response && response['id']
           puts @api.project_url(response['id'])
@@ -28,7 +36,6 @@ module GTD
 
         payload = { name: options[:name] }
         @api.post("projects/#{options[:id]}", payload)
-        sync_todoist
         puts @api.project_url(options[:id])
         0
       end
@@ -38,7 +45,6 @@ module GTD
 
         deleted_id = options[:id]
         @api.delete("projects/#{options[:id]}")
-        sync_todoist
         puts "Deleted project: #{deleted_id}"
         0
       end
@@ -57,8 +63,12 @@ module GTD
           end
       end
 
-      def sync_todoist
-        system('todoist', 'sync')
+      def print_project_detail(project)
+        puts "ID:     #{project['id']}"
+        puts "Name:   #{project['name']}"
+        puts "Parent: #{project['parent_id']}" if project['parent_id']
+        puts "Color:  #{project['color']}" if project['color']
+        puts "URL:    #{project['url']}"
       end
     end
   end

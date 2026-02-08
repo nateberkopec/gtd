@@ -27,26 +27,20 @@ class GTD::Action::CLITest < Minitest::Test
 
   def test_add_requires_text
     cli = GTD::Action::CLI.new(['add'])
-    cli.stub :sync_todoist, true do
-      error = assert_raises(ArgumentError) { cli.run }
-      assert_match /--text required/, error.message
-    end
+    error = assert_raises(ArgumentError) { cli.run }
+    assert_match /--text required/, error.message
   end
 
   def test_add_requires_project
     cli = GTD::Action::CLI.new(['add', '--text', 'Test task'])
-    cli.stub :sync_todoist, true do
-      error = assert_raises(ArgumentError) { cli.run }
-      assert_match /--project required/, error.message
-    end
+    error = assert_raises(ArgumentError) { cli.run }
+    assert_match /--project required/, error.message
   end
 
   def test_add_requires_labels_unless_forced
     cli = GTD::Action::CLI.new(['add', '--text', 'Test task', '--project', 'Work'])
-    cli.stub :sync_todoist, true do
-      error = assert_raises(ArgumentError) { cli.run }
-      assert_match /context labels/, error.message
-    end
+    error = assert_raises(ArgumentError) { cli.run }
+    assert_match /context labels/, error.message
   end
 
   def test_add_with_force_skips_label_check
@@ -55,13 +49,10 @@ class GTD::Action::CLITest < Minitest::Test
     api_mock.expect :post, { 'id' => '123' }, ['tasks', Hash]
     api_mock.expect :task_url, 'https://todoist.com/showTask?id=123', ['123']
 
-    cli = nil
     GTD::Action::ApiClient.stub :new, api_mock do
       cli = GTD::Action::CLI.new(['add', '--text', 'Test task', '--project', 'Work', '--force'])
-      cli.stub :sync_todoist, true do
-        output = capture_io { cli.run }.first
-        assert_match /123 Test task/, output
-      end
+      output = capture_io { cli.run }.first
+      assert_match /123 Test task/, output
     end
 
     api_mock.verify
@@ -69,45 +60,33 @@ class GTD::Action::CLITest < Minitest::Test
 
   def test_complete_requires_id
     cli = GTD::Action::CLI.new(['complete'])
-    cli.stub :sync_todoist, true do
-      error = assert_raises(ArgumentError) { cli.run }
-      assert_match /task ID required/, error.message
-    end
+    error = assert_raises(ArgumentError) { cli.run }
+    assert_match /task ID required/, error.message
   end
 
   def test_complete_accepts_positional_id
-    cli = GTD::Action::CLI.new(['complete', '12345'])
-
     api_mock = Minitest::Mock.new
+    api_mock.expect :post, nil, ['tasks/12345/close']
     api_mock.expect :task_url, 'https://todoist.com/showTask?id=12345', ['12345']
 
-    cli.stub :sync_todoist, true do
-      cli.stub :system, true do
-        GTD::Action::ApiClient.stub :new, api_mock do
-          cli = GTD::Action::CLI.new(['complete', '12345'])
-          output = capture_io { cli.run }.first
-          assert_match /12345/, output
-        end
-      end
+    GTD::Action::ApiClient.stub :new, api_mock do
+      cli = GTD::Action::CLI.new(['complete', '12345'])
+      output = capture_io { cli.run }.first
+      assert_match /12345/, output
     end
 
     api_mock.verify
   end
 
   def test_complete_accepts_flag_id
-    cli = GTD::Action::CLI.new(['complete', '--id', '12345'])
-
     api_mock = Minitest::Mock.new
+    api_mock.expect :post, nil, ['tasks/12345/close']
     api_mock.expect :task_url, 'https://todoist.com/showTask?id=12345', ['12345']
 
-    cli.stub :sync_todoist, true do
-      cli.stub :system, true do
-        GTD::Action::ApiClient.stub :new, api_mock do
-          cli = GTD::Action::CLI.new(['complete', '--id', '12345'])
-          output = capture_io { cli.run }.first
-          assert_match /12345/, output
-        end
-      end
+    GTD::Action::ApiClient.stub :new, api_mock do
+      cli = GTD::Action::CLI.new(['complete', '--id', '12345'])
+      output = capture_io { cli.run }.first
+      assert_match /12345/, output
     end
 
     api_mock.verify
@@ -115,50 +94,52 @@ class GTD::Action::CLITest < Minitest::Test
 
   def test_delete_requires_id
     cli = GTD::Action::CLI.new(['delete'])
-    cli.stub :sync_todoist, true do
-      error = assert_raises(ArgumentError) { cli.run }
-      assert_match /--id required/, error.message
+    error = assert_raises(ArgumentError) { cli.run }
+    assert_match /--id required/, error.message
+  end
+
+  def test_delete_calls_api
+    api_mock = Minitest::Mock.new
+    api_mock.expect :delete, nil, ['tasks/999']
+    api_mock.expect :task_url, 'https://todoist.com/showTask?id=999', ['999']
+
+    GTD::Action::ApiClient.stub :new, api_mock do
+      cli = GTD::Action::CLI.new(['delete', '--id', '999'])
+      output = capture_io { cli.run }.first
+      assert_match /999/, output
     end
+
+    api_mock.verify
   end
 
   def test_modify_requires_id
     cli = GTD::Action::CLI.new(['modify', '--text', 'New text'])
-    cli.stub :sync_todoist, true do
-      error = assert_raises(ArgumentError) { cli.run }
-      assert_match /--id required/, error.message
-    end
+    error = assert_raises(ArgumentError) { cli.run }
+    assert_match /--id required/, error.message
   end
 
   def test_modify_requires_changes
     cli = GTD::Action::CLI.new(['modify', '--id', '123'])
-    cli.stub :sync_todoist, true do
-      error = assert_raises(ArgumentError) { cli.run }
-      assert_match /no changes specified/, error.message
-    end
+    error = assert_raises(ArgumentError) { cli.run }
+    assert_match /no changes specified/, error.message
   end
 
   def test_project_add_requires_name
     cli = GTD::Action::CLI.new(['project-add'])
-    cli.stub :sync_todoist, true do
-      error = assert_raises(ArgumentError) { cli.run }
-      assert_match /--name required/, error.message
-    end
+    error = assert_raises(ArgumentError) { cli.run }
+    assert_match /--name required/, error.message
   end
 
   def test_section_list_requires_project
     cli = GTD::Action::CLI.new(['section-list'])
-    cli.stub :sync_todoist, true do
-      error = assert_raises(ArgumentError) { cli.run }
-      assert_match /--project required/, error.message
-    end
+    error = assert_raises(ArgumentError) { cli.run }
+    assert_match /--project required/, error.message
   end
 
   def test_label_add_requires_name
     cli = GTD::Action::CLI.new(['label-add'])
-    cli.stub :sync_todoist, true do
-      error = assert_raises(ArgumentError) { cli.run }
-      assert_match /--name required/, error.message
-    end
+    error = assert_raises(ArgumentError) { cli.run }
+    assert_match /--name required/, error.message
   end
 
   def test_parse_flags_correctly
@@ -202,5 +183,352 @@ class GTD::Action::CLITest < Minitest::Test
     assert_equal 'Project', options[:project]
     assert_equal 'Section', options[:section]
     assert_equal 'label', options[:labels]
+  end
+
+  def test_parse_description_flag
+    cli = GTD::Action::CLI.new(['add', '--description', 'Some notes'])
+    options = cli.instance_variable_get(:@options)
+    assert_equal 'Some notes', options[:description]
+  end
+
+  def test_parse_description_short_flag
+    cli = GTD::Action::CLI.new(['add', '-D', 'Some notes'])
+    options = cli.instance_variable_get(:@options)
+    assert_equal 'Some notes', options[:description]
+  end
+
+  def test_parse_parent_flag
+    cli = GTD::Action::CLI.new(['add', '--parent', '999'])
+    options = cli.instance_variable_get(:@options)
+    assert_equal '999', options[:parent_id]
+  end
+
+  def test_parse_parent_short_flag
+    cli = GTD::Action::CLI.new(['add', '-R', '999'])
+    options = cli.instance_variable_get(:@options)
+    assert_equal '999', options[:parent_id]
+  end
+
+  def test_parse_limit_flag
+    cli = GTD::Action::CLI.new(['completed', '--limit', '10'])
+    options = cli.instance_variable_get(:@options)
+    assert_equal 10, options[:limit]
+  end
+
+  def test_parse_limit_short_flag
+    cli = GTD::Action::CLI.new(['completed', '-L', '5'])
+    options = cli.instance_variable_get(:@options)
+    assert_equal 5, options[:limit]
+  end
+
+  def test_reopen_requires_id
+    cli = GTD::Action::CLI.new(['reopen'])
+    error = assert_raises(ArgumentError) { cli.run }
+    assert_match /task ID required/, error.message
+  end
+
+  def test_reopen_accepts_positional_id
+    api_mock = Minitest::Mock.new
+    api_mock.expect :post, nil, ['tasks/123/reopen']
+    api_mock.expect :task_url, 'https://todoist.com/showTask?id=123', ['123']
+
+    GTD::Action::ApiClient.stub :new, api_mock do
+      cli = GTD::Action::CLI.new(['reopen', '123'])
+      output = capture_io { cli.run }.first
+      assert_match /123/, output
+    end
+
+    api_mock.verify
+  end
+
+  def test_uncomplete_alias_works
+    cli = GTD::Action::CLI.new(['uncomplete'])
+    error = assert_raises(ArgumentError) { cli.run }
+    assert_match /task ID required/, error.message
+  end
+
+  def test_show_requires_id
+    cli = GTD::Action::CLI.new(['show'])
+    error = assert_raises(ArgumentError) { cli.run }
+    assert_match /task ID required/, error.message
+  end
+
+  def test_show_displays_task_detail
+    task_data = {
+      'id' => '123',
+      'content' => 'Buy milk',
+      'description' => 'Whole milk from store',
+      'project_id' => '456',
+      'priority' => 2,
+      'labels' => ['errands'],
+      'url' => 'https://todoist.com/showTask?id=123'
+    }
+
+    api_mock = Minitest::Mock.new
+    api_mock.expect :get, task_data, ['tasks/123']
+
+    GTD::Action::ApiClient.stub :new, api_mock do
+      cli = GTD::Action::CLI.new(['show', '123'])
+      output = capture_io { cli.run }.first
+      assert_match /ID:.*123/, output
+      assert_match /Content:.*Buy milk/, output
+      assert_match /Description:.*Whole milk/, output
+      assert_match /Labels:.*errands/, output
+    end
+
+    api_mock.verify
+  end
+
+  def test_project_show_requires_id
+    cli = GTD::Action::CLI.new(['project-show'])
+    error = assert_raises(ArgumentError) { cli.run }
+    assert_match /project ID required/, error.message
+  end
+
+  def test_project_show_displays_detail
+    project_data = {
+      'id' => '456',
+      'name' => 'Work',
+      'color' => 'blue',
+      'url' => 'https://todoist.com/showProject?id=456'
+    }
+
+    api_mock = Minitest::Mock.new
+    api_mock.expect :get, project_data, ['projects/456']
+
+    GTD::Action::ApiClient.stub :new, api_mock do
+      cli = GTD::Action::CLI.new(['project-show', '456'])
+      output = capture_io { cli.run }.first
+      assert_match /ID:.*456/, output
+      assert_match /Name:.*Work/, output
+    end
+
+    api_mock.verify
+  end
+
+  def test_task_comments_requires_id
+    cli = GTD::Action::CLI.new(['task-comments'])
+    error = assert_raises(ArgumentError) { cli.run }
+    assert_match /--id required/, error.message
+  end
+
+  def test_project_comments_requires_id
+    cli = GTD::Action::CLI.new(['project-comments'])
+    error = assert_raises(ArgumentError) { cli.run }
+    assert_match /--id required/, error.message
+  end
+
+  def test_task_comment_add_requires_id
+    cli = GTD::Action::CLI.new(['task-comment-add', '--text', 'Note'])
+    error = assert_raises(ArgumentError) { cli.run }
+    assert_match /--id required/, error.message
+  end
+
+  def test_task_comment_add_requires_text
+    cli = GTD::Action::CLI.new(['task-comment-add', '--id', '123'])
+    error = assert_raises(ArgumentError) { cli.run }
+    assert_match /--text required/, error.message
+  end
+
+  def test_project_comment_add_requires_id
+    cli = GTD::Action::CLI.new(['project-comment-add', '--text', 'Note'])
+    error = assert_raises(ArgumentError) { cli.run }
+    assert_match /--id required/, error.message
+  end
+
+  def test_project_comment_add_requires_text
+    cli = GTD::Action::CLI.new(['project-comment-add', '--id', '123'])
+    error = assert_raises(ArgumentError) { cli.run }
+    assert_match /--text required/, error.message
+  end
+
+  def test_comment_delete_requires_id
+    cli = GTD::Action::CLI.new(['comment-delete'])
+    error = assert_raises(ArgumentError) { cli.run }
+    assert_match /--id required/, error.message
+  end
+
+  def test_task_comments_lists_comments
+    comments = [
+      { 'id' => 'c1', 'posted_at' => '2025-01-01T00:00:00Z', 'content' => 'First note' },
+      { 'id' => 'c2', 'posted_at' => '2025-01-02T00:00:00Z', 'content' => 'Second note' }
+    ]
+
+    api_mock = Minitest::Mock.new
+    api_mock.expect :get, comments, ['comments?task_id=123']
+
+    GTD::Action::ApiClient.stub :new, api_mock do
+      cli = GTD::Action::CLI.new(['task-comments', '--id', '123'])
+      output = capture_io { cli.run }.first
+      assert_match /c1.*First note/, output
+      assert_match /c2.*Second note/, output
+    end
+
+    api_mock.verify
+  end
+
+  def test_comment_delete_outputs_id
+    api_mock = Minitest::Mock.new
+    api_mock.expect :delete, nil, ['comments/c1']
+
+    GTD::Action::ApiClient.stub :new, api_mock do
+      cli = GTD::Action::CLI.new(['comment-delete', '--id', 'c1'])
+      output = capture_io { cli.run }.first
+      assert_match /Deleted comment: c1/, output
+    end
+
+    api_mock.verify
+  end
+
+  def test_completed_lists_items
+    result = {
+      'items' => [
+        { 'task_id' => '1', 'completed_at' => '2025-01-01T00:00:00Z', 'content' => 'Done task' }
+      ]
+    }
+
+    api_mock = Minitest::Mock.new
+    api_mock.expect :sync_get, result, ['completed/get_all', {}]
+
+    GTD::Action::ApiClient.stub :new, api_mock do
+      cli = GTD::Action::CLI.new(['completed'])
+      output = capture_io { cli.run }.first
+      assert_match /1.*Done task/, output
+    end
+
+    api_mock.verify
+  end
+
+  def test_activity_lists_events
+    result = {
+      'events' => [
+        { 'event_date' => '2025-01-01', 'event_type' => 'added', 'object_type' => 'item', 'extra_data' => { 'content' => 'New task' }, 'object_id' => '1' }
+      ]
+    }
+
+    api_mock = Minitest::Mock.new
+    api_mock.expect :sync_get, result, ['activity/get', {}]
+
+    GTD::Action::ApiClient.stub :new, api_mock do
+      cli = GTD::Action::CLI.new(['activity'])
+      output = capture_io { cli.run }.first
+      assert_match /added:item.*New task/, output
+    end
+
+    api_mock.verify
+  end
+
+  def test_help_shows_new_commands
+    cli = GTD::Action::CLI.new(['help'])
+    output = capture_io { cli.run }.first
+    assert_match /reopen/, output
+    assert_match /show/, output
+    assert_match /project-show/, output
+    assert_match /task-comments/, output
+    assert_match /project-comments/, output
+    assert_match /task-comment-add/, output
+    assert_match /comment-delete/, output
+    assert_match /completed/, output
+    assert_match /activity/, output
+    assert_match /--description/, output
+    assert_match /--parent/, output
+    assert_match /--limit/, output
+  end
+
+  def test_modify_accepts_description
+    api_mock = Minitest::Mock.new
+    api_mock.expect :post, nil, ['tasks/123', { description: 'Updated notes' }]
+    api_mock.expect :task_url, 'https://todoist.com/showTask?id=123', ['123']
+
+    GTD::Action::ApiClient.stub :new, api_mock do
+      cli = GTD::Action::CLI.new(['modify', '--id', '123', '--description', 'Updated notes'])
+      capture_io { cli.run }
+    end
+
+    api_mock.verify
+  end
+
+  def test_list_tasks_calls_api
+    tasks = [
+      { 'id' => '1', 'content' => 'Task one', 'priority' => 2, 'labels' => [] },
+      { 'id' => '2', 'content' => 'Task two', 'priority' => 4, 'labels' => ['errands'], 'due' => { 'string' => 'tomorrow' } }
+    ]
+
+    api_mock = Minitest::Mock.new
+    api_mock.expect :get, tasks, ['tasks']
+
+    GTD::Action::ApiClient.stub :new, api_mock do
+      cli = GTD::Action::CLI.new(['list'])
+      output = capture_io { cli.run }.first
+      assert_match /1 \[P2\] Task one/, output
+      assert_match /2 \[P4\] Task two.*\(due: tomorrow\).*@errands/, output
+    end
+
+    api_mock.verify
+  end
+
+  def test_list_tasks_with_filter
+    api_mock = Minitest::Mock.new
+    api_mock.expect :get, [], ['tasks?filter=%23%23Inbox']
+
+    GTD::Action::ApiClient.stub :new, api_mock do
+      cli = GTD::Action::CLI.new(['list', '--filter', '##Inbox'])
+      capture_io { cli.run }
+    end
+
+    api_mock.verify
+  end
+
+  def test_list_inbox_calls_api
+    tasks = [
+      { 'id' => '10', 'content' => 'Inbox item', 'priority' => 1, 'labels' => [] }
+    ]
+
+    api_mock = Minitest::Mock.new
+    api_mock.expect :get, tasks, ['tasks?filter=%23%23Inbox']
+
+    GTD::Action::ApiClient.stub :new, api_mock do
+      cli = GTD::Action::CLI.new(['inbox'])
+      output = capture_io { cli.run }.first
+      assert_match /10 \[P1\] Inbox item/, output
+    end
+
+    api_mock.verify
+  end
+
+  def test_list_waiting_calls_api
+    tasks = [
+      { 'id' => '20', 'content' => 'Waiting item', 'priority' => 4, 'labels' => [] }
+    ]
+
+    api_mock = Minitest::Mock.new
+    api_mock.expect :get, tasks, ['tasks?filter=p4']
+
+    GTD::Action::ApiClient.stub :new, api_mock do
+      cli = GTD::Action::CLI.new(['waiting'])
+      output = capture_io { cli.run }.first
+      assert_match /20 \[P4\] Waiting item/, output
+    end
+
+    api_mock.verify
+  end
+
+  def test_list_labels_calls_api
+    labels = [
+      { 'id' => 'L1', 'name' => 'office' },
+      { 'id' => 'L2', 'name' => 'computer' }
+    ]
+
+    api_mock = Minitest::Mock.new
+    api_mock.expect :get, labels, ['labels']
+
+    GTD::Action::ApiClient.stub :new, api_mock do
+      cli = GTD::Action::CLI.new(['labels'])
+      output = capture_io { cli.run }.first
+      assert_match /L1 @office/, output
+      assert_match /L2 @computer/, output
+    end
+
+    api_mock.verify
   end
 end

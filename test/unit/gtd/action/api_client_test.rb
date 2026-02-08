@@ -95,6 +95,46 @@ class GTD::Action::ApiClientTest < Minitest::Test
     end
   end
 
+  def test_sync_command_accepts_successful_response
+    sync_response = Net::HTTPSuccess.allocate
+    sync_response.instance_variable_set(:@body_exist, true)
+    body = { 'sync_status' => { 'abc123' => 'ok' }, 'sync_token' => 'tok' }.to_json
+
+    Net::HTTP.stub :new, ->(*_args) {
+      http = Object.new
+      http.define_singleton_method(:use_ssl=) { |_| }
+      http.define_singleton_method(:request) { |_|
+        resp = Net::HTTPOK.new('1.1', '200', 'OK')
+        resp.instance_variable_set(:@read, true)
+        resp.body = body
+        resp
+      }
+      http
+    } do
+      result = @client.sync_command('abc123', 'item_move', { id: 1 })
+      assert_equal 'ok', result['sync_status']['abc123']
+    end
+  end
+
+  def test_sync_command_raises_on_failed_status
+    Net::HTTP.stub :new, ->(*_args) {
+      http = Object.new
+      http.define_singleton_method(:use_ssl=) { |_| }
+      http.define_singleton_method(:request) { |_|
+        body = { 'sync_status' => { 'abc123' => { 'error' => 'bad' } } }.to_json
+        resp = Net::HTTPOK.new('1.1', '200', 'OK')
+        resp.instance_variable_set(:@read, true)
+        resp.body = body
+        resp
+      }
+      http
+    } do
+      assert_raises(GTD::Action::ApiClient::ApiError) do
+        @client.sync_command('abc123', 'item_move', { id: 1 })
+      end
+    end
+  end
+
   def test_raises_error_when_config_missing
     client = GTD::Action::ApiClient.new
     client.config_path = '/nonexistent/path'

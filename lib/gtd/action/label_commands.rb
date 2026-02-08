@@ -2,7 +2,9 @@ module GTD
   module Action
     module LabelCommands
       def list_labels
-        system('todoist', 'labels') ? 0 : 1
+        labels = @api.get('labels')
+        labels.each { |l| puts "#{l['id']} @#{l['name']}" }
+        0
       end
 
       def add_label(options)
@@ -12,7 +14,6 @@ module GTD
         payload = { name: name }
 
         response = @api.post('labels', payload)
-        sync_todoist
 
         if response && response['id']
           puts "Created label: #{response['id']} @#{name}"
@@ -28,7 +29,6 @@ module GTD
         payload = { name: name }
 
         @api.post("labels/#{options[:id]}", payload)
-        sync_todoist
         puts "Updated label: #{options[:id]} @#{name}"
         0
       end
@@ -38,16 +38,10 @@ module GTD
 
         deleted_id = options[:id]
         @api.delete("labels/#{options[:id]}")
-        sync_todoist
         puts "Deleted label: #{deleted_id}"
         0
       end
 
-      private
-
-      def sync_todoist
-        system('todoist', 'sync')
-      end
     end
   end
 end

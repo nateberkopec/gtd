@@ -101,4 +101,72 @@ class GtdActionIntegrationTest < Minitest::Test
       refute_match /Unknown command/, output, "Alias '#{alias_cmd}' should be recognized"
     end
   end
+
+  def test_reopen_without_id_shows_error
+    output = `ruby #{@tool_path} reopen 2>&1`
+    refute $?.success?
+    assert_match /task ID required/, output
+  end
+
+  def test_uncomplete_alias_without_id_shows_error
+    output = `ruby #{@tool_path} uncomplete 2>&1`
+    refute $?.success?
+    assert_match /task ID required/, output
+  end
+
+  def test_show_without_id_shows_error
+    output = `ruby #{@tool_path} show 2>&1`
+    refute $?.success?
+    assert_match /task ID required/, output
+  end
+
+  def test_project_show_without_id_shows_error
+    output = `ruby #{@tool_path} project-show 2>&1`
+    refute $?.success?
+    assert_match /project ID required/, output
+  end
+
+  def test_task_comments_without_id_shows_error
+    output = `ruby #{@tool_path} task-comments 2>&1`
+    refute $?.success?
+    assert_match /--id required/, output
+  end
+
+  def test_project_comments_without_id_shows_error
+    output = `ruby #{@tool_path} project-comments 2>&1`
+    refute $?.success?
+    assert_match /--id required/, output
+  end
+
+  def test_task_comment_add_without_id_shows_error
+    output = `ruby #{@tool_path} task-comment-add --text "Note" 2>&1`
+    refute $?.success?
+    assert_match /--id required/, output
+  end
+
+  def test_task_comment_add_without_text_shows_error
+    output = `ruby #{@tool_path} task-comment-add --id 123 2>&1`
+    refute $?.success?
+    assert_match /--text required/, output
+  end
+
+  def test_comment_delete_without_id_shows_error
+    output = `ruby #{@tool_path} comment-delete 2>&1`
+    refute $?.success?
+    assert_match /--id required/, output
+  end
+
+  def test_help_shows_new_commands
+    output = `ruby #{@tool_path} help`
+    assert $?.success?
+    assert_match /reopen/, output
+    assert_match /show/, output
+    assert_match /project-show/, output
+    assert_match /task-comments/, output
+    assert_match /completed/, output
+    assert_match /activity/, output
+    assert_match /--description/, output
+    assert_match /--parent/, output
+    assert_match /--limit/, output
+  end
 end

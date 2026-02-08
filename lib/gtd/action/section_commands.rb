@@ -25,7 +25,6 @@ module GTD
 
         payload = { name: options[:name], project_id: proj_id }
         response = @api.post('sections', payload)
-        sync_todoist
 
         if response && response['id']
           puts "Created section: #{response['id']} ##{options[:name]} in ##{options[:project]}"
@@ -45,7 +44,6 @@ module GTD
         args = { id: options[:id].to_i, section_id: section_id }
 
         @api.sync_command(uuid, 'item_move', args)
-        sync_todoist
 
         puts "Task #{options[:id]} moved to section: ##{options[:section]}"
         puts @api.task_url(options[:id])
@@ -57,16 +55,10 @@ module GTD
 
         deleted_id = options[:id]
         @api.delete("sections/#{options[:id]}")
-        sync_todoist
         puts "Deleted section: #{deleted_id}"
         0
       end
 
-      private
-
-      def sync_todoist
-        system('todoist', 'sync')
-      end
     end
   end
 end

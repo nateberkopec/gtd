@@ -41,6 +41,24 @@ module GTD
         section&.dig('id')
       end
 
+      def sync_get(endpoint, params = {})
+        query = params.map { |k, v| "#{k}=#{v}" }.join('&')
+        url = "https://api.todoist.com/sync/v9/#{endpoint}"
+        url += "?#{query}" unless query.empty?
+        uri = URI(url)
+
+        http = Net::HTTP.new(uri.host, uri.port)
+        http.use_ssl = true
+
+        req = Net::HTTP::Get.new(uri)
+        req['Authorization'] = "Bearer #{@token}"
+
+        response = http.request(req)
+        raise ApiError, "Sync API request failed: #{response.body}" unless response.is_a?(Net::HTTPSuccess)
+
+        JSON.parse(response.body)
+      end
+
       def sync_command(uuid, cmd_type, args)
         cmd_json = {
           type: cmd_type,
@@ -60,7 +78,7 @@ module GTD
         raise ApiError, "Sync command failed: #{response.body}" unless response.is_a?(Net::HTTPSuccess)
 
         result = JSON.parse(response.body)
-        raise ApiError, "Sync command failed: #{result.inspect}" unless result['sync_status']&.all? { |s| s == 'ok' }
+        raise ApiError, "Sync command failed: #{result.inspect}" unless result['sync_status']&.all? { |_k, v| v == 'ok' }
 
         result
       end
