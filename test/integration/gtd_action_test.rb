@@ -47,7 +47,7 @@ class GtdActionIntegrationTest < Minitest::Test
   def test_complete_without_id_shows_error
     output = `ruby #{@tool_path} complete 2>&1`
     refute $?.success?
-    assert_match /--id required/, output
+    assert_match /task ID required/, output
   end
 
   def test_delete_without_id_shows_error
