@@ -24,10 +24,10 @@ module GTD
 
           add                     Add a new task
             --text, -t TEXT         Task text (required)
+            --project, -P NAME      Project name (required)
             --priority, -p NUM      Priority (1-4)
             --date, -d DATE         Due date
-            --project, -P NAME      Project name
-            --section, -S NAME      Section name (requires --project)
+            --section, -S NAME      Section name
             --labels, -l LABELS     Label names (comma-separated)
             --force                 Skip label validation
 

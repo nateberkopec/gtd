@@ -32,8 +32,14 @@ class GtdActionIntegrationTest < Minitest::Test
     assert_match /--text required/, output
   end
 
-  def test_add_without_labels_shows_error
+  def test_add_without_project_shows_error
     output = `ruby #{@tool_path} add --text "Test task" 2>&1`
+    refute $?.success?
+    assert_match /--project required/, output
+  end
+
+  def test_add_without_labels_shows_error
+    output = `ruby #{@tool_path} add --text "Test task" --project "Work" 2>&1`
     refute $?.success?
     assert_match /context labels/, output
   end

@@ -33,8 +33,16 @@ class GTD::Action::CLITest < Minitest::Test
     end
   end
 
-  def test_add_requires_labels_unless_forced
+  def test_add_requires_project
     cli = GTD::Action::CLI.new(['add', '--text', 'Test task'])
+    cli.stub :sync_todoist, true do
+      error = assert_raises(ArgumentError) { cli.run }
+      assert_match /--project required/, error.message
+    end
+  end
+
+  def test_add_requires_labels_unless_forced
+    cli = GTD::Action::CLI.new(['add', '--text', 'Test task', '--project', 'Work'])
     cli.stub :sync_todoist, true do
       error = assert_raises(ArgumentError) { cli.run }
       assert_match /context labels/, error.message
@@ -42,15 +50,15 @@ class GTD::Action::CLITest < Minitest::Test
   end
 
   def test_add_with_force_skips_label_check
-    cli = GTD::Action::CLI.new(['add', '--text', 'Test task', '--force'])
-
     api_mock = Minitest::Mock.new
+    api_mock.expect :lookup_project_id, '456', ['Work']
     api_mock.expect :post, { 'id' => '123' }, ['tasks', Hash]
     api_mock.expect :task_url, 'https://todoist.com/showTask?id=123', ['123']
 
-    cli.stub :sync_todoist, true do
-      GTD::Action::ApiClient.stub :new, api_mock do
-        cli = GTD::Action::CLI.new(['add', '--text', 'Test task', '--force'])
+    cli = nil
+    GTD::Action::ApiClient.stub :new, api_mock do
+      cli = GTD::Action::CLI.new(['add', '--text', 'Test task', '--project', 'Work', '--force'])
+      cli.stub :sync_todoist, true do
         output = capture_io { cli.run }.first
         assert_match /123 Test task/, output
       end

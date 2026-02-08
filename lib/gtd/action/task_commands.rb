@@ -5,13 +5,10 @@ module GTD
     module TaskCommands
       def add_task(options)
         raise ArgumentError, '--text required for add command' unless options[:text]
+        raise ArgumentError, '--project required for add command (actions must belong to a project)' unless options[:project]
 
         unless options[:labels] || options[:force]
           raise ArgumentError, "Did you want to add any context labels? Use 'gtd-action labels' to see available contexts, or use the assign-context skill. If no labels needed, use --force"
-        end
-
-        if options[:section] && !options[:project]
-          raise ArgumentError, '--section requires --project'
         end
 
         payload = { content: options[:text] }
