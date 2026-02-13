@@ -127,7 +127,10 @@ module GTD
       end
 
       def list_inbox
-        tasks = @api.get("tasks?filter=#{URI.encode_www_form_component('##Inbox')}")
+        inbox_id = @api.lookup_project_id('Inbox')
+        raise Error, 'Inbox project not found' unless inbox_id
+
+        tasks = @api.get("tasks?project_id=#{inbox_id}")
         tasks.each { |t| print_task_line(t) }
         0
       end

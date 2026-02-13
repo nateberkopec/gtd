@@ -87,7 +87,7 @@ module GTD
 
         if move_project_id || move_section_id
           uuid = SecureRandom.uuid.delete('-')
-          args = { id: options[:id].to_i }
+          args = { id: options[:id] }
           args[:project_id] = move_project_id if move_project_id
           args[:section_id] = move_section_id if move_section_id
 

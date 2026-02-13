@@ -15,7 +15,18 @@ module GTD
       end
 
       def get(path)
-        request(:get, path)
+        result = request(:get, path)
+        return result unless result.is_a?(Hash) && result.key?('results') && result.key?('next_cursor')
+
+        all_results = result['results']
+        cursor = result['next_cursor']
+        while cursor
+          separator = path.include?('?') ? '&' : '?'
+          next_result = request(:get, "#{path}#{separator}cursor=#{cursor}")
+          all_results.concat(next_result['results'])
+          cursor = next_result['next_cursor']
+        end
+        all_results
       end
 
       def post(path, payload = nil)
@@ -43,7 +54,7 @@ module GTD
 
       def sync_get(endpoint, params = {})
         query = params.map { |k, v| "#{k}=#{v}" }.join('&')
-        url = "https://api.todoist.com/sync/v9/#{endpoint}"
+        url = "https://api.todoist.com/api/v1/#{endpoint}"
         url += "?#{query}" unless query.empty?
         uri = URI(url)
 
@@ -66,7 +77,7 @@ module GTD
           args: args
         }.to_json
 
-        uri = URI('https://api.todoist.com/sync/v9/sync')
+        uri = URI('https://api.todoist.com/api/v1/sync')
         http = Net::HTTP.new(uri.host, uri.port)
         http.use_ssl = true
 
@@ -101,7 +112,7 @@ module GTD
       end
 
       def request(method, path, payload = nil)
-        url = "https://api.todoist.com/rest/v2/#{path}"
+        url = "https://api.todoist.com/api/v1/#{path}"
         uri = URI(url)
 
         http = Net::HTTP.new(uri.host, uri.port)

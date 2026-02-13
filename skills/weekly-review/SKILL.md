@@ -45,7 +45,23 @@ When done:
 
 ### 1.3 Review Recent Notes
 
-> "Look through any notes you've taken this week. Anything that needs capturing or acting on?"
+Use `notes dump --no-body` to get all notes with modification dates, then filter for the last 7 days:
+
+```bash
+notes dump --no-body 2>&1 | grep -E '^note\.(name|modification_date)=' | paste - - | awk -F'\t' '{
+  split($2, d, "="); split($1, n, "=");
+  date=d[2]; name=n[2];
+  if (date >= "YYYY-MM-DD") print date, name
+}' | sort -r
+```
+
+Replace `YYYY-MM-DD` with the date 7 days ago.
+
+Present any recently modified notes to the user:
+> "Here are notes modified in the last week: [list]. Anything here that needs capturing or acting on?"
+
+If no recent notes:
+> "No notes modified in the last week. Anything else on your mind?"
 
 **Phase 1 Complete:**
 > "Phase 1 complete! Your head is empty and inboxes are at zero. Ready for Phase 2?"
