@@ -32,7 +32,7 @@ module GTD
         end
 
         if options[:labels]
-          labels_array = options[:labels].split(',').map(&:strip)
+          labels_array = options[:labels].split(',').map { |l| l.strip.sub(/^@/, '') }
           payload[:labels] = labels_array
         end
 
@@ -60,7 +60,7 @@ module GTD
         end
 
         if options[:labels]
-          labels_array = options[:labels].split(',').map(&:strip)
+          labels_array = options[:labels].split(',').map { |l| l.strip.sub(/^@/, '') }
           update_payload[:labels] = labels_array
         end
 
@@ -121,7 +121,7 @@ module GTD
       def print_task_line(task)
         parts = ["#{task['id']} [P#{task['priority']}] #{task['content']}"]
         parts << "  (due: #{task.dig('due', 'string')})" if task['due']
-        parts << "  [@#{task['labels'].join(', @')}]" if task['labels'] && !task['labels'].empty?
+        parts << "  [#{task['labels'].join(', ')}]" if task['labels'] && !task['labels'].empty?
         puts parts.join
       end
 

@@ -3,7 +3,7 @@ module GTD
     module LabelCommands
       def list_labels
         labels = @api.get('labels')
-        labels.each { |l| puts "#{l['id']} @#{l['name']}" }
+        labels.each { |l| puts "#{l['id']} #{l['name']}" }
         0
       end
 
