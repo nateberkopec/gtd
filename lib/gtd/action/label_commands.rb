@@ -16,7 +16,7 @@ module GTD
         response = @api.post('labels', payload)
 
         if response && response['id']
-          puts "Created label: #{response['id']} @#{name}"
+          puts "Created label: #{response['id']} #{name}"
         end
         0
       end
@@ -29,7 +29,7 @@ module GTD
         payload = { name: name }
 
         @api.post("labels/#{options[:id]}", payload)
-        puts "Updated label: #{options[:id]} @#{name}"
+        puts "Updated label: #{options[:id]} #{name}"
         0
       end
 

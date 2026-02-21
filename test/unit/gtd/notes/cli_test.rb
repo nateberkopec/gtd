@@ -88,9 +88,9 @@ class GTD::Notes::CLITest < Minitest::Test
 
     note_list = "Note 1\nNote 2\nNote 3"
     note_contents = {
-      "'Note 1'" => 'Content without tag',
-      "'Note 2'" => 'Content with #somedaymaybe tag',
-      "'Note 3'" => 'More content'
+      'Note\ 1' => 'Content without tag',
+      'Note\ 2' => 'Content with #somedaymaybe tag',
+      'Note\ 3' => 'More content'
     }
 
     cli.stub :`, ->(cmd) do

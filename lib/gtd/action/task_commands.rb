@@ -5,14 +5,29 @@ module GTD
     module TaskCommands
       def add_task(options)
         raise ArgumentError, '--text required for add command' unless options[:text]
-        raise ArgumentError, '--project required for add command (actions must belong to a project)' unless options[:project]
 
-        unless options[:labels] || options[:force]
-          raise ArgumentError, "Did you want to add any context labels? Use 'gtd-action labels' to see available contexts, or use the assign-context skill. If no labels needed, use --force"
+        errors = []
+
+        unless options[:project]
+          projects = @api.get('projects')
+          names = projects.map { |p| p['name'] }.sort
+          errors << "--project required for add command. Available projects:\n  #{names.join("\n  ")}"
         end
 
+        unless options[:labels] || options[:force]
+          labels = @api.get('labels')
+          names = labels.map { |l| l['name'] }.sort
+          errors << "--labels required for add command (or use --force to skip). Available labels:\n  #{names.join("\n  ")}"
+        end
+
+        unless options[:priority] && options[:priority] < 4 || options[:force]
+          errors << "--priority required for add command (P4 is waiting/blocked).\n  P1 = urgent, P2/P3 = workable, P4 = waiting"
+        end
+
+        raise ArgumentError, errors.join("\n\n") unless errors.empty?
+
         payload = { content: options[:text] }
-        payload[:priority] = options[:priority] || 2
+        payload[:priority] = 5 - options[:priority] if options[:priority]
         payload[:due_string] = options[:date] if options[:date]
         payload[:description] = options[:description] if options[:description]
         payload[:parent_id] = options[:parent_id] if options[:parent_id]
@@ -50,7 +65,7 @@ module GTD
 
         update_payload = {}
         update_payload[:content] = options[:text] if options[:text]
-        update_payload[:priority] = options[:priority] if options[:priority]
+        update_payload[:priority] = 5 - options[:priority] if options[:priority]
         update_payload[:description] = options[:description] if options[:description]
 
         if options[:date]
@@ -119,7 +134,7 @@ module GTD
       private
 
       def print_task_line(task)
-        parts = ["#{task['id']} [P#{task['priority']}] #{task['content']}"]
+        parts = ["#{task['id']} [P#{5 - task['priority']}] #{task['content']}"]
         parts << "  (due: #{task.dig('due', 'string')})" if task['due']
         parts << "  [#{task['labels'].join(', ')}]" if task['labels'] && !task['labels'].empty?
         puts parts.join
@@ -132,7 +147,7 @@ module GTD
         puts "Project:     #{task['project_id']}"
         puts "Section:     #{task['section_id']}" if task['section_id']
         puts "Parent:      #{task['parent_id']}" if task['parent_id']
-        puts "Priority:    #{task['priority']}"
+        puts "Priority:    P#{5 - task['priority']}"
         puts "Due:         #{task.dig('due', 'string')}" if task['due']
         puts "Labels:      #{task['labels'].join(', ')}" if task['labels'] && !task['labels'].empty?
         puts "URL:         #{task['url']}"

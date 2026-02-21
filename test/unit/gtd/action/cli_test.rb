@@ -32,15 +32,50 @@ class GTD::Action::CLITest < Minitest::Test
   end
 
   def test_add_requires_project
-    cli = GTD::Action::CLI.new(['add', '--text', 'Test task'])
-    error = assert_raises(ArgumentError) { cli.run }
-    assert_match /--project required/, error.message
+    api_mock = Minitest::Mock.new
+    api_mock.expect :get, [{ 'name' => 'Work' }, { 'name' => 'Personal' }], ['projects']
+    api_mock.expect :get, [{ 'name' => 'office' }, { 'name' => 'computer' }], ['labels']
+
+    GTD::Action::ApiClient.stub :new, api_mock do
+      cli = GTD::Action::CLI.new(['add', '--text', 'Test task', '--priority', '3'])
+      error = assert_raises(ArgumentError) { cli.run }
+      assert_match /--project required/, error.message
+      assert_match /Personal/, error.message
+      assert_match /Work/, error.message
+    end
+
+    api_mock.verify
   end
 
   def test_add_requires_labels_unless_forced
-    cli = GTD::Action::CLI.new(['add', '--text', 'Test task', '--project', 'Work'])
-    error = assert_raises(ArgumentError) { cli.run }
-    assert_match /context labels/, error.message
+    api_mock = Minitest::Mock.new
+    api_mock.expect :get, [{ 'name' => 'office' }, { 'name' => 'computer' }], ['labels']
+
+    GTD::Action::ApiClient.stub :new, api_mock do
+      cli = GTD::Action::CLI.new(['add', '--text', 'Test task', '--project', 'Work', '--priority', '3'])
+      error = assert_raises(ArgumentError) { cli.run }
+      assert_match /--labels required/, error.message
+      assert_match /computer/, error.message
+      assert_match /office/, error.message
+    end
+
+    api_mock.verify
+  end
+
+  def test_add_missing_both_project_and_labels_shows_both_errors
+    api_mock = Minitest::Mock.new
+    api_mock.expect :get, [{ 'name' => 'Work' }], ['projects']
+    api_mock.expect :get, [{ 'name' => 'office' }], ['labels']
+
+    GTD::Action::ApiClient.stub :new, api_mock do
+      cli = GTD::Action::CLI.new(['add', '--text', 'Test task'])
+      error = assert_raises(ArgumentError) { cli.run }
+      assert_match /--project required/, error.message
+      assert_match /--labels required/, error.message
+      assert_match /--priority required/, error.message
+    end
+
+    api_mock.verify
   end
 
   def test_add_with_force_skips_label_check
@@ -56,6 +91,19 @@ class GTD::Action::CLITest < Minitest::Test
     end
 
     api_mock.verify
+  end
+
+  def test_add_requires_priority
+    cli = GTD::Action::CLI.new(['add', '--text', 'Test task', '--project', 'Work', '--labels', 'office'])
+    error = assert_raises(ArgumentError) { cli.run }
+    assert_match /--priority required/, error.message
+  end
+
+  def test_add_priority_p4_warns
+    cli = GTD::Action::CLI.new(['add', '--text', 'Test task', '--project', 'Work', '--labels', 'office', '--priority', '4'])
+    error = assert_raises(ArgumentError) { cli.run }
+    assert_match /--priority required/, error.message
+    assert_match /P4 is waiting/, error.message
   end
 
   def test_complete_requires_id
@@ -273,6 +321,7 @@ class GTD::Action::CLITest < Minitest::Test
       assert_match /ID:.*123/, output
       assert_match /Content:.*Buy milk/, output
       assert_match /Description:.*Whole milk/, output
+      assert_match /Priority:.*P3/, output
       assert_match /Labels:.*errands/, output
     end
 
@@ -460,8 +509,8 @@ class GTD::Action::CLITest < Minitest::Test
     GTD::Action::ApiClient.stub :new, api_mock do
       cli = GTD::Action::CLI.new(['list'])
       output = capture_io { cli.run }.first
-      assert_match /1 \[P2\] Task one/, output
-      assert_match /2 \[P4\] Task two.*\(due: tomorrow\).*@errands/, output
+      assert_match /1 \[P3\] Task one/, output
+      assert_match /2 \[P1\] Task two.*\(due: tomorrow\).*errands/, output
     end
 
     api_mock.verify
@@ -485,12 +534,13 @@ class GTD::Action::CLITest < Minitest::Test
     ]
 
     api_mock = Minitest::Mock.new
-    api_mock.expect :get, tasks, ['tasks?filter=%23%23Inbox']
+    api_mock.expect :lookup_project_id, 'inbox_123', ['Inbox']
+    api_mock.expect :get, tasks, ['tasks?project_id=inbox_123']
 
     GTD::Action::ApiClient.stub :new, api_mock do
       cli = GTD::Action::CLI.new(['inbox'])
       output = capture_io { cli.run }.first
-      assert_match /10 \[P1\] Inbox item/, output
+      assert_match /10 \[P4\] Inbox item/, output
     end
 
     api_mock.verify
@@ -498,7 +548,7 @@ class GTD::Action::CLITest < Minitest::Test
 
   def test_list_waiting_calls_api
     tasks = [
-      { 'id' => '20', 'content' => 'Waiting item', 'priority' => 4, 'labels' => [] }
+      { 'id' => '20', 'content' => 'Waiting item', 'priority' => 1, 'labels' => [] }
     ]
 
     api_mock = Minitest::Mock.new
@@ -525,8 +575,8 @@ class GTD::Action::CLITest < Minitest::Test
     GTD::Action::ApiClient.stub :new, api_mock do
       cli = GTD::Action::CLI.new(['labels'])
       output = capture_io { cli.run }.first
-      assert_match /L1 @office/, output
-      assert_match /L2 @computer/, output
+      assert_match /L1 office/, output
+      assert_match /L2 computer/, output
     end
 
     api_mock.verify
