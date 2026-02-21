@@ -16,6 +16,7 @@ module GTD
           move ID FOLDER          Move email to folder
           folders                 List available folders
           search QUERY            Search emails
+          draft TO SUBJECT BODY   Save a draft email
 
         Configuration:
           Run 'himalaya' for interactive setup
@@ -43,6 +44,8 @@ module GTD
           list_folders
         when 'search', 's'
           search_emails
+        when 'draft'
+          draft_email
         when 'help', '-h', '--help', nil
           puts HELP_TEXT
           0
@@ -60,7 +63,7 @@ module GTD
 
       def read_email
         raise MissingArgument, 'read requires an email ID' if @args.empty?
-        system('himalaya', 'message', 'read', *@args, err: File::NULL)
+        system('himalaya', 'message', 'read', *@args)
         $?.success? ? 0 : 1
       end
 
@@ -93,6 +96,27 @@ module GTD
         raise MissingArgument, 'search requires a query' if @args.empty?
         system('himalaya', 'envelope', 'list', '--query', @args.join(' '), err: File::NULL)
         $?.success? ? 0 : 1
+      end
+
+      def draft_email
+        raise MissingArgument, 'draft requires TO, SUBJECT, and BODY' if @args.size < 3
+        to = @args[0]
+        subject = @args[1]
+        body = @args[2..].join(' ')
+        html_body = body.split("\n").map { |line| "<div>#{line.empty? ? '<br>' : escape_html(line)}</div>" }.join
+        message = "From: me@nateberkopec.com\r\nTo: #{to}\r\nSubject: #{subject}\r\nContent-Type: text/html; charset=UTF-8\r\nMIME-Version: 1.0\r\n\r\n#{html_body}\r\n"
+        IO.popen(['himalaya', 'message', 'save', '--folder', 'Drafts'], 'w') { |io| io.write(message) }
+        return 1 unless $?.success?
+        id = `himalaya envelope list --folder Drafts -o json 2>/dev/null`
+        require 'json'
+        drafts = JSON.parse(id)
+        latest = drafts.max_by { |d| d["id"].to_i }
+        system('himalaya', 'flag', 'add', '--folder', 'Drafts', latest["id"].to_s, 'draft', err: File::NULL)
+        $?.success? ? 0 : 1
+      end
+
+      def escape_html(text)
+        text.gsub('&', '&amp;').gsub('<', '&lt;').gsub('>', '&gt;')
       end
     end
   end

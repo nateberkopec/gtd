@@ -62,11 +62,15 @@ When a group contains Whisper items:
 
 ### Email Inbox
 
+Process three email folders: INBOX, +SaneLater, and +SaneNews.
+
 ```
 gtd-email list
+gtd-email list --folder "+SaneLater"
+gtd-email list --folder "+SaneNews"
 ```
 
-List all emails, then group related ones internally (same subject/thread or sender).
+List all emails from all three folders, then group related ones internally (same subject/thread or sender).
 For each group/email:
 1. Present the group label with subjects and senders
 2. Read if needed: `gtd-email read ID`
