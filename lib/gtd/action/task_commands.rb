@@ -1,5 +1,3 @@
-require 'securerandom'
-
 module GTD
   module Action
     module TaskCommands
@@ -101,12 +99,11 @@ module GTD
         @api.post("tasks/#{options[:id]}", update_payload) unless update_payload.empty?
 
         if move_project_id || move_section_id
-          uuid = SecureRandom.uuid.delete('-')
-          args = { id: options[:id] }
-          args[:project_id] = move_project_id if move_project_id
-          args[:section_id] = move_section_id if move_section_id
+          move_payload = {}
+          move_payload[:project_id] = move_project_id if move_project_id
+          move_payload[:section_id] = move_section_id if move_section_id
 
-          @api.sync_command(uuid, 'item_move', args)
+          @api.post("tasks/#{options[:id]}/move", move_payload)
         end
 
         puts @api.task_url(options[:id])

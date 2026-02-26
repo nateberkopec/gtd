@@ -1,4 +1,3 @@
-require 'uri'
 require_relative 'api_client'
 require_relative 'arg_parser'
 require_relative 'help_text'
@@ -103,8 +102,12 @@ module GTD
       private
 
       def list_tasks
-        path = @options[:filter] ? "tasks?filter=#{URI.encode_www_form_component(@options[:filter])}" : 'tasks'
-        tasks = @api.get(path)
+        tasks = if @options[:filter]
+          @api.get_with_params('tasks/filter', { query: @options[:filter] })
+        else
+          @api.get('tasks')
+        end
+
         tasks.each { |t| print_task_line(t) }
         0
       end
@@ -130,13 +133,13 @@ module GTD
         inbox_id = @api.lookup_project_id('Inbox')
         raise Error, 'Inbox project not found' unless inbox_id
 
-        tasks = @api.get("tasks?project_id=#{inbox_id}")
+        tasks = @api.get_with_params('tasks', { project_id: inbox_id })
         tasks.each { |t| print_task_line(t) }
         0
       end
 
       def list_waiting
-        tasks = @api.get('tasks?filter=p4')
+        tasks = @api.get_with_params('tasks/filter', { query: 'p4' })
         tasks.each { |t| print_task_line(t) }
         0
       end

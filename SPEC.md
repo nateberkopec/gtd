@@ -21,7 +21,7 @@ All tools use `gtd-*` naming. None are installed yet — installation is part of
 
 | Tool | Backend | Purpose |
 |------|---------|---------|
-| `gtd-action` | Todoist REST/Sync API (direct) | Todoist: inbox, next actions, projects, waiting-for |
+| `gtd-action` | Todoist API v1 (direct) | Todoist: inbox, next actions, projects, waiting-for |
 | `gtd-calendar` | khal + vdirsyncer | Fastmail calendar, full CRUD |
 | `gtd-notes` | [macnotesapp](https://github.com/RhetTbull/macnotesapp) | Apple Notes: reference, someday/maybe |
 | `gtd-email` | TBD | Fastmail: read/archive/delete/move |

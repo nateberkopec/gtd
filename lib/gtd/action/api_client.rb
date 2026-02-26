@@ -16,17 +16,25 @@ module GTD
 
       def get(path)
         result = request(:get, path)
-        return result unless result.is_a?(Hash) && result.key?('results') && result.key?('next_cursor')
+        return result unless paginated_response?(result)
 
-        all_results = result['results']
+        collection_key = pagination_collection_key(result)
+        return result unless collection_key
+
+        all_results = result[collection_key]
         cursor = result['next_cursor']
+
         while cursor
-          separator = path.include?('?') ? '&' : '?'
-          next_result = request(:get, "#{path}#{separator}cursor=#{cursor}")
-          all_results.concat(next_result['results'])
+          next_result = request(:get, with_query(path, cursor: cursor))
+          all_results.concat(next_result[collection_key] || [])
           cursor = next_result['next_cursor']
         end
+
         all_results
+      end
+
+      def get_with_params(path, params = {})
+        get(with_query(path, params))
       end
 
       def post(path, payload = nil)
@@ -47,51 +55,9 @@ module GTD
         proj_id = lookup_project_id(project_name)
         return nil unless proj_id
 
-        sections = get("sections?project_id=#{proj_id}")
+        sections = get_with_params('sections', project_id: proj_id)
         section = sections.find { |s| s['name'] == section_name }
         section&.dig('id')
-      end
-
-      def sync_get(endpoint, params = {})
-        query = params.map { |k, v| "#{k}=#{v}" }.join('&')
-        url = "https://api.todoist.com/api/v1/#{endpoint}"
-        url += "?#{query}" unless query.empty?
-        uri = URI(url)
-
-        http = Net::HTTP.new(uri.host, uri.port)
-        http.use_ssl = true
-
-        req = Net::HTTP::Get.new(uri)
-        req['Authorization'] = "Bearer #{@token}"
-
-        response = http.request(req)
-        raise ApiError, "Sync API request failed: #{response.body}" unless response.is_a?(Net::HTTPSuccess)
-
-        JSON.parse(response.body)
-      end
-
-      def sync_command(uuid, cmd_type, args)
-        cmd_json = {
-          type: cmd_type,
-          uuid: uuid,
-          args: args
-        }.to_json
-
-        uri = URI('https://api.todoist.com/api/v1/sync')
-        http = Net::HTTP.new(uri.host, uri.port)
-        http.use_ssl = true
-
-        req = Net::HTTP::Post.new(uri)
-        req['Authorization'] = "Bearer #{@token}"
-        req.set_form_data('commands' => "[#{cmd_json}]")
-
-        response = http.request(req)
-        raise ApiError, "Sync command failed: #{response.body}" unless response.is_a?(Net::HTTPSuccess)
-
-        result = JSON.parse(response.body)
-        raise ApiError, "Sync command failed: #{result.inspect}" unless result['sync_status']&.all? { |_k, v| v == 'ok' }
-
-        result
       end
 
       def task_url(id)
@@ -112,8 +78,7 @@ module GTD
       end
 
       def request(method, path, payload = nil)
-        url = "https://api.todoist.com/api/v1/#{path}"
-        uri = URI(url)
+        uri = URI("https://api.todoist.com/api/v1/#{path}")
 
         http = Net::HTTP.new(uri.host, uri.port)
         http.use_ssl = true
@@ -135,6 +100,22 @@ module GTD
         raise ApiError, "API request failed: #{response.body}" unless response.is_a?(Net::HTTPSuccess)
 
         JSON.parse(response.body) if response.body && !response.body.empty?
+      end
+
+      def paginated_response?(result)
+        result.is_a?(Hash) && result.key?('next_cursor')
+      end
+
+      def pagination_collection_key(result)
+        %w[results items events].find { |key| result[key].is_a?(Array) }
+      end
+
+      def with_query(path, params)
+        filtered = params.reject { |_key, value| value.nil? }
+        return path if filtered.empty?
+
+        separator = path.include?('?') ? '&' : '?'
+        "#{path}#{separator}#{URI.encode_www_form(filtered)}"
       end
     end
   end

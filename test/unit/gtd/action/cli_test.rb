@@ -430,14 +430,12 @@ class GTD::Action::CLITest < Minitest::Test
   end
 
   def test_completed_lists_items
-    result = {
-      'items' => [
-        { 'task_id' => '1', 'completed_at' => '2025-01-01T00:00:00Z', 'content' => 'Done task' }
-      ]
-    }
+    items = [
+      { 'task_id' => '1', 'completed_at' => '2025-01-01T00:00:00Z', 'content' => 'Done task' }
+    ]
 
     api_mock = Minitest::Mock.new
-    api_mock.expect :sync_get, result, ['completed/get_all', {}]
+    api_mock.expect :get_with_params, items, ['tasks/completed/by_completion_date', Hash]
 
     GTD::Action::ApiClient.stub :new, api_mock do
       cli = GTD::Action::CLI.new(['completed'])
@@ -449,14 +447,12 @@ class GTD::Action::CLITest < Minitest::Test
   end
 
   def test_activity_lists_events
-    result = {
-      'events' => [
-        { 'event_date' => '2025-01-01', 'event_type' => 'added', 'object_type' => 'item', 'extra_data' => { 'content' => 'New task' }, 'object_id' => '1' }
-      ]
-    }
+    events = [
+      { 'event_date' => '2025-01-01', 'event_type' => 'added', 'object_type' => 'item', 'extra_data' => { 'content' => 'New task' }, 'object_id' => '1' }
+    ]
 
     api_mock = Minitest::Mock.new
-    api_mock.expect :sync_get, result, ['activity/get', {}]
+    api_mock.expect :get_with_params, events, ['activities', {}]
 
     GTD::Action::ApiClient.stub :new, api_mock do
       cli = GTD::Action::CLI.new(['activity'])
@@ -518,7 +514,7 @@ class GTD::Action::CLITest < Minitest::Test
 
   def test_list_tasks_with_filter
     api_mock = Minitest::Mock.new
-    api_mock.expect :get, [], ['tasks?filter=%23%23Inbox']
+    api_mock.expect :get_with_params, [], ['tasks/filter', { query: '##Inbox' }]
 
     GTD::Action::ApiClient.stub :new, api_mock do
       cli = GTD::Action::CLI.new(['list', '--filter', '##Inbox'])
@@ -535,7 +531,7 @@ class GTD::Action::CLITest < Minitest::Test
 
     api_mock = Minitest::Mock.new
     api_mock.expect :lookup_project_id, 'inbox_123', ['Inbox']
-    api_mock.expect :get, tasks, ['tasks?project_id=inbox_123']
+    api_mock.expect :get_with_params, tasks, ['tasks', { project_id: 'inbox_123' }]
 
     GTD::Action::ApiClient.stub :new, api_mock do
       cli = GTD::Action::CLI.new(['inbox'])
@@ -552,7 +548,7 @@ class GTD::Action::CLITest < Minitest::Test
     ]
 
     api_mock = Minitest::Mock.new
-    api_mock.expect :get, tasks, ['tasks?filter=p4']
+    api_mock.expect :get_with_params, tasks, ['tasks/filter', { query: 'p4' }]
 
     GTD::Action::ApiClient.stub :new, api_mock do
       cli = GTD::Action::CLI.new(['waiting'])

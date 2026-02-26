@@ -1,5 +1,3 @@
-require 'securerandom'
-
 module GTD
   module Action
     module SectionCommands
@@ -9,7 +7,7 @@ module GTD
         proj_id = @api.lookup_project_id(options[:project])
         raise ArgumentError, "project '#{options[:project]}' not found" unless proj_id
 
-        sections = @api.get("sections?project_id=#{proj_id}")
+        sections = @api.get_with_params('sections', { project_id: proj_id })
         sections.each do |section|
           puts "  #{section['id']} #{section['name']}"
         end
@@ -40,10 +38,7 @@ module GTD
         section_id = @api.lookup_section_id(options[:project], options[:section])
         raise ArgumentError, "Could not find section '#{options[:section]}' in project '#{options[:project]}'" unless section_id
 
-        uuid = SecureRandom.uuid.delete('-')
-        args = { id: options[:id].to_i, section_id: section_id }
-
-        @api.sync_command(uuid, 'item_move', args)
+        @api.post("tasks/#{options[:id]}/move", section_id: section_id)
 
         puts "Task #{options[:id]} moved to section: ##{options[:section]}"
         puts @api.task_url(options[:id])
