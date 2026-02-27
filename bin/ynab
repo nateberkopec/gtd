@@ -1,0 +1,17 @@
+#!/usr/bin/env ruby
+
+$LOAD_PATH.unshift File.expand_path('../lib', __dir__)
+require 'gtd/ynab/tui'
+
+file = ARGV[0] || 'tmp/ynab-suggested.json'
+
+begin
+  exit_code = GTD::YNAB::TUI.new(file).run
+  exit(exit_code || 0)
+rescue GTD::YNAB::Error => e
+  warn "Error: #{e.message}"
+  exit 1
+rescue Interrupt
+  warn "\nInterrupted"
+  exit 130
+end

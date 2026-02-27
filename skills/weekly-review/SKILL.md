@@ -113,14 +113,14 @@ gtd-action waiting
 
 Clarify-item with each.
 
-### 2.4 Review NoReplies Inbox
+Then, review +SaneNoReplies to check if any emails you sent are still waiting on a reply:
 
-> "Now check your NoReplies inbox on Fastmail for emails you're waiting for replies to:"
+> "Now check your +SaneNoReplies inbox on Fastmail for emails you're waiting for replies to:"
 > https://app.fastmail.com/mail/%2BSaneNoReplies/?u=14514019
 
 Ask if anything needs follow-up or capturing as waiting-for items.
 
-### 2.5 Review Past Calendar
+### 2.4 Review Past Calendar
 
 ```
 gtd-calendar list 7  # past week
@@ -135,7 +135,7 @@ Look for:
 - Commitments made
 - Reference material to file
 
-### 2.6 Review Upcoming Calendar
+### 2.5 Review Upcoming Calendar
 
 ```
 gtd-calendar list 7  # next 7 days
@@ -148,7 +148,7 @@ For each upcoming event:
 - Are there conflicts to resolve?
 - Anything to delegate or reschedule?
 
-### 2.7 Review Checklists
+### 2.6 Review Checklists
 
 > "Do you have any recurring checklists to review? (Monthly tasks, role responsibilities, etc.)"
 

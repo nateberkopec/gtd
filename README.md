@@ -33,6 +33,7 @@ All tools use the `gtd-*` name. They live in `tools/`.
 | `gtd-notes` | `macnotesapp` (`notes`) | Apple Notes reference + someday/maybe |
 | `gtd-email` | `himalaya` | Fastmail email triage |
 | `gtd-reminders` | `remindctl` | Reminders tickler file |
+| `gtd-ynab` | `ynab` gem + Claude | YNAB transaction categorization pipeline |
 
 ### Example Commands
 
@@ -42,6 +43,7 @@ All tools use the `gtd-*` name. They live in `tools/`.
 - `gtd-notes someday`
 - `gtd-email list --folder INBOX`
 - `gtd-reminders due`
+- `gtd-ynab fetch --output tmp/ynab-transactions.json`
 
 ## Skills
 

@@ -18,6 +18,7 @@ vendor/bundle
 # Logs
 *.log
 /log/
+/logs/
 
 # OS specific files
 .DS_Store

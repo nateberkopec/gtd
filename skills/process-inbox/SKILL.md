@@ -14,13 +14,14 @@ This skill implements the GTD inbox processing workflow across all capture point
 - When inbox count is high
 - Regular daily/frequent processing
 
-## The Five Inboxes
+## The Six Inboxes
 
 1. **Todoist Inbox** - Digital task captures (`gtd-action inbox`)
 2. **Email Inbox** - Unprocessed emails (`gtd-email list`)
 3. **Reminders Inbox (Due)** - Due/overdue Reminders.app items (`gtd-reminders due`, `gtd-reminders overdue`)
 4. **Physical Inbox** - Paper, objects, notes (user prompt)
 5. **Filesystem Inbox** - ~/Documents/Inbox (agent reads directly)
+6. **YNAB Inbox** - Unapproved/uncategorized transactions (ynab-categorize skill)
 
 ## The Processing Loop
 
@@ -128,6 +129,10 @@ List all files, then group related ones internally (shared filename stem/prefix)
 
 Run the clarify-item skill against the item.
 
+### YNAB Inbox
+
+Run the `ynab-categorize` skill to process unapproved and uncategorized YNAB transactions. This handles categorization in interactive batches and bulk-approves already-categorized transactions.
+
 ## Processing Order
 
 Recommended order:
@@ -136,6 +141,7 @@ Recommended order:
 3. **Email inbox** - Often the largest
 4. **Reminders inbox (due/overdue)** - Time-triggered items that surfaced today
 5. **Todoist inbox** - Core task capture
+6. **YNAB inbox** - Categorize and approve transactions
 
 ## Progress Tracking
 
@@ -178,12 +184,15 @@ gtd-reminders overdue --plain
 ls ~/Documents/Inbox
 ```
 
+5. Check YNAB for new unapproved transactions (quick count only — skip if just processed).
+
 If any new items appeared, process them. When truly empty:
 > "All inboxes confirmed at zero with final check. Done!"
 
 ## Skills Used
 
 - `clarify-item` - For each item
+- `ynab-categorize` - For YNAB transaction processing
 
 ## Tools Used
 

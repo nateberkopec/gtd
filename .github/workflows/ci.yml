@@ -25,5 +25,8 @@ jobs:
       - name: Install fish
         run: sudo apt-get update && sudo apt-get install -y fish
 
+      - name: Check fish syntax
+        run: fish test/check-fish-syntax.fish
+
       - name: Check bin script lengths
         run: fish test/check-bin-lengths.fish

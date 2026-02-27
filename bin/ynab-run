@@ -1,0 +1,12 @@
+#!/usr/bin/env fish
+
+set tx_file tmp/ynab-transactions.json
+set suggested_file tmp/ynab-suggested.json
+
+if type -q gum
+    gum style --border normal --padding "1" "YNAB Categorization Pipeline"
+end
+
+gtd-ynab fetch --output $tx_file; or exit 1
+bin/ynab-suggest $tx_file > $suggested_file; or exit 1
+bin/ynab $suggested_file
