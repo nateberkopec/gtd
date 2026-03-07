@@ -10,7 +10,7 @@ module GTD
         add                     Add a new task
           --text, -t TEXT         Task text (required)
           --project, -P NAME      Project name (required)
-          --priority, -p NUM      Priority (1-4)
+          --priority, -p LEVEL    Priority (high, normal, waiting)
           --date, -d DATE         Due date
           --section, -S NAME      Section name
           --labels, -l LABELS     Label names (comma-separated)
@@ -30,7 +30,7 @@ module GTD
         modify                  Modify a task
           --id, -i ID             Task ID (required)
           --text, -t TEXT         New task text
-          --priority, -p NUM      New priority
+          --priority, -p LEVEL    New priority (high, normal, waiting)
           --date, -d DATE         New due date
           --clear-date            Remove due date
           --project, -P NAME      Move to project
@@ -111,11 +111,11 @@ module GTD
         inbox                   List inbox items only
         waiting                 List waiting-for items (P4)
 
-      Priority conventions (matches Todoist UI/API):
-        P1 = Urgent (highest)
-        P2 = Higher
-        P3 = Workable
-        P4 = Waiting/blocked
+      Priority mapping (Todoist app view):
+        high    = P2
+        normal  = P3
+        waiting = P4
+        P1 is unused
     HELP
   end
 end

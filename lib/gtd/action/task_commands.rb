@@ -1,6 +1,12 @@
 module GTD
   module Action
     module TaskCommands
+      PRIORITY_MAP = {
+        'high' => 3,
+        'normal' => 2,
+        'waiting' => 1
+      }.freeze
+
       def add_task(options)
         raise ArgumentError, '--text required for add command' unless options[:text]
 
@@ -18,14 +24,16 @@ module GTD
           errors << "--labels required for add command (or use --force to skip). Available labels:\n  #{names.join("\n  ")}"
         end
 
-        unless options[:priority] && options[:priority] < 4 || options[:force]
-          errors << "--priority required for add command (P4 is waiting/blocked).\n  P1 = urgent, P2/P3 = workable, P4 = waiting"
+        if options[:priority]
+          errors << invalid_priority_message(options[:priority]) unless valid_priority?(options[:priority])
+        elsif !options[:force]
+          errors << "--priority required for add command. Use one of: high, normal, waiting"
         end
 
         raise ArgumentError, errors.join("\n\n") unless errors.empty?
 
         payload = { content: options[:text] }
-        payload[:priority] = options[:priority] if options[:priority]
+        payload[:priority] = todoist_priority(options[:priority]) if options[:priority]
         payload[:due_string] = options[:date] if options[:date]
         payload[:description] = options[:description] if options[:description]
         payload[:parent_id] = options[:parent_id] if options[:parent_id]
@@ -60,10 +68,11 @@ module GTD
 
       def modify_task(options)
         raise ArgumentError, '--id required for modify command' unless options[:id]
+        raise ArgumentError, invalid_priority_message(options[:priority]) if options[:priority] && !valid_priority?(options[:priority])
 
         update_payload = {}
         update_payload[:content] = options[:text] if options[:text]
-        update_payload[:priority] = options[:priority] if options[:priority]
+        update_payload[:priority] = todoist_priority(options[:priority]) if options[:priority]
         update_payload[:description] = options[:description] if options[:description]
 
         if options[:date]
@@ -131,7 +140,7 @@ module GTD
       private
 
       def print_task_line(task)
-        parts = ["#{task['id']} [P#{task['priority']}] #{task['content']}"]
+        parts = ["#{task['id']} [P#{ui_priority(task['priority'])}] #{task['content']}"]
         parts << "  (due: #{task.dig('due', 'string')})" if task['due']
         parts << "  [#{task['labels'].join(', ')}]" if task['labels'] && !task['labels'].empty?
         puts parts.join
@@ -144,10 +153,26 @@ module GTD
         puts "Project:     #{task['project_id']}"
         puts "Section:     #{task['section_id']}" if task['section_id']
         puts "Parent:      #{task['parent_id']}" if task['parent_id']
-        puts "Priority:    P#{task['priority']}"
+        puts "Priority:    P#{ui_priority(task['priority'])}"
         puts "Due:         #{task.dig('due', 'string')}" if task['due']
         puts "Labels:      #{task['labels'].join(', ')}" if task['labels'] && !task['labels'].empty?
         puts "URL:         #{task['url']}"
+      end
+
+      def todoist_priority(priority)
+        PRIORITY_MAP[priority]
+      end
+
+      def ui_priority(todoist_priority)
+        5 - todoist_priority
+      end
+
+      def valid_priority?(priority)
+        PRIORITY_MAP.key?(priority)
+      end
+
+      def invalid_priority_message(priority)
+        "invalid --priority '#{priority}'. Use one of: high, normal, waiting"
       end
     end
   end

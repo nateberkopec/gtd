@@ -31,7 +31,7 @@ module GTD
               @options[:parent_id] = argv[i + 1]
               i += 1
             when '--priority', '-p'
-              @options[:priority] = argv[i + 1].to_i
+              @options[:priority] = argv[i + 1]&.downcase
               i += 1
             when '--date', '-d'
               @options[:date] = argv[i + 1]

@@ -10,7 +10,7 @@ class GtdActionIntegrationTest < Minitest::Test
     assert $?.success?
     assert_match /gtd-action - Todoist CLI wrapper/, output
     assert_match /Commands:/, output
-    assert_match /Priority conventions/, output
+    assert_match /Priority mapping/, output
   end
 
   def test_no_command_displays_help
@@ -40,7 +40,7 @@ class GtdActionIntegrationTest < Minitest::Test
   end
 
   def test_add_without_labels_shows_error
-    output = `ruby #{@tool_path} add --text "Test task" --project "Work" --priority 3 2>&1`
+    output = `ruby #{@tool_path} add --text "Test task" --project "Work" --priority normal 2>&1`
     refute $?.success?
     assert_match /--labels required/, output
     assert_match /Available labels/, output

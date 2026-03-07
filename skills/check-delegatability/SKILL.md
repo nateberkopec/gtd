@@ -83,10 +83,10 @@ Examples:
 - "Waiting: IT to fix printer on 3rd floor"
 - "Waiting: John to review contract draft"
 
-Use priority P4 for waiting items:
+Use priority `waiting` for waiting items (maps to Todoist P4):
 
 ```
-gtd-action add "Waiting: [Person] to [action]" --priority 4
+gtd-action add "Waiting: [Person] to [action]" --priority waiting
 ```
 
 ## Step 6: Set Follow-Up Date (Optional)
@@ -96,7 +96,7 @@ gtd-action add "Waiting: [Person] to [action]" --priority 4
 If there's a deadline or expected completion date:
 
 ```
-gtd-action add "Waiting: [Person] to [action]" --priority 4 --due [date]
+gtd-action add "Waiting: [Person] to [action]" --priority waiting --due [date]
 ```
 
 
@@ -141,7 +141,7 @@ Follow-up date: Friday
 
 Creating the waiting-for item:
 ```
-gtd-action add "Waiting: Maria to prepare monthly expense report" --priority 4 --due friday
+gtd-action add "Waiting: Maria to prepare monthly expense report" --priority waiting --due friday
 ```
 
 **Agent:** "Done. Remember to actually ask Maria to do this - the waiting-for item just tracks that you're expecting it."
@@ -157,4 +157,4 @@ Remind users that creating a waiting-for item doesn't actually delegate the work
 
 ## Tools Used
 
-- `gtd-action add --priority 4` - Create waiting-for items
+- `gtd-action add --priority waiting` - Create waiting-for items

@@ -37,7 +37,7 @@ class GTD::Action::CLITest < Minitest::Test
     api_mock.expect :get, [{ 'name' => 'office' }, { 'name' => 'computer' }], ['labels']
 
     GTD::Action::ApiClient.stub :new, api_mock do
-      cli = GTD::Action::CLI.new(['add', '--text', 'Test task', '--priority', '3'])
+      cli = GTD::Action::CLI.new(['add', '--text', 'Test task', '--priority', 'normal'])
       error = assert_raises(ArgumentError) { cli.run }
       assert_match /--project required/, error.message
       assert_match /Personal/, error.message
@@ -52,7 +52,7 @@ class GTD::Action::CLITest < Minitest::Test
     api_mock.expect :get, [{ 'name' => 'office' }, { 'name' => 'computer' }], ['labels']
 
     GTD::Action::ApiClient.stub :new, api_mock do
-      cli = GTD::Action::CLI.new(['add', '--text', 'Test task', '--project', 'Work', '--priority', '3'])
+      cli = GTD::Action::CLI.new(['add', '--text', 'Test task', '--project', 'Work', '--priority', 'normal'])
       error = assert_raises(ArgumentError) { cli.run }
       assert_match /--labels required/, error.message
       assert_match /computer/, error.message
@@ -93,11 +93,30 @@ class GTD::Action::CLITest < Minitest::Test
     api_mock.verify
   end
 
-  def test_add_passes_priority_through_to_api
+  def test_add_maps_high_priority_to_todoist_p2
     api_mock = Minitest::Mock.new
     api_mock.expect :lookup_project_id, '456', ['Work']
     api_mock.expect :post, { 'id' => '123' }, ['tasks', {
       content: 'Test task',
+      priority: 3,
+      project_id: '456',
+      labels: ['office']
+    }]
+    api_mock.expect :task_url, 'https://todoist.com/showTask?id=123', ['123']
+
+    GTD::Action::ApiClient.stub :new, api_mock do
+      cli = GTD::Action::CLI.new(['add', '--text', 'Test task', '--project', 'Work', '--labels', 'office', '--priority', 'high'])
+      capture_io { cli.run }
+    end
+
+    api_mock.verify
+  end
+
+  def test_add_maps_waiting_priority_to_todoist_p4
+    api_mock = Minitest::Mock.new
+    api_mock.expect :lookup_project_id, '456', ['Work']
+    api_mock.expect :post, { 'id' => '123' }, ['tasks', {
+      content: 'Waiting task',
       priority: 1,
       project_id: '456',
       labels: ['office']
@@ -105,7 +124,7 @@ class GTD::Action::CLITest < Minitest::Test
     api_mock.expect :task_url, 'https://todoist.com/showTask?id=123', ['123']
 
     GTD::Action::ApiClient.stub :new, api_mock do
-      cli = GTD::Action::CLI.new(['add', '--text', 'Test task', '--project', 'Work', '--labels', 'office', '--priority', '1'])
+      cli = GTD::Action::CLI.new(['add', '--text', 'Waiting task', '--project', 'Work', '--labels', 'office', '--priority', 'waiting'])
       capture_io { cli.run }
     end
 
@@ -116,13 +135,14 @@ class GTD::Action::CLITest < Minitest::Test
     cli = GTD::Action::CLI.new(['add', '--text', 'Test task', '--project', 'Work', '--labels', 'office'])
     error = assert_raises(ArgumentError) { cli.run }
     assert_match /--priority required/, error.message
+    assert_match /high, normal, waiting/, error.message
   end
 
-  def test_add_priority_p4_warns
+  def test_add_rejects_numeric_priority
     cli = GTD::Action::CLI.new(['add', '--text', 'Test task', '--project', 'Work', '--labels', 'office', '--priority', '4'])
     error = assert_raises(ArgumentError) { cli.run }
-    assert_match /--priority required/, error.message
-    assert_match /P4 is waiting/, error.message
+    assert_match /invalid --priority '4'/, error.message
+    assert_match /high, normal, waiting/, error.message
   end
 
   def test_complete_requires_id
@@ -213,7 +233,7 @@ class GTD::Action::CLITest < Minitest::Test
     cli = GTD::Action::CLI.new([
       'add',
       '--text', 'Test task',
-      '--priority', '3',
+      '--priority', 'normal',
       '--date', 'tomorrow',
       '--project', 'Work',
       '--section', 'Active',
@@ -224,7 +244,7 @@ class GTD::Action::CLITest < Minitest::Test
     assert_equal 'add', cli.instance_variable_get(:@command)
     options = cli.instance_variable_get(:@options)
     assert_equal 'Test task', options[:text]
-    assert_equal 3, options[:priority]
+    assert_equal 'normal', options[:priority]
     assert_equal 'tomorrow', options[:date]
     assert_equal 'Work', options[:project]
     assert_equal 'Active', options[:section]
@@ -236,7 +256,7 @@ class GTD::Action::CLITest < Minitest::Test
     cli = GTD::Action::CLI.new([
       'add',
       '-t', 'Test',
-      '-p', '2',
+      '-p', 'high',
       '-d', 'today',
       '-P', 'Project',
       '-S', 'Section',
@@ -245,7 +265,7 @@ class GTD::Action::CLITest < Minitest::Test
 
     options = cli.instance_variable_get(:@options)
     assert_equal 'Test', options[:text]
-    assert_equal 2, options[:priority]
+    assert_equal 'high', options[:priority]
     assert_equal 'today', options[:date]
     assert_equal 'Project', options[:project]
     assert_equal 'Section', options[:section]
@@ -326,7 +346,7 @@ class GTD::Action::CLITest < Minitest::Test
       'content' => 'Buy milk',
       'description' => 'Whole milk from store',
       'project_id' => '456',
-      'priority' => 3,
+      'priority' => 2,
       'labels' => ['errands'],
       'url' => 'https://todoist.com/showTask?id=123'
     }
@@ -512,17 +532,23 @@ class GTD::Action::CLITest < Minitest::Test
     api_mock.verify
   end
 
-  def test_modify_passes_priority_through_to_api
+  def test_modify_maps_normal_priority_to_todoist_p3
     api_mock = Minitest::Mock.new
     api_mock.expect :post, nil, ['tasks/123', { priority: 2 }]
     api_mock.expect :task_url, 'https://todoist.com/showTask?id=123', ['123']
 
     GTD::Action::ApiClient.stub :new, api_mock do
-      cli = GTD::Action::CLI.new(['modify', '--id', '123', '--priority', '2'])
+      cli = GTD::Action::CLI.new(['modify', '--id', '123', '--priority', 'normal'])
       capture_io { cli.run }
     end
 
     api_mock.verify
+  end
+
+  def test_modify_rejects_invalid_priority
+    cli = GTD::Action::CLI.new(['modify', '--id', '123', '--priority', '2'])
+    error = assert_raises(ArgumentError) { cli.run }
+    assert_match /invalid --priority '2'/, error.message
   end
 
   def test_list_tasks_calls_api
@@ -537,8 +563,8 @@ class GTD::Action::CLITest < Minitest::Test
     GTD::Action::ApiClient.stub :new, api_mock do
       cli = GTD::Action::CLI.new(['list'])
       output = capture_io { cli.run }.first
-      assert_match /1 \[P2\] Task one/, output
-      assert_match /2 \[P4\] Task two.*\(due: tomorrow\).*errands/, output
+      assert_match /1 \[P3\] Task one/, output
+      assert_match /2 \[P1\] Task two.*\(due: tomorrow\).*errands/, output
     end
 
     api_mock.verify
@@ -568,7 +594,7 @@ class GTD::Action::CLITest < Minitest::Test
     GTD::Action::ApiClient.stub :new, api_mock do
       cli = GTD::Action::CLI.new(['inbox'])
       output = capture_io { cli.run }.first
-      assert_match /10 \[P1\] Inbox item/, output
+      assert_match /10 \[P4\] Inbox item/, output
     end
 
     api_mock.verify
@@ -576,7 +602,7 @@ class GTD::Action::CLITest < Minitest::Test
 
   def test_list_waiting_calls_api
     tasks = [
-      { 'id' => '20', 'content' => 'Waiting item', 'priority' => 4, 'labels' => [] }
+      { 'id' => '20', 'content' => 'Waiting item', 'priority' => 1, 'labels' => [] }
     ]
 
     api_mock = Minitest::Mock.new
