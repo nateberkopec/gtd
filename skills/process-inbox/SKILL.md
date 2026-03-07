@@ -43,7 +43,7 @@ gtd-action inbox
 
 List all items, then group related ones internally (shared prefix or project keyword).
 
-If you have to fall back on something where the tool isn't working, use `todoist` CLI directly, don't use curl.
+If you have to fall back on something where `gtd-action` isn't working, don't use curl — troubleshoot the tool directly.
 
 For each group/item:
 1. Present: "Next group: '[GROUP]'" and list included items
@@ -56,7 +56,7 @@ When a group contains Whisper items:
 
 1. Process **one item at a time** (do not summarize the group)
 2. Show the **full transcription** for each item:
-   - Fetch the task via `$ todoist` to check for comments with attachments
+   - Fetch the task via `gtd-action show ID` and `gtd-action task-comments --id ID` to check for comments with attachments
    - If there's an HTML attachment, download it and extract the transcription text from the `<p>` tag
    - The HTML also contains a "Share this memo" link - extract and display this URL so the user can view the original Whisper memo in their browser if needed
 3. Present the transcription and the Whisper URL, then proceed with Run the clarify-item skill against the item.
@@ -133,6 +133,17 @@ Run the clarify-item skill against the item.
 
 Run the `ynab-categorize` skill to process unapproved and uncategorized YNAB transactions. This handles categorization in interactive batches and bulk-approves already-categorized transactions.
 
+After categorization is complete, open the YNAB budget view so the user can adjust assignments and budgets:
+
+```
+open "https://app.ynab.com/08734e5a-d7e9-4e6f-bf3e-45d209d1213f/budget"
+```
+
+Then prompt:
+> "YNAB budget is open. Take a moment to adjust any assignments or budgets as needed. Let me know when you're done."
+
+Wait for the user to confirm before continuing.
+
 ## Processing Order
 
 Recommended order:
@@ -162,9 +173,8 @@ Celebrate the clear inbox feeling.
 
 Before finishing the session, check for any new items that may have arrived during processing:
 
-1. Sync Todoist:
+1. Refresh Todoist inbox:
 ```fish
-todoist sync
 gtd-action inbox
 ```
 
