@@ -111,9 +111,9 @@ module GTD
         inbox                   List inbox items only
         waiting                 List waiting-for items (P4)
 
-      Priority conventions (matches Todoist UI):
-        P1 = Urgent (unused)
-        P2 = Unused
+      Priority conventions (matches Todoist UI/API):
+        P1 = Urgent (highest)
+        P2 = Higher
         P3 = Workable
         P4 = Waiting/blocked
     HELP

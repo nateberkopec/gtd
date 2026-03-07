@@ -25,7 +25,7 @@ module GTD
         raise ArgumentError, errors.join("\n\n") unless errors.empty?
 
         payload = { content: options[:text] }
-        payload[:priority] = 5 - options[:priority] if options[:priority]
+        payload[:priority] = options[:priority] if options[:priority]
         payload[:due_string] = options[:date] if options[:date]
         payload[:description] = options[:description] if options[:description]
         payload[:parent_id] = options[:parent_id] if options[:parent_id]
@@ -63,7 +63,7 @@ module GTD
 
         update_payload = {}
         update_payload[:content] = options[:text] if options[:text]
-        update_payload[:priority] = 5 - options[:priority] if options[:priority]
+        update_payload[:priority] = options[:priority] if options[:priority]
         update_payload[:description] = options[:description] if options[:description]
 
         if options[:date]
@@ -131,7 +131,7 @@ module GTD
       private
 
       def print_task_line(task)
-        parts = ["#{task['id']} [P#{5 - task['priority']}] #{task['content']}"]
+        parts = ["#{task['id']} [P#{task['priority']}] #{task['content']}"]
         parts << "  (due: #{task.dig('due', 'string')})" if task['due']
         parts << "  [#{task['labels'].join(', ')}]" if task['labels'] && !task['labels'].empty?
         puts parts.join
@@ -144,7 +144,7 @@ module GTD
         puts "Project:     #{task['project_id']}"
         puts "Section:     #{task['section_id']}" if task['section_id']
         puts "Parent:      #{task['parent_id']}" if task['parent_id']
-        puts "Priority:    P#{5 - task['priority']}"
+        puts "Priority:    P#{task['priority']}"
         puts "Due:         #{task.dig('due', 'string')}" if task['due']
         puts "Labels:      #{task['labels'].join(', ')}" if task['labels'] && !task['labels'].empty?
         puts "URL:         #{task['url']}"
