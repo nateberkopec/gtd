@@ -109,15 +109,7 @@ module GTD
       end
 
       def notes_someday
-        note_lines = `notes list`.split("\n")
-        note_lines.each do |line|
-          note_name = line.strip
-          next if note_name.empty?
-
-          content = `notes cat #{Shellwords.escape(note_name)} 2>/dev/null`
-          puts line if content.include?('#somedaymaybe')
-        end
-        0
+        system('notes', 'list', '#somedaymaybe') ? 0 : 1
       end
 
       def notes_reference

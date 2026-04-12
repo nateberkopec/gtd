@@ -1,0 +1,98 @@
+{
+  "version": 1,
+  "createdAt": "2026-04-12T22:01:45.584Z",
+  "scope": "project",
+  "operation": "change-to-agents",
+  "entries": [
+    {
+      "originalPath": "/Users/nateberkopec/Documents/Code.nosync/personal/gtd/.agents/commands",
+      "kind": "dir",
+      "action": "create"
+    },
+    {
+      "originalPath": "/Users/nateberkopec/Documents/Code.nosync/personal/gtd/.claude/commands",
+      "kind": "symlink",
+      "action": "create"
+    },
+    {
+      "originalPath": "/Users/nateberkopec/Documents/Code.nosync/personal/gtd/.factory/commands",
+      "kind": "symlink",
+      "action": "create"
+    },
+    {
+      "originalPath": "/Users/nateberkopec/Documents/Code.nosync/personal/gtd/.codex/prompts",
+      "kind": "symlink",
+      "action": "create"
+    },
+    {
+      "originalPath": "/Users/nateberkopec/Documents/Code.nosync/personal/gtd/.opencode/commands",
+      "kind": "symlink",
+      "action": "create"
+    },
+    {
+      "originalPath": "/Users/nateberkopec/Documents/Code.nosync/personal/gtd/.cursor/commands",
+      "kind": "symlink",
+      "action": "create"
+    },
+    {
+      "originalPath": "/Users/nateberkopec/Documents/Code.nosync/personal/gtd/.gemini/commands",
+      "kind": "symlink",
+      "action": "create"
+    },
+    {
+      "originalPath": "/Users/nateberkopec/Documents/Code.nosync/personal/gtd/.agents/hooks",
+      "kind": "dir",
+      "action": "create"
+    },
+    {
+      "originalPath": "/Users/nateberkopec/Documents/Code.nosync/personal/gtd/.claude/hooks",
+      "kind": "symlink",
+      "action": "create"
+    },
+    {
+      "originalPath": "/Users/nateberkopec/Documents/Code.nosync/personal/gtd/.factory/hooks",
+      "kind": "symlink",
+      "action": "create"
+    },
+    {
+      "originalPath": "/Users/nateberkopec/Documents/Code.nosync/personal/gtd/.agents/skills",
+      "kind": "dir",
+      "action": "create"
+    },
+    {
+      "originalPath": "/Users/nateberkopec/Documents/Code.nosync/personal/gtd/.claude/skills",
+      "kind": "symlink",
+      "action": "create"
+    },
+    {
+      "originalPath": "/Users/nateberkopec/Documents/Code.nosync/personal/gtd/.factory/skills",
+      "kind": "symlink",
+      "action": "create"
+    },
+    {
+      "originalPath": "/Users/nateberkopec/Documents/Code.nosync/personal/gtd/.codex/skills",
+      "kind": "symlink",
+      "action": "create"
+    },
+    {
+      "originalPath": "/Users/nateberkopec/Documents/Code.nosync/personal/gtd/.opencode/skills",
+      "kind": "symlink",
+      "action": "create"
+    },
+    {
+      "originalPath": "/Users/nateberkopec/Documents/Code.nosync/personal/gtd/.cursor/skills",
+      "kind": "symlink",
+      "action": "create"
+    },
+    {
+      "originalPath": "/Users/nateberkopec/Documents/Code.nosync/personal/gtd/.gemini/skills",
+      "kind": "symlink",
+      "action": "create"
+    },
+    {
+      "originalPath": "/Users/nateberkopec/Documents/Code.nosync/personal/gtd/.github/skills",
+      "kind": "symlink",
+      "action": "create"
+    }
+  ]
+}
