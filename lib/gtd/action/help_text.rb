@@ -7,8 +7,8 @@ module GTD
         list                    List tasks
           --filter, -f FILTER     Todoist filter syntax
 
-        add                     Add a new task
-          --text, -t TEXT         Task text (required)
+        add [TEXT]              Add a new task
+          --text, -t TEXT         Task text (can also be provided as positional arg)
           --project, -P NAME      Project name (required)
           --priority, -p LEVEL    Priority (high, normal, waiting)
           --date, -d DATE         Due date
@@ -117,5 +117,41 @@ module GTD
         waiting = P4
         P1 is unused
     HELP
+
+    HELP_ALIASES = {
+      'l' => 'list',
+      'a' => 'add',
+      'c' => 'complete',
+      'close' => 'complete',
+      'uncomplete' => 'reopen',
+      'd' => 'delete',
+      'm' => 'modify',
+      'contexts' => 'labels',
+      'project-create' => 'project-add',
+      'project-rename' => 'project-update',
+      'project-remove' => 'project-delete',
+      'label-create' => 'label-add',
+      'label-rename' => 'label-update',
+      'label-remove' => 'label-delete',
+      'section-create' => 'section-add'
+    }.freeze
+
+    def self.subcommand_help(command)
+      canonical = HELP_ALIASES.fetch(command, command)
+      start_index = HELP_TEXT.lines.index { |line| line.match?(/^  #{Regexp.escape(canonical)}(?:\s|$)/) }
+      return HELP_TEXT unless start_index
+
+      lines = HELP_TEXT.lines
+      block = ["gtd-action - Todoist CLI wrapper for GTD actions/tasks\n\n", "Usage:\n"]
+      block << lines[start_index].sub(/^  /, '  gtd-action ')
+
+      lines[(start_index + 1)..].each do |line|
+        break if line.match?(/^  \S/) || line.match?(/^Priority mapping/)
+
+        block << line.sub(/^    /, '    ')
+      end
+
+      block.join
+    end
   end
 end

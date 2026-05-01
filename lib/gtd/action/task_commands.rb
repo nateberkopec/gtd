@@ -8,7 +8,9 @@ module GTD
       }.freeze
 
       def add_task(options)
-        raise ArgumentError, '--text required for add command' unless options[:text]
+        task_text = options[:text] || @positional_args.join(' ')
+        task_text = nil if task_text.empty?
+        raise ArgumentError, '--text required for add command' unless task_text
 
         errors = []
 
@@ -32,7 +34,7 @@ module GTD
 
         raise ArgumentError, errors.join("\n\n") unless errors.empty?
 
-        payload = { content: options[:text] }
+        payload = { content: task_text }
         payload[:priority] = todoist_priority(options[:priority]) if options[:priority]
         payload[:due_string] = options[:date] if options[:date]
         payload[:description] = options[:description] if options[:description]
@@ -60,7 +62,7 @@ module GTD
         response = @api.post('tasks', payload)
 
         if response && response['id']
-          puts "#{response['id']} #{options[:text]}"
+          puts "#{response['id']} #{task_text}"
           puts @api.task_url(response['id'])
         end
         0

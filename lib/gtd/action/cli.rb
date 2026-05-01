@@ -32,6 +32,11 @@ module GTD
       end
 
       def run
+        if @options[:help]
+          puts(@command ? GTD::Action.subcommand_help(@command) : HELP_TEXT)
+          return 0
+        end
+
         case @command
         when 'list', 'l'
           list_tasks

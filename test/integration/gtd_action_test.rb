@@ -96,6 +96,13 @@ class GtdActionIntegrationTest < Minitest::Test
     end
   end
 
+  def test_subcommand_help
+    output = `ruby #{@tool_path} add --help`
+    assert $?.success?
+    assert_match /gtd-action add \[TEXT\]/, output
+    assert_match /--project, -P NAME/, output
+  end
+
   def test_command_aliases
     # Test that aliases are recognized (they'll fail without proper setup, but shouldn't give "unknown command")
     %w[l a c m].each do |alias_cmd|

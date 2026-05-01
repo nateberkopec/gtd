@@ -12,6 +12,8 @@ module GTD
             @command = arg
           elsif arg.start_with?('-')
             case arg
+            when '--help', '-h'
+              @options[:help] = true
             when '--filter', '-f'
               @options[:filter] = argv[i + 1]
               i += 1

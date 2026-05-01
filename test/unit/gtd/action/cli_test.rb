@@ -19,6 +19,20 @@ class GTD::Action::CLITest < Minitest::Test
     assert_match /gtd-action - Todoist CLI wrapper/, output
   end
 
+  def test_subcommand_help_displays_command_usage
+    cli = GTD::Action::CLI.new(['add', '--help'])
+    output = capture_io { cli.run }.first
+    assert_match /Usage:/, output
+    assert_match /gtd-action add \[TEXT\]/, output
+    assert_match /--project, -P NAME/, output
+  end
+
+  def test_subcommand_help_works_for_aliases
+    cli = GTD::Action::CLI.new(['a', '--help'])
+    output = capture_io { cli.run }.first
+    assert_match /gtd-action add \[TEXT\]/, output
+  end
+
   def test_unknown_command_raises_error
     cli = GTD::Action::CLI.new(['unknown'])
     error = assert_raises(GTD::Action::UnknownCommand) { cli.run }
@@ -88,6 +102,28 @@ class GTD::Action::CLITest < Minitest::Test
       cli = GTD::Action::CLI.new(['add', '--text', 'Test task', '--project', 'Work', '--force'])
       output = capture_io { cli.run }.first
       assert_match /123 Test task/, output
+    end
+
+    api_mock.verify
+  end
+
+  def test_add_accepts_positional_text
+    api_mock = Minitest::Mock.new
+    api_mock.expect :lookup_project_id, '456', ['Work']
+    api_mock.expect :post, { 'id' => '123' }, ['tasks', {
+      content: 'Unpack bag',
+      priority: 2,
+      project_id: '456',
+      labels: ['home']
+    }]
+    api_mock.expect :task_url, 'https://todoist.com/showTask?id=123', ['123']
+
+    GTD::Action::ApiClient.stub :new, api_mock do
+      cli = GTD::Action::CLI.new([
+        'add', 'Unpack bag', '--project', 'Work', '--labels', 'home', '--priority', 'normal'
+      ])
+      output = capture_io { cli.run }.first
+      assert_match /123 Unpack bag/, output
     end
 
     api_mock.verify
