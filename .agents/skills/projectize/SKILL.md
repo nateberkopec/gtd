@@ -114,10 +114,7 @@ gtd-action add "[Action 2]" --project "[Project Name]"
 
 ### Step 10: Create Supporting Materials
 
-If reference material is needed:
-```
-gtd-notes add "Project: [Name] - Reference" --body "[relevant info]"
-```
+If reference material is needed, create an Apple Note with task-specific AppleScript instead of a wrapper or MCP. See `../../../docs/apple-notes-applescript.md`.
 
 Link to existing documents, create checklists, etc.
 
@@ -208,6 +205,6 @@ Stop. Let the next actions emerge as you execute.
 
 - `gtd-action add --project` - Create tasks in projects
 - `gtd-action projects` - Check existing projects
-- `gtd-notes add` - Create reference materials
+- `osascript` with task-specific AppleScript - Create reference materials (see `../../../docs/apple-notes-applescript.md`)
 - `assign-context` skill - For context assignment
 - `convert-to-project` skill - Lower-level project creation

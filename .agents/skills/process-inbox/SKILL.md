@@ -210,5 +210,5 @@ If any new items appeared, process them. When truly empty:
 - `gtd-action add/complete/delete` - Manage tasks
 - `gtd-email list/read/archive/delete` - Process email
 - `gtd-reminders due/overdue/complete/edit/delete` - Process Reminders.app due items
-- `gtd-notes add` - Save reference/someday-maybe
+- `osascript` with task-specific AppleScript - Save reference/someday-maybe notes (see `../../../docs/apple-notes-applescript.md`)
 - Direct filesystem access for ~/Documents/Inbox

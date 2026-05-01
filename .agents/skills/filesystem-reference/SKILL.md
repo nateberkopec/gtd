@@ -97,4 +97,4 @@ When the user is migrating reference material:
 
 - Direct filesystem access (list, read, move, delete via `trash`)
 - `gtd-action add` (if an item becomes actionable)
-- `gtd-notes add` (if a non-file reference note is needed)
+- `osascript` with task-specific AppleScript (if a non-file reference note is needed; see `../../../docs/apple-notes-applescript.md`)

@@ -45,17 +45,30 @@ When done:
 
 ### 1.3 Review Recent Notes
 
-Use `notes dump --no-body` to get all notes with modification dates, then filter for the last 7 days:
+Use ad hoc AppleScript via `osascript` to list notes modified in the last 7 days:
 
-```bash
-notes dump --no-body 2>&1 | grep -E '^note\.(name|modification_date)=' | paste - - | awk -F'\t' '{
-  split($2, d, "="); split($1, n, "=");
-  date=d[2]; name=n[2];
-  if (date >= "YYYY-MM-DD") print date, name
-}' | sort -r
+```fish
+osascript <<'APPLESCRIPT'
+set cutoffDate to (current date) - (7 * days)
+set outputRows to {}
+
+tell application "Notes"
+  repeat with aNote in notes
+    try
+      set modifiedAt to modification date of aNote
+      if modifiedAt ≥ cutoffDate then
+        set end of outputRows to ((modifiedAt as «class isot») & tab & (name of aNote))
+      end if
+    end try
+  end repeat
+end tell
+
+set AppleScript's text item delimiters to linefeed
+return outputRows as text
+APPLESCRIPT
 ```
 
-Replace `YYYY-MM-DD` with the date 7 days ago.
+For more patterns, see `../../../docs/apple-notes-applescript.md`.
 
 Present any recently modified notes to the user:
 > "Here are notes modified in the last week: [list]. Anything here that needs capturing or acting on?"
@@ -161,9 +174,7 @@ Goal: Strategic thinking and possibility review.
 
 ### 3.1 Review Someday/Maybe
 
-```
-gtd-notes someday
-```
+Use ad hoc AppleScript via `osascript` to list notes whose body contains `#somedaymaybe` (see `../../../docs/apple-notes-applescript.md`).
 
 > "Let's look at your Someday/Maybe list. Any of these ready to become active projects?"
 
@@ -208,7 +219,7 @@ At the end, summarize:
 - `gtd-action inbox/list/waiting/projects` - Todoist operations
 - `gtd-email list` - Email inbox
 - `gtd-calendar list` - Calendar review
-- `gtd-notes someday` - Someday/maybe items
+- `osascript` with task-specific AppleScript - Recent notes and someday/maybe review (see `../../../docs/apple-notes-applescript.md`)
 - `process-inbox` skill - For Phase 1
 - `clarify-item` skill - For new captures
 - `assign-context` skill - For new actions

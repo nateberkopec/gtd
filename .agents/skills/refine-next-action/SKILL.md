@@ -99,10 +99,7 @@ The user is interested but not committed to doing this.
 gtd-action delete TASK_ID
 ```
 
-2. Add to Apple Notes with someday/maybe tag:
-```
-gtd-notes add "[Action description]" --body "Moved from next actions. #somedaymaybe"
-```
+2. Add to Apple Notes with someday/maybe tag using task-specific AppleScript (see `../../../docs/apple-notes-applescript.md`). Ensure the note body includes `#somedaymaybe`.
 
 Tell the user:
 > "I've moved this to your Someday/Maybe list. It will be reviewed during your weekly review."
@@ -175,6 +172,6 @@ Sometimes the right answer is to drop it entirely.
 - `gtd-action modify` - Change task properties
 - `gtd-action delete` - Remove tasks
 - `gtd-action labels` - List available contexts
-- `gtd-notes add` - Create someday/maybe notes
+- `osascript` with task-specific AppleScript - Create someday/maybe notes (see `../../../docs/apple-notes-applescript.md`)
 - `check-delegatability` skill - For delegation
 - `convert-to-project` skill - If breaking down reveals a project

@@ -31,8 +31,8 @@ Ask yourself (or confirm with user):
 
 **If NO (not actionable):**
 - **Trash**: No longer needed or relevant → Delete it
-- **Reference**: Might be useful later → File in Apple Notes as reference
-- **Someday/Maybe**: Interesting but not committed → Add to Apple Notes with `#somedaymaybe`
+- **Reference**: Might be useful later → File in Apple Notes as reference via task-specific AppleScript
+- **Someday/Maybe**: Interesting but not committed → Add to Apple Notes with `#somedaymaybe` via task-specific AppleScript
 
 Routing questions:
 - "Is this something you might want to do someday, but not now?"
@@ -107,8 +107,8 @@ gtd-action add "Action description" --label @CONTEXT
 After clarifying, the item should be routed to one of:
 
 1. **Trash** - Deleted/ignored
-2. **Reference** - Added to Apple Notes (no `#somedaymaybe`)
-3. **Someday/Maybe** - Added to Apple Notes with `#somedaymaybe`
+2. **Reference** - Added to Apple Notes via task-specific AppleScript (no `#somedaymaybe`)
+3. **Someday/Maybe** - Added to Apple Notes via task-specific AppleScript with `#somedaymaybe`
 4. **Project** - Handed off to `convert-to-project` skill
 5. **Calendar** - Time-specific action added via `gtd-calendar`
 6. **Next Action** - Task added via `gtd-action add` with context labels
@@ -153,4 +153,4 @@ gtd-action add "Go to reactsummit.com and complete registration form" --due frid
 
 - `gtd-action add` - Add tasks to Todoist
 - `gtd-calendar add` - Add calendar events
-- `gtd-notes add` - Add reference/someday-maybe notes
+- `osascript` with task-specific AppleScript - Add reference/someday-maybe notes (see `../../../docs/apple-notes-applescript.md`)

@@ -99,13 +99,11 @@ If there are reference materials, notes, or related information:
 > "Are there any documents, notes, or reference materials related to this project?"
 
 Options:
-- Create a note in Apple Notes with project reference material
+- Create a note in Apple Notes with project reference material via task-specific AppleScript
 - Link to existing documents
 - Add comments to the Todoist project
 
-```
-gtd-notes add "Project: [Name] - Reference Materials" --body "..."
-```
+See `../../../docs/apple-notes-applescript.md` for common Apple Notes patterns.
 
 ## Output Format
 
@@ -160,4 +158,4 @@ If so, don't create a project - just add it as a next action.
 
 - `gtd-action add --project` - Add tasks to projects
 - `gtd-action projects` - List existing projects
-- `gtd-notes add` - Create supporting reference notes
+- `osascript` with task-specific AppleScript - Create supporting reference notes (see `../../../docs/apple-notes-applescript.md`)
