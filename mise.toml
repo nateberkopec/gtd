@@ -7,4 +7,3 @@ _.file = '.env'
 "github:steipete/remindctl" = "0.1.1"
 "uv" = "latest"
 "pipx:khal" = "0.14.0"
-"pipx:macnotesapp" = "0.8.2"

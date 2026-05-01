@@ -101,12 +101,6 @@ if not type -q pipx
     gum spin --title "Installing pipx..." -- brew install pipx
 end
 
-if pipx list | string match -q "*macnotesapp*"
-    gum style --foreground 2 "macnotesapp already installed."
-else
-    gum spin --title "Installing macnotesapp (pipx)..." -- pipx install macnotesapp
-end
-
 mkdir -p "$HOME/.config/todoist" "$HOME/.config/vdirsyncer" "$HOME/.config/khal" "$HOME/.config/himalaya"
 mkdir -p "$HOME/.local/share/vdirsyncer/status" "$HOME/.local/share/calendars" "$HOME/.local/share/khal"
 
@@ -260,5 +254,6 @@ if test -n "$link_note"
 end
 set next_steps $next_steps \
     '- Ensure `./tools` is on your `PATH` (via `mise` or shell config)' \
-    '- Grant Reminders access in macOS settings'
+    '- Grant Reminders access in macOS settings' \
+    '- Grant Notes access to Terminal/osascript when prompted'
 printf "%s\n" $next_steps | gum format
