@@ -3,7 +3,7 @@
 [Agent-native](docs/AGENTNATIVE.md) GTD tools for real inboxes. This is Nate Berkopec's personal agent-native app. It is not a drop-in tool for others. It matches my stack: Todoist, Fastmail, and more. Use it to learn. The ideas can help other stacks.
 
 > [!NOTE]
-> This repo is early. The tools wrap other CLIs.
+> This repo is early. Most workflows wrap other CLIs, but Apple Notes is handled directly with ad hoc AppleScript via `osascript`.
 
 ## Why
 
@@ -24,23 +24,23 @@ We support all the classic GTD loops:
 
 ## Tools
 
-All tools use the `gtd-*` name. They live in `tools/`.
+All CLI tools use the `gtd-*` name and live in `tools/`. Apple Notes is the exception: handle it directly with ad hoc AppleScript via `osascript`.
 
 | Tool | Backend | Purpose |
 | --- | --- | --- |
 | `gtd-action` | `todoist` | Inbox, next actions, projects, waiting-for |
 | `gtd-calendar` | `khal` + `vdirsyncer` | Fastmail calendar CRUD |
-| `gtd-notes` | `macnotesapp` (`notes`) | Apple Notes reference + someday/maybe |
 | `gtd-email` | `himalaya` | Fastmail email triage |
 | `gtd-reminders` | `remindctl` | Reminders tickler file |
 | `gtd-ynab` | `ynab` gem + Claude | YNAB transaction categorization pipeline |
+
+For Apple Notes, write a task-specific script instead of using a wrapper or MCP. See `docs/apple-notes-applescript.md`.
 
 ### Example Commands
 
 - `gtd-action inbox`
 - `gtd-action waiting`
 - `gtd-calendar list 14`
-- `gtd-notes someday`
 - `gtd-email list --folder INBOX`
 - `gtd-reminders due`
 - `gtd-ynab fetch --output tmp/ynab-transactions.json`
@@ -71,8 +71,11 @@ Validate skills with `skills-ref validate`.
 
 ### Apple Notes
 
+- Access Notes directly with ad hoc AppleScript via `osascript`.
+- Do not use a repo wrapper or MCP integration.
 - Reference: title + raw text only.
 - Someday/Maybe: note must include `#somedaymaybe`.
+- Common patterns live in `docs/apple-notes-applescript.md`.
 
 ### Reminders
 
@@ -96,7 +99,7 @@ Run `bin/setup` to install dependencies and generate configs (prompts for secret
 - `test/`: Unit and integration tests (minitest).
 - `bin/`: setup and maintenance scripts.
 - `skills/`: Agent Skills spec directories.
-- `docs/*`: agent-native reference, gtd notes.
+- `docs/*`: agent-native reference, Apple Notes AppleScript guidance.
 - `SPEC.md`: product plan and decisions.
 - `TODO.md`: setup checklist.
 - `mise.toml`: adds `./tools` to `PATH` and loads `.env`.
@@ -111,5 +114,6 @@ Run `bin/setup` to install dependencies and generate configs (prompts for secret
 ## Design Decisions
 
 - Tools are small; workflows live in skills.
+- Apple Notes is handled directly with task-specific AppleScript, not a wrapper or MCP.
 - Tool output is plain text.
-- No local storage beyond temp parsing, source of truth is in the tools.
+- No local storage beyond temp parsing; source of truth stays in the underlying systems.

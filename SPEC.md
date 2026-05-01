@@ -17,13 +17,12 @@ Those workflows include:
 
 ## Tools
 
-All tools use `gtd-*` naming. None are installed yet — installation is part of the work.
+All CLI tools use `gtd-*` naming. None are installed yet — installation is part of the work. Apple Notes is the exception: handle it directly with ad hoc AppleScript via `osascript`, not a repo wrapper or MCP.
 
 | Tool | Backend | Purpose |
 |------|---------|---------|
 | `gtd-action` | Todoist API v1 (direct) | Todoist: inbox, next actions, projects, waiting-for |
 | `gtd-calendar` | khal + vdirsyncer | Fastmail calendar, full CRUD |
-| `gtd-notes` | [macnotesapp](https://github.com/RhetTbull/macnotesapp) | Apple Notes: reference, someday/maybe |
 | `gtd-email` | TBD | Fastmail: read/archive/delete/move |
 | `gtd-reminders` | reminders CLI (Homebrew) | Tickler file |
 | filesystem | built-in agent tools | ~/Documents/Inbox |
@@ -70,6 +69,8 @@ Skills can compose other skills.
 
 ### Apple Notes
 
+- Access directly with ad hoc AppleScript via `osascript`.
+- Do not use a repo wrapper or MCP integration.
 - **Reference**: Title + raw text only. No folders/tags.
 - **Someday/Maybe**: Individual notes per item, must contain `#somedaymaybe` in text.
 
@@ -86,7 +87,7 @@ Skills can compose other skills.
 
 ## Decisions
 
-- Tool naming: `gtd-*`
+- Tool naming: `gtd-*` for CLI wrappers; Apple Notes is handled directly with AppleScript
 - Source of truth: Todoist only; no local mirrors (temp files allowed for parsing, etc)
 - Tool output: Plain-text, freeform, human-readable. Exit status communicates what happened.
 - Tools are atomic; no workflow-shaped commands.
