@@ -10,13 +10,16 @@ module GTD
 
         Commands:
           list [--folder FOLDER]  List emails (default: INBOX)
-          read ID                 Read email content
-          archive ID              Archive email (move to Archive)
-          delete ID               Delete email
-          move ID FOLDER          Move email to folder
+          read ID [--folder F]    Read email content
+          archive ID [--folder F] Archive email (move to Archive)
+          delete ID [--folder F]  Delete email
+          move ID DEST [--folder F]  Move email to folder DEST
           folders                 List available folders
           search QUERY            Search emails
           draft TO SUBJECT BODY   Save a draft email
+
+        The --folder flag selects the source folder (default: INBOX)
+        for read/archive/delete/move. e.g. `archive 12 --folder +SaneNews`
 
         Configuration:
           Run 'himalaya' for interactive setup
@@ -63,28 +66,58 @@ module GTD
 
       def read_email
         raise MissingArgument, 'read requires an email ID' if @args.empty?
-        system('himalaya', 'message', 'read', *@args)
+        args, opts = extract_folder(@args)
+        raise MissingArgument, 'read requires an email ID' if args.empty?
+        system('himalaya', 'message', 'read', *opts, *args)
         $?.success? ? 0 : 1
       end
 
       def archive_email
         raise MissingArgument, 'archive requires an email ID' if @args.empty?
-        system('himalaya', 'message', 'move', 'Archive', *@args, err: File::NULL)
+        args, opts = extract_folder(@args)
+        raise MissingArgument, 'archive requires an email ID' if args.empty?
+        system('himalaya', 'message', 'move', *opts, 'Archive', *args, err: File::NULL)
         $?.success? ? 0 : 1
       end
 
       def delete_email
         raise MissingArgument, 'delete requires an email ID' if @args.empty?
-        system('himalaya', 'message', 'delete', *@args, err: File::NULL)
+        args, opts = extract_folder(@args)
+        raise MissingArgument, 'delete requires an email ID' if args.empty?
+        system('himalaya', 'message', 'delete', *opts, *args, err: File::NULL)
         $?.success? ? 0 : 1
       end
 
       def move_email
         raise MissingArgument, 'move requires ID and FOLDER' if @args.size < 2
-        id = @args[0]
-        folder = @args[1]
-        system('himalaya', 'message', 'move', folder, id, err: File::NULL)
+        args, opts = extract_folder(@args)
+        raise MissingArgument, 'move requires ID and FOLDER' if args.size < 2
+        id = args[0]
+        dest = args[1]
+        system('himalaya', 'message', 'move', *opts, dest, id, err: File::NULL)
         $?.success? ? 0 : 1
+      end
+
+      # Pull a --folder VALUE pair out of args, returning the remaining
+      # positional args and an opts array suitable for himalaya.
+      def extract_folder(args)
+        folder = nil
+        remaining = []
+        i = 0
+        while i < args.length
+          if args[i] == '--folder' && args[i + 1]
+            folder = args[i + 1]
+            i += 2
+          elsif args[i].to_s.start_with?('--folder=')
+            folder = args[i].sub(/^--folder=/, '')
+            i += 1
+          else
+            remaining << args[i]
+            i += 1
+          end
+        end
+        opts = folder ? ['--folder', folder] : []
+        [remaining, opts]
       end
 
       def list_folders
