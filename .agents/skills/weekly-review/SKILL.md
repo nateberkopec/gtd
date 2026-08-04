@@ -95,6 +95,21 @@ In this stage, we only want to review next actions in the Other Next Action list
 
 For each item, use the clarify-item skill.
 
+### 2.1.1 Dusty Items Check
+
+Surface undated next actions that have been sitting too long, so decaying-value and stale items don't get buried among the full list. Run this Todoist filter:
+
+```
+gtd-action list --filter "created before: -90 days & no date & no deadline"
+```
+
+For each dusty item: is it still relevant?
+- **Yes, do it** — do it now if <2 min, otherwise bump to P2 ("soon") or add a date
+- **Yes, but not now** — defer consciously (add a date, or leave undated if truly no time preference)
+- **No** — delete it
+
+This uses `created` date (when the task was added to Todoist), not last-edited. Includes subtasks. Performed every weekly review (documented in SPEC.md).
+
 ### 2.2 Review Projects
 
 ```

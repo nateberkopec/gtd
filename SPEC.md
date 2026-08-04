@@ -59,7 +59,12 @@ Skills can compose other skills.
 - **Next Actions**: Tasks within projects, tagged with contexts
 - **Projects**: Use Todoist's hierarchy feature; next actions are tasks within
 - **Waiting For**: P4 next action (e.g., "Waiting: John to send report")
-- **Priority system**: P4 = waiting/blocked, P3 = workable, P1/P2 unused
+- **Priority system** (urgency/decay dimension):
+  - P1 = must do today / genuinely urgent (hard deadline or crisis)
+  - P2 = "soon" — decaying-value next action: no hard deadline, but better done sooner than later (e.g. "schedule a date with my wife"). Bump default P3 up one level to P2.
+  - P3 = workable (default for next actions)
+  - P4 = waiting/blocked
+  - Rationale: GTD's four-criteria model folds "sooner is better" into relative priority, chosen in the moment. We encode a persistent mild-urgency signal via priority rather than a separate label or fake due dates. This deliberately uses the priority field for *time preference / value decay*, not importance — a conscious tradeoff of the "mere-urgency" trap in exchange for a surfacing mechanism, kept in check by the weekly review (see dusty-items filter) and by reserving P1 for true hard-deadline urgency.
 - **Contexts**: Tags in Todoist (already exist, will discover)
 
 ### Fastmail Calendar (via khal + vdirsyncer)
@@ -92,6 +97,7 @@ Skills can compose other skills.
 - Tool output: Plain-text, freeform, human-readable. Exit status communicates what happened.
 - Tools are atomic; no workflow-shaped commands.
 - No local persistence beyond temporary parsing artifacts.
+- **Dusty-items weekly-review filter**: surface undated next actions that have been sitting too long, so decaying-value and stale items don't get buried. Todoist filter query: `created before: -90 days & no date & no deadline`. Reviewed **every weekly review** (Get Current phase). For each hit: still relevant? do it, defer it consciously (add a date or bump to P2), or delete. Uses `created` date (added-to-Todoist time), not last-edited. Includes subtasks.
 
 ## Open Questions
 
