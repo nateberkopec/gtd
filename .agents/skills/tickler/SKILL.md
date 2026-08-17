@@ -27,12 +27,12 @@ gtd-reminders overdue
 gtd-reminders list
 ```
 
-Process surfaced reminders through `clarify-item`. Complete, edit, or delete one only after an explicit disposition:
+Process surfaced reminders through `clarify-item`. The first field in `due`, `overdue`, and `list LIST` output is the stable reminder UUID. Always use that full UUID or an unambiguous prefix for mutations; never use a numeric display index. Complete, edit, or delete one only after an explicit disposition:
 
 ```fish
-gtd-reminders complete ID
-gtd-reminders edit ID [OPTIONS]
-gtd-reminders delete ID
+gtd-reminders complete STABLE_ID
+gtd-reminders edit STABLE_ID [OPTIONS]
+gtd-reminders delete STABLE_ID
 ```
 
 ## Tools Used

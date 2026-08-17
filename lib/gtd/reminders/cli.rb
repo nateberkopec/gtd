@@ -13,9 +13,9 @@ module GTD
           list [LIST]           List reminders (default: all lists)
           add TEXT              Create a reminder
           add TEXT --due DATE   Create reminder with due date
-          edit ID [OPTIONS]     Edit a reminder
-          complete ID           Mark reminder complete
-          delete ID             Delete a reminder
+          edit ID [OPTIONS]     Edit a reminder using a stable ID prefix
+          complete ID           Mark reminder complete using a stable ID prefix
+          delete ID             Delete a reminder using a stable ID prefix
           lists                 Show available reminder lists
           due                   Show reminders due today
           overdue               Show overdue reminders
@@ -25,6 +25,8 @@ module GTD
       HELP
 
       DATE_ONLY_PATTERN = /^\d{4}-\d{2}-\d{2}$/
+      STABLE_ID_PATTERN = /\A[0-9A-F-]{8,}\z/i
+      OUTPUT_FLAGS = ['--json', '--json-output', '--jsonOutput', '-j', '--plain', '--quiet', '-q'].freeze
 
       def initialize(argv)
         @command = argv[0]
@@ -60,7 +62,8 @@ module GTD
       private
 
       def list_reminders
-        system('remindctl', 'list', *@args) ? 0 : 1
+        args = @args.empty? ? @args : with_stable_output(@args)
+        system('remindctl', 'list', *args) ? 0 : 1
       end
 
       def add_reminder
@@ -118,14 +121,17 @@ module GTD
       end
 
       def edit_reminder
+        ensure_stable_id!
         system('remindctl', 'edit', *@args) ? 0 : 1
       end
 
       def complete_reminder
+        ensure_stable_id!
         system('remindctl', 'complete', *@args) ? 0 : 1
       end
 
       def delete_reminder
+        ensure_stable_id!
         system('remindctl', 'delete', *@args) ? 0 : 1
       end
 
@@ -134,11 +140,22 @@ module GTD
       end
 
       def show_due_today
-        system('remindctl', 'show', 'today', *@args) ? 0 : 1
+        system('remindctl', 'show', 'today', *with_stable_output(@args)) ? 0 : 1
       end
 
       def show_overdue
-        system('remindctl', 'show', 'overdue', *@args) ? 0 : 1
+        system('remindctl', 'show', 'overdue', *with_stable_output(@args)) ? 0 : 1
+      end
+
+      def with_stable_output(args)
+        args.any? { |arg| OUTPUT_FLAGS.include?(arg) } ? args : [*args, '--plain']
+      end
+
+      def ensure_stable_id!
+        id = @args.first
+        return if id&.match?(STABLE_ID_PATTERN)
+
+        raise Error, 'A stable reminder ID prefix is required; fetch one with due, overdue, or list LIST'
       end
 
       def extract_due_value(args)

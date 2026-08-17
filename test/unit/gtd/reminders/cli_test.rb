@@ -39,37 +39,37 @@ class GTD::Reminders::CLITest < Minitest::Test
     system_calls = []
     cli.stub :system, ->(*args) { system_calls << args; true } do
       cli.run
-      assert_equal ['remindctl', 'list', 'Work'], system_calls[0]
+      assert_equal ['remindctl', 'list', 'Work', '--plain'], system_calls[0]
     end
   end
 
   def test_complete_calls_remindctl
-    cli = GTD::Reminders::CLI.new(['complete', '123'])
+    cli = GTD::Reminders::CLI.new(['complete', 'A1B2C3D4'])
 
     system_calls = []
     cli.stub :system, ->(*args) { system_calls << args; true } do
       cli.run
-      assert_equal ['remindctl', 'complete', '123'], system_calls[0]
+      assert_equal ['remindctl', 'complete', 'A1B2C3D4'], system_calls[0]
     end
   end
 
   def test_delete_calls_remindctl
-    cli = GTD::Reminders::CLI.new(['delete', '456'])
+    cli = GTD::Reminders::CLI.new(['delete', 'B2C3D4E5'])
 
     system_calls = []
     cli.stub :system, ->(*args) { system_calls << args; true } do
       cli.run
-      assert_equal ['remindctl', 'delete', '456'], system_calls[0]
+      assert_equal ['remindctl', 'delete', 'B2C3D4E5'], system_calls[0]
     end
   end
 
   def test_edit_calls_remindctl
-    cli = GTD::Reminders::CLI.new(['edit', '789', '--title', 'New Title'])
+    cli = GTD::Reminders::CLI.new(['edit', 'C3D4E5F6', '--title', 'New Title'])
 
     system_calls = []
     cli.stub :system, ->(*args) { system_calls << args; true } do
       cli.run
-      assert_equal ['remindctl', 'edit', '789', '--title', 'New Title'], system_calls[0]
+      assert_equal ['remindctl', 'edit', 'C3D4E5F6', '--title', 'New Title'], system_calls[0]
     end
   end
 
@@ -89,7 +89,7 @@ class GTD::Reminders::CLITest < Minitest::Test
     system_calls = []
     cli.stub :system, ->(*args) { system_calls << args; true } do
       cli.run
-      assert_equal ['remindctl', 'show', 'today'], system_calls[0]
+      assert_equal ['remindctl', 'show', 'today', '--plain'], system_calls[0]
     end
   end
 
@@ -99,7 +99,15 @@ class GTD::Reminders::CLITest < Minitest::Test
     system_calls = []
     cli.stub :system, ->(*args) { system_calls << args; true } do
       cli.run
-      assert_equal ['remindctl', 'show', 'overdue'], system_calls[0]
+      assert_equal ['remindctl', 'show', 'overdue', '--plain'], system_calls[0]
+    end
+  end
+
+  def test_mutations_reject_unstable_numeric_indices
+    %w[edit complete delete].each do |command|
+      cli = GTD::Reminders::CLI.new([command, '1'])
+      error = assert_raises(GTD::Reminders::Error) { cli.run }
+      assert_match(/stable reminder ID prefix/, error.message)
     end
   end
 
@@ -150,11 +158,11 @@ class GTD::Reminders::CLITest < Minitest::Test
     end
 
     # c for complete
-    cli = GTD::Reminders::CLI.new(['c', '123'])
+    cli = GTD::Reminders::CLI.new(['c', 'D4E5F6A7'])
     system_calls = []
     cli.stub :system, ->(*args) { system_calls << args; true } do
       cli.run
-      assert_equal ['remindctl', 'complete', '123'], system_calls[0]
+      assert_equal ['remindctl', 'complete', 'D4E5F6A7'], system_calls[0]
     end
   end
 end

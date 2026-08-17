@@ -97,7 +97,7 @@ gtd-reminders due
 gtd-reminders overdue
 ```
 
-Use the displayed reminder ID with `gtd-reminders complete ID`, `gtd-reminders edit ID [OPTIONS]`, or `gtd-reminders delete ID` only after an accepted disposition.
+Use the stable UUID printed as the first field with `gtd-reminders complete STABLE_ID`, `gtd-reminders edit STABLE_ID [OPTIONS]`, or `gtd-reminders delete STABLE_ID` only after an accepted disposition. Never use a numeric display index.
 
 ### Physical Inbox
 
