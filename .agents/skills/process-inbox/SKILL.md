@@ -24,7 +24,7 @@ Reminders.app is the tickler backend, not an inbox. Due and overdue reminders su
 ## Batch Decision Loop
 
 1. List the current source and group related items internally.
-2. Present a numbered batch of **3–8 items** whenever that many are available. For each item, include its current name/ID and a concise proposed disposition, such as trash, reference, someday/maybe, project, calendar, waiting-for, or a concrete next action with project/context/date.
+2. Present a numbered batch of **3–8 items** whenever that many are available. For each item, include its current name/ID and a concise proposed disposition, such as trash, reference, someday/maybe, project, calendar, waiting-for, email black hole, or a concrete next action with project/context/date.
 3. End each batch with:
 
    > “Reply with corrections only. If these dispositions are right, say `accept batch`. Say `next`, `continue`, `done`, `all good`, or `/next` only when you want to continue with no changes to the displayed items.”
@@ -80,11 +80,12 @@ Read a message when needed with its source folder, for example:
 gtd-email read 12 --folder "+SaneNews"
 ```
 
-Archive or delete only after an explicit accepted disposition:
+Archive, delete, or move only after an explicit accepted disposition. Propose moving an email to `+SaneBlackHole` when that sender or email category will never require human action, especially recurring promotional email. This trains future messages out of the review queues; do not use it for messages that might occasionally require a decision or response.
 
 ```fish
 gtd-email archive 12 --folder "+SaneNews"
 gtd-email delete 12 --folder "+SaneNews"
+gtd-email move 12 "+SaneBlackHole" --folder "+SaneNews"
 ```
 
 ### Tickler Items
