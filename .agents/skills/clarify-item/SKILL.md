@@ -76,27 +76,28 @@ Good examples (specific and physical):
 > "Does this need to happen at a specific time or by a specific date?"
 
 - **Specific time:** Propose a calendar entry (`gtd-calendar add` is interactive)
-- **Deadline:** Add a dated task (`gtd-action add "Action" --project "Other Next Actions" --date DATE --labels CONTEXT --priority normal`)
-- **No time constraint:** Add a next action (`gtd-action add "Action" --project "Other Next Actions" --labels CONTEXT --priority normal`)
+- **Deadline:** Add a dated task (`gtd-action add "Action" --project "PROJECT_NAME" --date DATE --labels CONTEXT --priority normal`)
+- **No time constraint:** Add a next action (`gtd-action add "Action" --project "PROJECT_NAME" --labels CONTEXT --priority normal`)
 
 #### The Two-Minute Rule
 
 Inbox processing remains decision-only. If doing or researching the action will take more than two minutes, create or propose a concrete next action and continue. If it can truly be completed within two minutes, identify it as a candidate; execute it only when the user explicitly invokes `/two-minutes`. That override must stop at 120 seconds, preserve unfinished findings as a next action, and return to inbox processing.
 
-### Step 7: Assign Context Labels
+### Step 7: Select the Todoist Project and Context
 
-Before adding the next action, fetch available context labels from Todoist:
+Before proposing or adding the next action, fetch existing projects and available context labels:
 
 ```
+gtd-action projects
 gtd-action labels
 ```
 
-Use the assign-context skill to guide the user to select appropriate context(s) for the action. The assign-context skill will fetch available contexts from Todoist labels and help determine which contexts apply.
+Propose the most appropriate exact existing project. Prefer a specific subproject such as `Growth Tasks` over a broad parent such as `Speedshop`; never default to a generic or nonexistent project. Use the assign-context skill to determine which available contexts apply.
 
-Add the action with the selected context:
+Add the action with the selected project and context:
 
 ```
-gtd-action add "Action description" --project "Other Next Actions" --labels CONTEXT --priority normal
+gtd-action add "Action description" --project "PROJECT_NAME" --labels CONTEXT --priority normal
 ```
 
 ## Output
@@ -143,7 +144,7 @@ gtd-action labels
 **Agent:** "This task requires a computer to access the website. I'll tag it as @computer."
 
 ```
-gtd-action add "Go to reactsummit.com and complete registration form" --project "Other Next Actions" --date friday --labels computer --priority normal
+gtd-action add "Go to reactsummit.com and complete registration form" --project "Other Life Actions" --date friday --labels computer --priority normal
 ```
 
 ## Tools Used

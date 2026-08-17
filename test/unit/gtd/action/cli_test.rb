@@ -528,6 +528,31 @@ class GTD::Action::CLITest < Minitest::Test
     api_mock.verify
   end
 
+  def test_task_comments_prints_and_extracts_html_attachment
+    comments = [{
+      'id' => 'c1',
+      'posted_at' => '2025-01-01T00:00:00Z',
+      'content' => '',
+      'file_attachment' => {
+        'file_name' => 'memo.html',
+        'file_type' => 'text/html',
+        'file_url' => 'https://example.com/memo.html'
+      }
+    }]
+    api_mock = Minitest::Mock.new
+    api_mock.expect :get, comments, ['comments?task_id=123']
+    api_mock.expect :download, '<html><p>First &amp; second<br>line</p></html>', ['https://example.com/memo.html']
+
+    GTD::Action::ApiClient.stub :new, api_mock do
+      cli = GTD::Action::CLI.new(['task-comments', '--id', '123'])
+      output = capture_io { cli.run }.first
+      assert_match %r{Attachment URL: https://example.com/memo.html}, output
+      assert_match "Transcription: First & second\nline", output
+    end
+
+    api_mock.verify
+  end
+
   def test_comment_delete_outputs_id
     api_mock = Minitest::Mock.new
     api_mock.expect :delete, nil, ['comments/c1']

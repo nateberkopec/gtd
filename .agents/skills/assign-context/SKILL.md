@@ -80,7 +80,7 @@ gtd-action modify --id TASK_ID --labels context
 Or when creating a new task:
 
 ```
-gtd-action add "Task description" --project "Other Next Actions" --labels context --priority normal
+gtd-action add "Task description" --project "PROJECT_NAME" --labels context --priority normal
 ```
 
 ## Context Selection Guide

@@ -1,3 +1,5 @@
+require 'cgi'
+
 module GTD
   module Action
     module CommentCommands
@@ -47,6 +49,36 @@ module GTD
 
       def print_comment(comment)
         puts "#{comment['id']} [#{comment['posted_at']}] #{comment['content']}"
+        print_attachment(comment['file_attachment']) if comment['file_attachment']
+      end
+
+      def print_attachment(attachment)
+        url = attachment['file_url']
+        puts "Attachment: #{attachment['file_name']} (#{attachment['file_type']})"
+        puts "Attachment URL: #{url}"
+        return unless html_attachment?(attachment)
+
+        html = download_attachment(url)
+        transcription = extract_paragraphs(html) if html
+        puts "Transcription: #{transcription}" unless transcription.to_s.empty?
+      end
+
+      def html_attachment?(attachment)
+        attachment['file_type'] == 'text/html' || attachment['file_name'].to_s.end_with?('.html')
+      end
+
+      def download_attachment(url)
+        @api.download(url)
+      rescue StandardError => e
+        warn "Unable to download attachment: #{e.message}"
+        nil
+      end
+
+      def extract_paragraphs(html)
+        html.scan(/<p\b[^>]*>(.*?)<\/p>/im).flatten.filter_map do |paragraph|
+          text = paragraph.gsub(/<br\s*\/?>/i, "\n").gsub(/<[^>]+>/, '')
+          CGI.unescapeHTML(text).strip.then { |value| value unless value.empty? }
+        end.join("\n\n")
       end
     end
   end

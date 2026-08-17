@@ -60,6 +60,24 @@ module GTD
         section&.dig('id')
       end
 
+      def download(url, redirects_remaining = 3)
+        uri = URI(url)
+        http = Net::HTTP.new(uri.host, uri.port)
+        http.use_ssl = uri.scheme == 'https'
+
+        request = Net::HTTP::Get.new(uri)
+        request['Authorization'] = "Bearer #{token}" if uri.host.end_with?('.todoist.com')
+        response = http.request(request)
+
+        return response.body if response.is_a?(Net::HTTPSuccess)
+        if response.is_a?(Net::HTTPRedirection) && redirects_remaining.positive?
+          redirect_url = URI.join(url, response['location']).to_s
+          return download(redirect_url, redirects_remaining - 1)
+        end
+
+        raise ApiError, "Attachment download failed: HTTP #{response.code}"
+      end
+
       def task_url(id)
         "https://todoist.com/showTask?id=#{id}"
       end

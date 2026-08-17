@@ -83,10 +83,10 @@ Examples:
 - "Waiting: IT to fix printer on 3rd floor"
 - "Waiting: John to review contract draft"
 
-Use priority `waiting` for waiting items (maps to Todoist P4):
+Use priority `waiting` for waiting items (maps to Todoist P4). Fetch `gtd-action projects` and propose the most appropriate exact existing project before creating one:
 
 ```
-gtd-action add "Waiting: [Person] to [action]" --project "Other Next Actions" --priority waiting --force
+gtd-action add "Waiting: [Person] to [action]" --project "PROJECT_NAME" --priority waiting --force
 ```
 
 ## Step 6: Set a Follow-Up Tickler (Optional)
@@ -143,7 +143,7 @@ Genuine deadline: Friday
 
 Creating the waiting-for item with its genuine deadline:
 ```fish
-gtd-action add "Waiting: Maria to prepare monthly expense report" --project "Other Next Actions" --priority waiting --date friday --force
+gtd-action add "Waiting: Maria to prepare monthly expense report" --project "PROJECT_NAME" --priority waiting --date friday --force
 ```
 
 **Agent:** "Done. Remember to actually ask Maria to do this - the waiting-for item just tracks that you're expecting it."
