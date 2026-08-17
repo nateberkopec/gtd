@@ -45,7 +45,7 @@ Skills can compose other skills.
 
 ### Workflow Skills (compose primitives)
 
-- **Process Inbox**: Walk through all inboxes (interview-based). For each item: clarify, provide feedback on actionability, suggest delegatability, suggest context tags.
+- **Process Inbox**: Present 3–8 numbered captures at once with proposed dispositions. The user replies with corrections only; ask item-by-item questions only for ambiguity, Whisper captures, or risky/legal/financial cases. Processing is decision-only by default and uses a strict two-minute override.
 - **Weekly Review**: Follow exact GTD book process, in order. (Full checklist TBD)
 - **Daily Review**: Scan calendar and next actions for a single day.
 - **"What should I do now?"**: Interview for context/time/energy if not provided, make recommendation. If rejected, use "Refine next action" skill.

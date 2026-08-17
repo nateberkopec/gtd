@@ -1,46 +1,43 @@
 ---
 name: tickler
-description: Manage the GTD tickler file via the Tickler calendar (all-day events that trigger Todoist inbox items).
+description: Manage the GTD tickler file in Reminders.app. Use when something should resurface on a specific future date.
 ---
 
 # Tickler
 
-The GTD tickler file is implemented as an all-day calendar called `Tickler`. An IFTTT integration creates a Todoist inbox item on the day of each tickler event.
+Reminders.app is the GTD tickler backend. A tickler reminder surfaces on its due date and is then clarified like any other input. Do not use a calendar as a tickler file.
 
-## When to Use
+## Create a Tickler Item
 
-- User asks to “tickle” or remind themselves on a specific future date.
-- User wants a reminder that should appear in Todoist inbox on a given day.
-- User asks how the tickler file works.
+1. Confirm the date only if the user did not already provide it.
+2. Write an actionable reminder title.
+3. Create it with:
 
-## Rules
+```fish
+gtd-reminders add "Check passport renewal status" --due 2026-02-05
+```
 
-1. Only use the `Tickler` calendar.
-2. All events must be all-day (no start/end times).
-3. Event titles should read like actionable todo items.
-4. Do not use Reminders.app for tickler unless the user explicitly asks.
+Use calendar events only for actions that must occur at a specific date/time, not merely to make an item resurface.
 
-## How to Create a Tickler Item
+## Review Ticklers
 
-1. Confirm the target date.
-2. Create an all-day event in `Tickler` with an actionable title.
+```fish
+gtd-reminders due
+gtd-reminders overdue
+gtd-reminders list
+```
 
-Example:
-- Date: `2026-02-05`
-- Title: `Check passport renewal status`
+Process surfaced reminders through `clarify-item`. Complete, edit, or delete one only after an explicit disposition:
 
-## How to Review Ticklers
-
-- Use `gtd-calendar list N` to scan upcoming all-day `Tickler` events.
-- On the day of the event, expect a new Todoist inbox item to appear.
-
-## Daily Review Check
-
-- Use `gtd-action inbox` to see tickler-generated items for today.
-- If a tickler item is present, process it like any other inbox item.
+```fish
+gtd-reminders complete ID
+gtd-reminders edit ID [OPTIONS]
+gtd-reminders delete ID
+```
 
 ## Tools Used
 
-- `gtd-calendar new` - Create all-day Tickler events
-- `gtd-calendar list` - Review upcoming Tickler entries
-- `gtd-action inbox` - See Tickler-generated inbox items
+- `gtd-reminders add TEXT --due DATE`
+- `gtd-reminders due`
+- `gtd-reminders overdue`
+- `gtd-reminders list`

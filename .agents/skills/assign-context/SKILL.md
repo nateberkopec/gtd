@@ -74,13 +74,13 @@ If an action can truly be done anywhere:
 Add the context label to the task:
 
 ```
-gtd-action modify TASK_ID --label @context
+gtd-action modify --id TASK_ID --labels context
 ```
 
 Or when creating a new task:
 
 ```
-gtd-action add "Task description" --label @context
+gtd-action add "Task description" --project "Other Next Actions" --labels context --priority normal
 ```
 
 ## Context Selection Guide
@@ -116,7 +116,7 @@ This task 'Draft proposal for new client' needs a computer to write the document
 **Agent:** "Got it, I'll assign `@office` instead."
 
 ```
-gtd-action modify TASK_ID --label @office
+gtd-action modify --id TASK_ID --labels office
 ```
 
 ## Handling New Contexts
@@ -128,5 +128,5 @@ If the user needs a context that doesn't exist:
 ## Tools Used
 
 - `gtd-action labels` - List available context labels
-- `gtd-action modify --label` - Add label to existing task
-- `gtd-action add --label` - Create task with label
+- `gtd-action modify --id ID --labels LABELS` - Set labels on an existing task
+- `gtd-action add TEXT --project NAME --labels LABELS --priority LEVEL` - Create a task with labels

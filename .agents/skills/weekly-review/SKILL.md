@@ -24,6 +24,12 @@ The weekly review has three phases:
 Ask:
 > "Ready to do your weekly review? This typically takes 60-90 minutes. We'll go through three phases: Get Clear, Get Current, and Get Creative."
 
+## Review Mutation Safety
+
+Review language is non-mutating by default. `next`, `continue`, `done`, `all good`, and `/next` always mean continue with no changes to the displayed items. Require an explicit verb and scope for every mutation.
+
+Before deleting a project or mutating more than three items, re-fetch current names/IDs/count, show the exact plan and scope, require explicit confirmation, then re-fetch and verify the result. Never infer bulk approval from a continuation phrase.
+
 ## Phase 1: Get Clear
 
 Goal: Empty your head and process all accumulated inputs.
@@ -104,9 +110,11 @@ gtd-action list --filter "created before: -90 days & no date & no deadline"
 ```
 
 For each dusty item: is it still relevant?
-- **Yes, do it** — do it now if <2 min, otherwise bump to P2 ("soon") or add a date
-- **Yes, but not now** — defer consciously (add a date, or leave undated if truly no time preference)
-- **No** — delete it
+- **Yes, keep it active** — keep review decision-only; confirm the next action or bump it to P2 ("soon"). Only execute via an explicit `/two-minutes` override.
+- **Yes, but not now** — move it out of the active list and create a Reminders.app tickler for the date when it should resurface.
+- **No** — delete it.
+
+Use a Todoist date only for a genuine deadline.
 
 This uses `created` date (when the task was added to Todoist), not last-edited. Includes subtasks. Performed every weekly review (documented in SPEC.md).
 
@@ -151,7 +159,7 @@ Ask if anything needs follow-up or capturing as waiting-for items.
 ### 2.4 Review Past Calendar
 
 ```
-gtd-calendar list 7  # past week
+gtd-calendar past 14
 ```
 
 Apply the calendar meanings from the `calendar-management` skill.
@@ -166,7 +174,7 @@ Look for:
 ### 2.5 Review Upcoming Calendar
 
 ```
-gtd-calendar list 7  # next 7 days
+gtd-calendar list 7
 ```
 
 > "Let's look ahead. What's coming up that needs preparation?"

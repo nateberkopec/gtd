@@ -1,3 +1,5 @@
+require 'date'
+
 module GTD
   module Calendar
     class Error < StandardError; end
@@ -8,7 +10,8 @@ module GTD
         gtd-calendar - Calendar CLI wrapper (khal + vdirsyncer)
 
         Commands:
-          list [DAYS]       List events (default: next 7 days)
+          list [DAYS]       List upcoming events (default: 7 days)
+          past [DAYS]       List past events (default: 7 days)
           today             List today's events
           tomorrow          List tomorrow's events
           add               Add an event interactively
@@ -33,6 +36,8 @@ module GTD
         case @command
         when 'list', 'l'
           list_events
+        when 'past'
+          past_events
         when 'today'
           today_events
         when 'tomorrow'
@@ -64,18 +69,25 @@ module GTD
 
       def list_events
         days = @args[0] || '7'
-        result = system('khal', 'list', '--days', days)
+        result = system('khal', 'list', 'today', "#{days}d")
+        result ? 0 : 1
+      end
+
+      def past_events
+        days = Integer(@args[0] || '7')
+        start_date = (Date.today - days).strftime('%m/%d/%Y')
+        end_date = Date.today.strftime('%m/%d/%Y')
+        result = system('khal', 'list', start_date, end_date)
         result ? 0 : 1
       end
 
       def today_events
-        result = system('khal', 'list', '--days', '1')
+        result = system('khal', 'list', 'today', '1d')
         result ? 0 : 1
       end
 
       def tomorrow_events
-        # List 2 days but skip the first line (today's header)
-        result = system('sh', '-c', 'khal list --days 2 | tail -n +2')
+        result = system('khal', 'list', 'tomorrow', '1d')
         result ? 0 : 1
       end
 

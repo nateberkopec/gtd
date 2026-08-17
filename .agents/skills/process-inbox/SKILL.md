@@ -1,214 +1,150 @@
 ---
 name: process-inbox
-description: Walk through all GTD inboxes and process each item to zero. Use for regular inbox processing or when user says "help me process my inbox". Integrates clarify-item, assign-context, and check-delegatability skills.
+description: Process GTD inboxes to zero in decision-focused batches. Present proposed dispositions for several items at once, accept corrections, and avoid doing work during clarification.
 ---
 
 # Process Inbox
 
-This skill implements the GTD inbox processing workflow across all capture points. The goal is to get each inbox to zero by making decisions about every item.
+Process every capture by deciding what it means and where it belongs. Keep this workflow fast and decision-only by default.
 
-## When to Use
+At kickoff, show this visible reminder:
 
-- User asks to process their inbox
-- During weekly review (Get Clear phase)
-- When inbox count is high
-- Regular daily/frequent processing
+> **Inbox processing mode: decide and organize, don't do the work. I’ll show 3–8 items at a time with proposed dispositions. Reply with corrections only; use `/two-minutes` for an explicitly timed exception.**
 
-## The Six Inboxes
+## Sources and Order
 
-1. **Todoist Inbox** - Digital task captures (`gtd-action inbox`)
-2. **Email Inbox** - Unprocessed emails (`gtd-email list`)
-3. **Reminders Inbox (Due)** - Due/overdue Reminders.app items (`gtd-reminders due`, `gtd-reminders overdue`)
-4. **Physical Inbox** - Paper, objects, notes (user prompt)
-5. **Filesystem Inbox** - ~/Documents/Inbox (agent reads directly)
-6. **YNAB Inbox** - Unapproved/uncategorized transactions (ynab-categorize skill)
+1. **Filesystem inbox** — `ls ~/Documents/Inbox`
+2. **Physical inbox** — ask the user to list papers, notes, or objects
+3. **Email** — INBOX, +SaneLater, and +SaneNews
+4. **Todoist inbox** — `gtd-action inbox`
+5. **YNAB budget** — open the existing budget URL for the user
 
-## The Processing Loop
+Reminders.app is the tickler backend, not an inbox. Due and overdue reminders surface tickler items for processing but are not a separate capture inbox.
 
-For each inbox:
+## Batch Decision Loop
 
-1. **List all items** in the inbox up front
-2. **Group related items** internally (same stem/subject/sender)
-3. **Process each group/item**: Run the clarify-item skill.
+1. List the current source and group related items internally.
+2. Present a numbered batch of **3–8 items** whenever that many are available. For each item, include its current name/ID and a concise proposed disposition, such as trash, reference, someday/maybe, project, calendar, waiting-for, or a concrete next action with project/context/date.
+3. End each batch with:
 
-## Processing Each Inbox
+   > “Reply with corrections only. If these dispositions are right, say `accept batch`. Say `next`, `continue`, `done`, `all good`, or `/next` only when you want to continue with no changes to the displayed items.”
 
-### Todoist Inbox
+4. Do not repeat or ask for fields the user already supplied. Infer safe details and propose them.
+5. Ask an item-by-item question only when:
+   - the item is genuinely ambiguous and no safe disposition can be proposed;
+   - it is a Whisper item; or
+   - acting on it could create legal, financial, privacy, security, or other material risk.
+6. Apply only the accepted/corrected organizational dispositions. Never interpret a continuation phrase as approval to mutate displayed items. If the accepted scope affects more than three items, follow Mutation Safety below before applying anything; `accept batch` counts as confirmation only when the verified names/IDs/count and exact plan were already displayed.
+7. Refresh the source, report the remaining count, and continue with the next batch.
 
-Use the following tool:
+Use `clarify-item`, `assign-context`, and `check-delegatability` internally to form proposals. Do not turn their prompts into an interview when the answer is already present.
 
-```
+## Decision-Only and the Two-Minute Rule
+
+Inbox processing is for clarification and organization, not execution or open-ended research.
+
+- If doing **or researching** an item will take more than two minutes, do not start. Propose a concrete, physical next action and continue processing.
+- If it can truly be finished inside two minutes, identify it as a two-minute candidate, but remain in decision-only mode unless the user explicitly invokes `/two-minutes`.
+- `/two-minutes` is a hard, timed override. Follow the project prompt: record the start time, stop after 120 seconds, preserve unfinished findings in a concrete next action, then immediately return to this batch.
+- Never let “quick research” silently become execution.
+
+## Source Details
+
+### Todoist
+
+```fish
 gtd-action inbox
 ```
 
-List all items, then group related ones internally (shared prefix or project keyword).
+If the wrapper fails, troubleshoot it rather than bypassing it with direct API calls.
 
-If you have to fall back on something where `gtd-action` isn't working, don't use curl — troubleshoot the tool directly.
+### Whisper Items
 
-For each group/item:
-1. Present: "Next group: '[GROUP]'" and list included items
-2. Run the clarify-item skill against the item.
+Whisper captures are processed one at a time.
 
-#### Whisper Items (Todoist)
+1. Fetch the full task and comments with `gtd-action show ID` and `gtd-action task-comments --id ID`.
+2. If an HTML attachment exists, extract the transcription from its `<p>` element and display the “Share this memo” URL.
+3. Show the full transcription and URL, then ask only the clarification needed for that item.
 
-Whisper items are transcribed voice notes, typically prefixed with `[Whisper]`.
-When a group contains Whisper items:
+### Email
 
-1. Process **one item at a time** (do not summarize the group)
-2. Show the **full transcription** for each item:
-   - Fetch the task via `gtd-action show ID` and `gtd-action task-comments --id ID` to check for comments with attachments
-   - If there's an HTML attachment, download it and extract the transcription text from the `<p>` tag
-   - The HTML also contains a "Share this memo" link - extract and display this URL so the user can view the original Whisper memo in their browser if needed
-3. Present the transcription and the Whisper URL, then proceed with Run the clarify-item skill against the item.
-
-### Email Inbox
-
-Process three email folders: INBOX, +SaneLater, and +SaneNews.
-
-```
+```fish
 gtd-email list
 gtd-email list --folder "+SaneLater"
 gtd-email list --folder "+SaneNews"
 ```
 
-List all emails from all three folders, then group related ones internally (same subject/thread or sender).
-For each group/email:
-1. Present the group label with subjects and senders
-2. Read if needed: `gtd-email read ID`
-3. Run the clarify-item skill against the item.
+Read a message when needed with its source folder, for example:
 
-```
-gtd-email archive ID
-# or
-gtd-email delete ID
+```fish
+gtd-email read 12 --folder "+SaneNews"
 ```
 
-### Reminders Inbox (Due)
+Archive or delete only after an explicit accepted disposition:
 
-```
-gtd-reminders due --plain
-gtd-reminders overdue --plain
+```fish
+gtd-email archive 12 --folder "+SaneNews"
+gtd-email delete 12 --folder "+SaneNews"
 ```
 
-List all reminders that are due today or overdue, then group related ones internally.
-In `--plain` output, the first column is the reminder ID to use for `complete/edit/delete`.
-For each reminder/group:
-1. Present the reminder text and ID
-2. Run the clarify-item skill against the item
-3. Route the outcome by either completing/editing the reminder or creating the appropriate task/calendar entry
+### Tickler Items
 
-Common actions:
+Check reminders that have surfaced:
 
+```fish
+gtd-reminders due
+gtd-reminders overdue
 ```
-gtd-reminders complete ID
-# or
-gtd-reminders edit ID ...
-# or
-gtd-reminders delete ID
-```
+
+Use the displayed reminder ID with `gtd-reminders complete ID`, `gtd-reminders edit ID [OPTIONS]`, or `gtd-reminders delete ID` only after an accepted disposition.
 
 ### Physical Inbox
 
-Prompt the user:
-> "Do you have anything in your physical inbox? Papers, notes, objects that need processing?"
-
-If yes:
-> "Please list all physical items so I can group related ones."
-
-Then group internally and apply the clarify-item skill against the item.
+Ask once for a complete list, then include those entries in normal numbered batches. Do not ask the same capture details again.
 
 ### Filesystem Inbox
 
-```
+```fish
 ls ~/Documents/Inbox
 ```
 
-List all files, then group related ones internally (shared filename stem/prefix).
+Open images so the user can see them. Use direct filesystem operations and `trash` only for explicitly accepted deletions.
 
-**For image files:** Use `open` to display the image to the user before processing, so they can see what it contains.
+### YNAB Budget
 
-Run the clarify-item skill against the item.
+Do not categorize transactions, run a categorization workflow, or wait for categorization. Open the existing budget directly for the user and continue inbox processing:
 
-### YNAB Inbox
-
-Run the `ynab-categorize` skill to process unapproved and uncategorized YNAB transactions. This handles categorization in interactive batches and bulk-approves already-categorized transactions.
-
-After categorization is complete, open the YNAB budget view so the user can adjust assignments and budgets:
-
-```
+```fish
 open "https://app.ynab.com/08734e5a-d7e9-4e6f-bf3e-45d209d1213f/budget"
 ```
 
-Then prompt:
-> "YNAB budget is open. Take a moment to adjust any assignments or budgets as needed. Let me know when you're done."
+Say that the budget is open for the user’s review; do not wait for confirmation.
 
-Wait for the user to confirm before continuing.
+## Mutation Safety
 
-## Processing Order
+During any review, `next`, `continue`, `done`, `all good`, and `/next` mean **continue with no changes**. Mutation requires an explicit verb and scope, such as “delete item 2” or “apply all proposed dispositions in this batch.”
 
-Recommended order:
-1. **Filesystem inbox** - Quick to scan
-2. **Physical inbox** - Gets it out of the way
-3. **Email inbox** - Often the largest
-4. **Reminders inbox (due/overdue)** - Time-triggered items that surfaced today
-5. **Todoist inbox** - Core task capture
-6. **YNAB inbox** - Categorize and approve transactions
+Before deleting a project or mutating more than three items:
 
-## Progress Tracking
+1. Re-fetch and verify current names, IDs, and the exact count.
+2. Show the proposed operation and complete scope.
+3. Require explicit confirmation of that plan.
+4. Execute only the confirmed scope. Project deletion must include the exact verified name:
 
-Keep user informed:
-- "Todoist inbox: 5 items remaining"
-- "Email inbox: 12 items remaining"
-- "Reminders inbox (due): 3 items remaining"
-- "Processed 8 items so far"
+   ```fish
+   gtd-action project-delete --id PROJECT_ID --expect-name "Exact Project Name"
+   ```
+
+5. Re-fetch and report the verified result.
 
 ## Completion
 
-When all inboxes are at zero:
-> "All inboxes are at zero! You've processed [N] items total."
-
-Celebrate the clear inbox feeling.
-
-## Final Check
-
-Before finishing the session, check for any new items that may have arrived during processing:
-
-1. Refresh Todoist inbox:
-```fish
-gtd-action inbox
-```
-
-2. Refresh email list:
-```fish
-gtd-email list
-```
-
-3. Check reminders again:
-```fish
-gtd-reminders due --plain
-gtd-reminders overdue --plain
-```
-
-4. Check filesystem inbox again:
-```fish
-ls ~/Documents/Inbox
-```
-
-5. Check YNAB for new unapproved transactions (quick count only — skip if just processed).
-
-If any new items appeared, process them. When truly empty:
-> "All inboxes confirmed at zero with final check. Done!"
-
-## Skills Used
-
-- `clarify-item` - For each item
-- `ynab-categorize` - For YNAB transaction processing
+Refresh Todoist, email, surfaced reminders, and the filesystem inbox. Process newly arrived items in the same way. When clear, report counts and dispositions without implying that accepted next actions were completed.
 
 ## Tools Used
 
-- `gtd-action inbox` - List Todoist inbox
-- `gtd-action add/complete/delete` - Manage tasks
-- `gtd-email list/read/archive/delete` - Process email
-- `gtd-reminders due/overdue/complete/edit/delete` - Process Reminders.app due items
-- `osascript` with task-specific AppleScript - Save reference/someday-maybe notes (see `../../../docs/apple-notes-applescript.md`)
-- Direct filesystem access for ~/Documents/Inbox
+- `gtd-action inbox/show/task-comments/add/modify/complete/delete`
+- `gtd-email list/read/archive/delete`
+- `gtd-reminders due/overdue/complete/edit/delete`
+- `osascript` with task-specific AppleScript for Apple Notes
+- Direct filesystem access for `~/Documents/Inbox`

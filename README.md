@@ -32,7 +32,6 @@ All CLI tools use the `gtd-*` name and live in `tools/`. Apple Notes is the exce
 | `gtd-calendar` | `khal` + `vdirsyncer` | Fastmail calendar CRUD |
 | `gtd-email` | `himalaya` | Fastmail email triage |
 | `gtd-reminders` | `remindctl` | Reminders tickler file |
-| `gtd-ynab` | `ynab` gem + Claude | YNAB transaction categorization pipeline |
 
 For Apple Notes, write a task-specific script instead of using a wrapper or MCP. See `docs/apple-notes-applescript.md`.
 
@@ -41,9 +40,9 @@ For Apple Notes, write a task-specific script instead of using a wrapper or MCP.
 - `gtd-action inbox`
 - `gtd-action waiting`
 - `gtd-calendar list 14`
+- `gtd-calendar past 14`
 - `gtd-email list --folder INBOX`
 - `gtd-reminders due`
-- `gtd-ynab fetch --output tmp/ynab-transactions.json`
 
 ## Skills
 

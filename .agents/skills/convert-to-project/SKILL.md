@@ -40,13 +40,13 @@ The outcome should be:
 
 ## Step 2: Create the Project
 
-Create a project in Todoist with the outcome as its description:
+Create a project in Todoist:
 
 ```
-gtd-action add "[Project Name]" --project-create
+gtd-action project-add --name "[Project Name]"
 ```
 
-Or describe the project creation for the user to do in Todoist's UI, as the CLI may not support full project creation.
+Use the returned project ID with `gtd-action project-comment-add --id PROJECT_ID --text "Outcome: [clear outcome]"` when the outcome should be recorded on the project.
 
 Project naming conventions:
 - Start with a verb or outcome phrase
@@ -81,15 +81,10 @@ Note: You don't need to identify ALL actions upfront. GTD encourages identifying
 
 ## Step 5: Add Actions to Project
 
-Add the first next action (and any others) to the project:
+Add the first next action (and any others) to the project with its context and priority:
 
-```
-gtd-action add "First action description" --project "[Project Name]"
-```
-
-Apply appropriate context labels:
-```
-gtd-action add "First action description" --project "[Project Name]" --label @context
+```fish
+gtd-action add "First action description" --project "[Project Name]" --labels context --priority normal
 ```
 
 ## Step 6: Link Supporting Materials
@@ -156,6 +151,7 @@ If so, don't create a project - just add it as a next action.
 
 ## Tools Used
 
-- `gtd-action add --project` - Add tasks to projects
+- `gtd-action project-add --name NAME` - Create a project
+- `gtd-action add TEXT --project NAME --labels LABELS --priority LEVEL` - Add tasks to projects
 - `gtd-action projects` - List existing projects
 - `osascript` with task-specific AppleScript - Create supporting reference notes (see `../../../docs/apple-notes-applescript.md`)

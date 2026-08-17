@@ -1,5 +1,6 @@
 require 'json'
 require 'net/http'
+require 'open3'
 require 'uri'
 
 module GTD
@@ -9,9 +10,8 @@ module GTD
 
       attr_writer :config_path
 
-      def initialize
-        @config_path = File.expand_path('~/.config/todoist/config.json')
-        @token = load_token
+      def initialize(config_path: File.expand_path('~/.config/todoist/config.json'))
+        @config_path = config_path
       end
 
       def get(path)
@@ -70,7 +70,30 @@ module GTD
 
       private
 
+      def token
+        @token ||= load_token
+      end
+
       def load_token
+        load_token_from_env || load_token_from_fnox || load_token_from_config
+      end
+
+      def load_token_from_env
+        token = ENV['TODOIST_API_TOKEN']
+        return if token.nil? || token.empty?
+
+        token
+      end
+
+      def load_token_from_fnox
+        stdout, _stderr, status = Open3.capture3('fnox', 'get', 'TODOIST_API_TOKEN', '--no-color')
+        token = stdout.strip
+        return token if status.success? && !token.empty?
+      rescue Errno::ENOENT
+        nil
+      end
+
+      def load_token_from_config
         config = JSON.parse(File.read(@config_path))
         config['token']
       rescue Errno::ENOENT, JSON::ParserError => e
@@ -89,7 +112,7 @@ module GTD
         when :delete then Net::HTTP::Delete.new(uri)
         end
 
-        req['Authorization'] = "Bearer #{@token}"
+        req['Authorization'] = "Bearer #{token}"
 
         if payload
           req['Content-Type'] = 'application/json'

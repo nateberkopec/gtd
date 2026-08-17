@@ -5,7 +5,7 @@ description: Interview flow to understand what an inbox item is and determine it
 
 # Clarify Item
 
-This skill implements the GTD "Clarify" phase for a single item. It walks through the decision tree to determine what an item is and where it belongs.
+This skill implements the GTD "Clarify" phase for a single item. During inbox processing, use it to form a proposed disposition rather than interviewing by default. Ask only about genuine ambiguity, Whisper captures, or risky/legal/financial matters, and never ask for information the user already supplied.
 
 ## When to Use
 
@@ -75,16 +75,13 @@ Good examples (specific and physical):
 
 > "Does this need to happen at a specific time or by a specific date?"
 
-- **Specific time:** Add to calendar (`gtd-calendar add`)
-- **Deadline:** Add due date to task (`gtd-action add --due DATE --label @context`)
-- **No time constraint:** Add as next action (`gtd-action add --label @context`)
+- **Specific time:** Propose a calendar entry (`gtd-calendar add` is interactive)
+- **Deadline:** Add a dated task (`gtd-action add "Action" --project "Other Next Actions" --date DATE --labels CONTEXT --priority normal`)
+- **No time constraint:** Add a next action (`gtd-action add "Action" --project "Other Next Actions" --labels CONTEXT --priority normal`)
 
 #### The Two-Minute Rule
 
-During processing, if an action would take less than 2 minutes:
-> "This would take less than 2 minutes. Do you want to do it now?"
-
-If yes, do it and mark complete. Don't add to lists.
+Inbox processing remains decision-only. If doing or researching the action will take more than two minutes, create or propose a concrete next action and continue. If it can truly be completed within two minutes, identify it as a candidate; execute it only when the user explicitly invokes `/two-minutes`. That override must stop at 120 seconds, preserve unfinished findings as a next action, and return to inbox processing.
 
 ### Step 7: Assign Context Labels
 
@@ -99,7 +96,7 @@ Use the assign-context skill to guide the user to select appropriate context(s) 
 Add the action with the selected context:
 
 ```
-gtd-action add "Action description" --label @CONTEXT
+gtd-action add "Action description" --project "Other Next Actions" --labels CONTEXT --priority normal
 ```
 
 ## Output
@@ -146,7 +143,7 @@ gtd-action labels
 **Agent:** "This task requires a computer to access the website. I'll tag it as @computer."
 
 ```
-gtd-action add "Go to reactsummit.com and complete registration form" --due friday --label @computer
+gtd-action add "Go to reactsummit.com and complete registration form" --project "Other Next Actions" --date friday --labels computer --priority normal
 ```
 
 ## Tools Used

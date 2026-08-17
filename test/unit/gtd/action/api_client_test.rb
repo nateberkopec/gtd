@@ -11,7 +11,6 @@ class GTD::Action::ApiClientTest < Minitest::Test
 
     @client = GTD::Action::ApiClient.new
     @client.config_path = @temp_config.path
-    @client.instance_variable_set(:@token, @client.send(:load_token))
   end
 
   def teardown
@@ -19,7 +18,30 @@ class GTD::Action::ApiClientTest < Minitest::Test
   end
 
   def test_loads_token_from_config
-    assert_equal 'test_token_123', @client.instance_variable_get(:@token)
+    with_env('TODOIST_API_TOKEN', nil) do
+      @client.stub :load_token_from_fnox, nil do
+        assert_equal 'test_token_123', @client.send(:token)
+      end
+    end
+  end
+
+  def test_loads_token_from_env_before_fnox_and_config
+    with_env('TODOIST_API_TOKEN', 'env_token_123') do
+      @client.stub :load_token_from_fnox, 'fnox_token_456' do
+        assert_equal 'env_token_123', @client.send(:token)
+      end
+    end
+  end
+
+  def test_loads_token_from_fnox_before_config
+    with_env('TODOIST_API_TOKEN', nil) do
+      client = GTD::Action::ApiClient.new
+      client.config_path = '/nonexistent/path'
+
+      client.stub :load_token_from_fnox, 'fnox_token_456' do
+        assert_equal 'fnox_token_456', client.send(:token)
+      end
+    end
   end
 
   def test_task_url_format
@@ -78,10 +100,14 @@ class GTD::Action::ApiClientTest < Minitest::Test
   end
 
   def test_raises_error_when_config_missing
-    client = GTD::Action::ApiClient.new
-    client.config_path = '/nonexistent/path'
+    with_env('TODOIST_API_TOKEN', nil) do
+      client = GTD::Action::ApiClient.new
+      client.config_path = '/nonexistent/path'
 
-    error = assert_raises(GTD::Action::ApiClient::ApiError) { client.send(:load_token) }
-    assert_match(/Failed to load Todoist token/, error.message)
+      client.stub :load_token_from_fnox, nil do
+        error = assert_raises(GTD::Action::ApiClient::ApiError) { client.send(:load_token) }
+        assert_match(/Failed to load Todoist token/, error.message)
+      end
+    end
   end
 end

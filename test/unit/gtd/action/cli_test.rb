@@ -253,6 +253,43 @@ class GTD::Action::CLITest < Minitest::Test
     assert_match /--name required/, error.message
   end
 
+  def test_project_delete_requires_expected_name
+    cli = GTD::Action::CLI.new(['project-delete', '--id', '456'])
+    error = assert_raises(ArgumentError) { cli.run }
+    assert_match /--expect-name required/, error.message
+  end
+
+  def test_project_delete_refuses_name_mismatch
+    api_mock = Minitest::Mock.new
+    api_mock.expect :get, { 'id' => '456', 'name' => 'Speedshop' }, ['projects/456']
+
+    GTD::Action::ApiClient.stub :new, api_mock do
+      cli = GTD::Action::CLI.new([
+        'project-delete', '--id', '456', '--expect-name', 'Project Spikes'
+      ])
+      error = assert_raises(GTD::Action::Error) { cli.run }
+      assert_match /expected "Project Spikes", got "Speedshop"/, error.message
+    end
+
+    api_mock.verify
+  end
+
+  def test_project_delete_verifies_name_before_deleting
+    api_mock = Minitest::Mock.new
+    api_mock.expect :get, { 'id' => '456', 'name' => 'Project Spikes' }, ['projects/456']
+    api_mock.expect :delete, nil, ['projects/456']
+
+    GTD::Action::ApiClient.stub :new, api_mock do
+      cli = GTD::Action::CLI.new([
+        'project-delete', '--id', '456', '--expect-name', 'Project Spikes'
+      ])
+      output = capture_io { cli.run }.first
+      assert_match /Deleted project: Project Spikes \(456\)/, output
+    end
+
+    api_mock.verify
+  end
+
   def test_section_list_requires_project
     cli = GTD::Action::CLI.new(['section-list'])
     error = assert_raises(ArgumentError) { cli.run }

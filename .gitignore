@@ -1,5 +1,14 @@
 # Environment variables
 .env
+fnox.toml
+
+# Pi tool metadata
+.pi/
+!.pi/
+.pi/*
+!.pi/prompts/
+!.pi/prompts/next.md
+!.pi/prompts/two-minutes.md
 
 # Ruby
 *.gem

@@ -42,7 +42,7 @@ Verify it's still:
 - Clear about what "doing it" means
 
 ```
-gtd-action modify TASK_ID --content "New action description"
+gtd-action modify --id TASK_ID --text "New action description"
 ```
 
 ## Option 2: Change Context
@@ -57,10 +57,10 @@ Ask:
 > "What context would work better? Your options are: [list contexts]"
 
 ```
-gtd-action modify TASK_ID --label @new-context
+gtd-action modify --id TASK_ID --labels new-context
 ```
 
-To remove old context and add new one, may need to use Todoist directly.
+`--labels` sets the task's label list, so include every label that should remain.
 
 ## Option 3: Break It Down
 
@@ -78,17 +78,19 @@ If breaking down reveals multiple steps, use `convert-to-project` skill.
 
 ## Option 4: Defer
 
-The action is valid but not for now.
+The action is valid but should not remain on the active list now.
 
 Ask:
 > "When should this resurface? Pick a specific date."
 
-Options:
-- Add a due date to the task
+Create a Reminders.app tickler, then remove the active Todoist task only after the reminder succeeds:
 
+```fish
+gtd-reminders add "Reconsider: [action]" --due [date]
+gtd-action delete --id TASK_ID
 ```
-gtd-action modify TASK_ID --due [date]
-```
+
+Use a Todoist date only for a genuine deadline, not for resurfacing.
 
 ## Option 5: Move to Someday/Maybe
 
@@ -96,7 +98,7 @@ The user is interested but not committed to doing this.
 
 1. Remove from Todoist:
 ```
-gtd-action delete TASK_ID
+gtd-action delete --id TASK_ID
 ```
 
 2. Add to Apple Notes with someday/maybe tag using task-specific AppleScript (see `../../../docs/apple-notes-applescript.md`). Ensure the note body includes `#somedaymaybe`.
@@ -123,7 +125,7 @@ Confirm:
 > "Are you sure you want to delete '[action]'? This can't be undone."
 
 ```
-gtd-action delete TASK_ID
+gtd-action delete --id TASK_ID
 ```
 
 Reasons to drop:
@@ -153,10 +155,11 @@ Reasons to drop:
 
 **User:** "February 1st"
 
-**Agent:** "I'll set the due date to February 1st."
+**Agent:** "I'll move it out of the active list and create a February 1st tickler."
 
-```
-gtd-action modify TASK_ID --due "2025-02-01"
+```fish
+gtd-reminders add "Reconsider: Call dentist to schedule cleaning" --due 2027-02-01
+gtd-action delete --id TASK_ID
 ```
 
 ## Handling Persistent Rejection
@@ -169,8 +172,8 @@ Sometimes the right answer is to drop it entirely.
 
 ## Tools Used
 
-- `gtd-action modify` - Change task properties
-- `gtd-action delete` - Remove tasks
+- `gtd-action modify --id ID` - Change task properties
+- `gtd-action delete --id ID` - Remove tasks
 - `gtd-action labels` - List available contexts
 - `osascript` with task-specific AppleScript - Create someday/maybe notes (see `../../../docs/apple-notes-applescript.md`)
 - `check-delegatability` skill - For delegation

@@ -56,6 +56,7 @@ module GTD
 
         project-delete          Delete a project
           --id, -i ID             Project ID (required)
+          --expect-name NAME      Exact current project name (required safety check)
 
         section-list            List sections in a project
           --project, -P NAME      Project name (required)

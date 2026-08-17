@@ -24,7 +24,7 @@ class GTD::Calendar::CLITest < Minitest::Test
       cli.run
 
       assert_equal 1, system_calls.size
-      assert_equal ['khal', 'list', '--days', '7'], system_calls[0]
+      assert_equal ['khal', 'list', 'today', '7d'], system_calls[0]
     end
   end
 
@@ -36,7 +36,21 @@ class GTD::Calendar::CLITest < Minitest::Test
       cli.run
 
       assert_equal 1, system_calls.size
-      assert_equal ['khal', 'list', '--days', '14'], system_calls[0]
+      assert_equal ['khal', 'list', 'today', '14d'], system_calls[0]
+    end
+  end
+
+  def test_past_lists_previous_days
+    cli = GTD::Calendar::CLI.new(['past', '14'])
+
+    system_calls = []
+    Date.stub :today, Date.new(2026, 8, 10) do
+      cli.stub :system, ->(*args) { system_calls << args; true } do
+        cli.run
+
+        assert_equal 1, system_calls.size
+        assert_equal ['khal', 'list', '07/27/2026', '08/10/2026'], system_calls[0]
+      end
     end
   end
 
@@ -48,11 +62,11 @@ class GTD::Calendar::CLITest < Minitest::Test
       cli.run
 
       assert_equal 1, system_calls.size
-      assert_equal ['khal', 'list', '--days', '1'], system_calls[0]
+      assert_equal ['khal', 'list', 'today', '1d'], system_calls[0]
     end
   end
 
-  def test_tomorrow_lists_two_days_skipping_first_line
+  def test_tomorrow_lists_one_day
     cli = GTD::Calendar::CLI.new(['tomorrow'])
 
     system_calls = []
@@ -60,7 +74,7 @@ class GTD::Calendar::CLITest < Minitest::Test
       cli.run
 
       assert_equal 1, system_calls.size
-      assert_equal ['sh', '-c', 'khal list --days 2 | tail -n +2'], system_calls[0]
+      assert_equal ['khal', 'list', 'tomorrow', '1d'], system_calls[0]
     end
   end
 
@@ -142,7 +156,7 @@ class GTD::Calendar::CLITest < Minitest::Test
     system_calls = []
     cli.stub :system, ->(*args) { system_calls << args; true } do
       cli.run
-      assert_equal ['khal', 'list', '--days', '7'], system_calls[0]
+      assert_equal ['khal', 'list', 'today', '7d'], system_calls[0]
     end
   end
 

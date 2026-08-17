@@ -95,7 +95,7 @@ Common first actions:
 
 Create in Todoist:
 ```
-gtd-action add "[Project Name]" --project-create
+gtd-action project-add --name "[Project Name]"
 ```
 
 Add the outcome as project description/note.
@@ -104,12 +104,12 @@ Add the outcome as project description/note.
 
 Add the first next action:
 ```
-gtd-action add "[First action]" --project "[Project Name]" --label @context
+gtd-action add "[First action]" --project "[Project Name]" --labels context --priority normal
 ```
 
 Add other identified actions (but don't over-plan):
 ```
-gtd-action add "[Action 2]" --project "[Project Name]"
+gtd-action add "[Action 2]" --project "[Project Name]" --labels context --priority normal
 ```
 
 ### Step 10: Create Supporting Materials
@@ -203,7 +203,8 @@ Stop. Let the next actions emerge as you execute.
 
 ## Tools Used
 
-- `gtd-action add --project` - Create tasks in projects
+- `gtd-action project-add --name NAME` - Create projects
+- `gtd-action add TEXT --project NAME --labels LABELS --priority LEVEL` - Create tasks in projects
 - `gtd-action projects` - Check existing projects
 - `osascript` with task-specific AppleScript - Create reference materials (see `../../../docs/apple-notes-applescript.md`)
 - `assign-context` skill - For context assignment

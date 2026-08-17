@@ -33,6 +33,14 @@ module TestHelpers
     FileUtils.mkdir_p(fixtures_dir)
     File.write(File.join(fixtures_dir, fixture_name), content)
   end
+
+  def with_env(key, value)
+    original = ENV[key]
+    value.nil? ? ENV.delete(key) : ENV[key] = value
+    yield
+  ensure
+    original.nil? ? ENV.delete(key) : ENV[key] = original
+  end
 end
 
 class Minitest::Test

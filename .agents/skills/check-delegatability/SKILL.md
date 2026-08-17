@@ -86,18 +86,20 @@ Examples:
 Use priority `waiting` for waiting items (maps to Todoist P4):
 
 ```
-gtd-action add "Waiting: [Person] to [action]" --priority waiting
+gtd-action add "Waiting: [Person] to [action]" --project "Other Next Actions" --priority waiting --force
 ```
 
-## Step 6: Set Follow-Up Date (Optional)
+## Step 6: Set a Follow-Up Tickler (Optional)
 
-> "When should you follow up if you haven't heard back?"
+> "When should you review this if you haven't heard back?"
 
-If there's a deadline or expected completion date:
+Keep the Waiting For task undated. If a review trigger is useful, add a separate Reminders.app tickler:
 
+```fish
+gtd-reminders add "Review waiting: [Person] to [action]" --due [date]
 ```
-gtd-action add "Waiting: [Person] to [action]" --priority waiting --due [date]
-```
+
+Use a Todoist date only when the waiting item has a genuine deadline.
 
 
 ## Output Format
@@ -108,7 +110,7 @@ After checking delegatability, output:
 Delegatable: Yes/No
 Delegate: [Name/Role] (if yes)
 Waiting-for: "Waiting: [Person] to [action]" (if delegated)
-Follow-up date: [Date] (if applicable)
+Follow-up tickler or genuine deadline: [Date] (if applicable)
 ```
 
 ## Example Session
@@ -136,12 +138,12 @@ Follow-up date: [Date] (if applicable)
 Delegatable: Yes
 Delegate: Maria (assistant)
 Waiting-for: "Waiting: Maria to prepare monthly expense report"
-Follow-up date: Friday
+Genuine deadline: Friday
 ```
 
-Creating the waiting-for item:
-```
-gtd-action add "Waiting: Maria to prepare monthly expense report" --priority waiting --due friday
+Creating the waiting-for item with its genuine deadline:
+```fish
+gtd-action add "Waiting: Maria to prepare monthly expense report" --project "Other Next Actions" --priority waiting --date friday --force
 ```
 
 **Agent:** "Done. Remember to actually ask Maria to do this - the waiting-for item just tracks that you're expecting it."
@@ -157,4 +159,4 @@ Remind users that creating a waiting-for item doesn't actually delegate the work
 
 ## Tools Used
 
-- `gtd-action add --priority waiting` - Create waiting-for items
+- `gtd-action add TEXT --project NAME --priority waiting --force` - Create waiting-for items without context labels

@@ -26,6 +26,9 @@ module GTD
             when '--name', '-n'
               @options[:name] = argv[i + 1]
               i += 1
+            when '--expect-name'
+              @options[:expect_name] = argv[i + 1]
+              i += 1
             when '--parent-id'
               @options[:parent_id] = argv[i + 1]
               i += 1

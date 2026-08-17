@@ -2,23 +2,7 @@ GEM
   remote: https://rubygems.org/
   specs:
     ansi (1.5.0)
-    bubbles (0.1.1)
-      bubbletea
-      harmonica
-      lipgloss
-    bubbletea (0.1.3)
-      lipgloss (~> 0.1)
-    bubbletea (0.1.3-arm64-darwin)
-      lipgloss (~> 0.1)
     builder (3.3.0)
-    ethon (0.15.0)
-      ffi (>= 1.15.0)
-    ffi (1.17.3)
-    ffi (1.17.3-arm64-darwin)
-    harmonica (0.1.1)
-    lipgloss (0.2.2)
-    lipgloss (0.2.2-arm64-darwin)
-    logger (1.7.0)
     minitest (5.27.0)
     minitest-reporters (1.7.1)
       ansi
@@ -27,47 +11,23 @@ GEM
       ruby-progressbar
     rake (13.3.1)
     ruby-progressbar (1.13.0)
-    typhoeus (1.5.0)
-      ethon (>= 0.9.0, < 0.16.0)
-    ynab (4.9.0)
-      typhoeus (~> 1.0, >= 1.0.1)
 
 PLATFORMS
   arm64-darwin-24
   ruby
 
 DEPENDENCIES
-  bubbles (~> 0.1)
-  bubbletea (~> 0.1)
-  lipgloss (~> 0.2)
-  logger (~> 1.6)
   minitest (~> 5.20)
   minitest-reporters (~> 1.6)
   rake (~> 13.0)
-  ynab (~> 4.9)
 
 CHECKSUMS
   ansi (1.5.0) sha256=5408253274e33d9d27d4a98c46d2998266fd51cba58a7eb9d08f50e57ed23592
-  bubbles (0.1.1) sha256=ac16a9adef1cd4d51d7246ea6cda1a745a56321cc21a49e150e7446d62797d05
-  bubbletea (0.1.3) sha256=3fd7339d8f5726399ba2d206195f8a62f4defed5b40182b3511a64a29283a728
-  bubbletea (0.1.3-arm64-darwin) sha256=3f971a2213d9ba393411554732ad827b78cc16c50fec5086e468f10f53eadff4
   builder (3.3.0) sha256=497918d2f9dca528fdca4b88d84e4ef4387256d984b8154e9d5d3fe5a9c8835f
-  ethon (0.15.0) sha256=0809805a035bc10f54162ca99f15ded49e428e0488bcfe1c08c821e18261a74d
-  ffi (1.17.3) sha256=0e9f39f7bb3934f77ad6feab49662be77e87eedcdeb2a3f5c0234c2938563d4c
-  ffi (1.17.3-arm64-darwin) sha256=0c690555d4cee17a7f07c04d59df39b2fba74ec440b19da1f685c6579bb0717f
-  harmonica (0.1.1) sha256=587da9bc55ffb6387c0ffb9243bb3b03d57d1ebaf29a17282d3912a3443f397a
-  lipgloss (0.2.2) sha256=d803bef2ce53aa7b113d032a4e1f8d3f6fb1841532b379c0b2bfff23a3af85e9
-  lipgloss (0.2.2-arm64-darwin) sha256=fed911706463ed21d249eace2224cd39323e94f4ab2a55ff6763b358b780d18f
-  logger (1.7.0) sha256=196edec7cc44b66cfb40f9755ce11b392f21f7967696af15d274dde7edff0203
   minitest (5.27.0) sha256=2d3b17f8a36fe7801c1adcffdbc38233b938eb0b4966e97a6739055a45fa77d5
   minitest-reporters (1.7.1) sha256=5060413a0c95b8c32fe73e0606f3631c173a884d7900e50013e15094eb50562c
   rake (13.3.1) sha256=8c9e89d09f66a26a01264e7e3480ec0607f0c497a861ef16063604b1b08eb19c
   ruby-progressbar (1.13.0) sha256=80fc9c47a9b640d6834e0dc7b3c94c9df37f08cb072b7761e4a71e22cff29b33
-  typhoeus (1.5.0) sha256=120b67ed1ef515e6c0e938176db880f15b0916f038e78ce2a66290f3f1de3e3b
-  ynab (4.9.0) sha256=c9abd589e4021c6cdc0c8a120b70959dd9b1ecb11ee77d59c1eba4157d802278
-
-RUBY VERSION
-  ruby 4.0.1
 
 BUNDLED WITH
   4.0.3

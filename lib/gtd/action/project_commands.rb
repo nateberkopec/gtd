@@ -42,10 +42,15 @@ module GTD
 
       def delete_project(options)
         raise ArgumentError, '--id required for project-delete command' unless options[:id]
+        raise ArgumentError, '--expect-name required for project-delete command' unless options[:expect_name]
 
-        deleted_id = options[:id]
+        project = @api.get("projects/#{options[:id]}")
+        unless project['name'] == options[:expect_name]
+          raise Error, "Project name mismatch: expected #{options[:expect_name].inspect}, got #{project['name'].inspect}"
+        end
+
         @api.delete("projects/#{options[:id]}")
-        puts "Deleted project: #{deleted_id}"
+        puts "Deleted project: #{project['name']} (#{options[:id]})"
         0
       end
 
