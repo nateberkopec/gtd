@@ -67,6 +67,10 @@ Whisper captures are processed one at a time.
 3. Show the full transcription and URL, then ask only the clarification needed for that item.
 4. Preserve the full-transcription URL in whichever task, project, someday/maybe item, or reference destination receives the capture.
 
+### Someday/Maybe
+
+Route each someday/maybe item to its own Apple Note with `#somedaymaybe` in the body. Preserve capture links and supporting material in the note. Use task-specific AppleScript via `osascript` as documented in `../../../docs/apple-notes-applescript.md`; do not create a Todoist project or task.
+
 ### Email
 
 ```fish
