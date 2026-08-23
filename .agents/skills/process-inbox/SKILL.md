@@ -24,7 +24,7 @@ Reminders.app is the tickler backend, not an inbox. Due and overdue reminders su
 ## Batch Decision Loop
 
 1. List the current source and group related items internally.
-2. Present a numbered batch of **3–8 items** whenever that many are available. For each item, include its current name/ID and a concise proposed disposition, such as trash, reference, someday/maybe, project, calendar, waiting-for, email black hole, or a concrete next action with exact Todoist project/context/date. Before proposing Todoist next actions, fetch `gtd-action projects` and assign actions only to leaf projects with no children. Projects with children are containers and never receive actions; this includes `Life`, `Speedshop`, `Fulfillment`, `Growth`, and `Audience`. Name the most appropriate leaf project, such as `Growth Tasks` rather than `Growth`.
+2. Present a numbered batch of **3–8 items** whenever that many are available. Before proposing a Todoist item, always fetch both `gtd-action show ID` and `gtd-action task-comments --id ID`. For each item, include its current name/ID, every link relevant to the capture or its comments, and a concise proposed disposition, such as trash, reference, someday/maybe, project, calendar, waiting-for, email black hole, or a concrete next action with exact Todoist project/context/date. Before proposing Todoist next actions, fetch `gtd-action projects` and assign actions only to leaf projects with no children. Projects with children are containers and never receive actions; this includes `Life`, `Speedshop`, `Fulfillment`, `Growth`, and `Audience`. Name the most appropriate leaf project, such as `Growth Tasks` rather than `Growth`.
 3. End each batch with:
 
    > “Reply with corrections only. If these dispositions are right, say `accept batch`. Say `next`, `continue`, `done`, `all good`, or `/next` only when you want to continue with no changes to the displayed items.”
@@ -65,6 +65,7 @@ Whisper captures are processed one at a time.
 1. Fetch the full task and comments with `gtd-action show ID` and `gtd-action task-comments --id ID`.
 2. If an HTML attachment exists, extract the transcription from its `<p>` element and display the “Share this memo” URL.
 3. Show the full transcription and URL, then ask only the clarification needed for that item.
+4. Preserve the full-transcription URL in whichever task, project, someday/maybe item, or reference destination receives the capture.
 
 ### Email
 
