@@ -13,7 +13,7 @@ At kickoff, show this visible reminder:
 
 ## Sources and Order
 
-1. **Filesystem inbox** — `ls ~/Documents/Inbox`
+1. **Filesystem inbox** — `ls -la ~/Documents/Inbox`
 2. **Physical inbox** — ask the user to list papers, notes, or objects
 3. **Email** — INBOX, +SaneLater, and +SaneNews
 4. **Todoist inbox** — `gtd-action inbox`
@@ -106,8 +106,10 @@ Ask once for a complete list, then include those entries in normal numbered batc
 ### Filesystem Inbox
 
 ```fish
-ls ~/Documents/Inbox
+ls -la ~/Documents/Inbox
 ```
+
+Include hidden files and directories as ordinary inbox items. Unhide each by stripping its leading `.` before processing it; if the destination name exists, show the collision and ask for a new name instead of overwriting. Apply Mutation Safety when unhiding more than three items.
 
 Open images so the user can see them. Use direct filesystem operations and `trash` only for explicitly accepted deletions.
 
