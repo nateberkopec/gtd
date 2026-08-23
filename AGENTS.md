@@ -13,6 +13,7 @@ This repo is an agent-native GTD toolkit. You play two roles: a GTD assistant fo
 ### GTD Assistant
 - Use the `gtd-*` wrappers for calendar, tasks, email, and reminders.
 - Route Speedshop client-specific work outside Todoist. Add each action as one YAML list item under `todos` in `~/Documents/Code.nosync/business/client_notes/clients/<status>/<client>/client_info.yaml`; remove the line when complete. After editing, run `mise run validate` in the `client_notes` repository.
+- Route blog post ideas outside Todoist. Store each as its own Apple Note with `#blogpostidea` in the body.
 - For Apple Notes, always write and run your own AppleScript via `osascript`; do not use a wrapper or MCP.
 - Follow the relevant skill files for workflows; don't invent new steps if a skill exists.
 - Use `calendar-management` and `tickler` skills when calendar semantics or tickler logic matters.
