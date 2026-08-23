@@ -89,34 +89,32 @@ If no recent notes:
 
 Goal: Ensure your system accurately reflects reality.
 
-### 2.1 Review Next Actions Lists
+### 2.1 Review Next Actions
+
+Open Todoist for the user's self-directed walkthrough:
 
 ```
-gtd-action list
+open -a Todoist
 ```
 
-> "Let's scan your next actions. For each one, is it still relevant? Have you done any of these?"
+Remind the user to consider each action:
+- Is it still actionable and relevant?
+- Is it the next physical, visible action?
+- Is it in the right project and context?
+- Does a real deadline or calendar commitment need recording?
+- Is it truly blocked or waiting on someone?
 
-In this stage, we only want to review next actions in the Other Next Action list in Todoist.
+The user reviews and edits the full list in Todoist. Do not reproduce or walk through every action.
 
-For each item, use the clarify-item skill.
+Then inspect and walk the user through only these anomaly queues, one queue at a time:
 
-### 2.1.1 Dusty Items Check
+1. **Overdue** — run `gtd-action list --filter "overdue"`. Confirm whether each item has a real missed deadline, needs a corrected deadline, or should have its date cleared.
+2. **Duplicates** — run `gtd-action list`; compare normalized action text and flag exact or obvious near-duplicates for user review. Do not delete either item without an explicit choice.
+3. **False waiting items** — run `gtd-action waiting`. P4 is the wrapper's waiting priority. Flag items whose wording does not obviously indicate a dependency or block; confirm whether to keep waiting or change to a normal next action.
+4. **Non-actionable wording** — inspect `gtd-action list` for obvious topics, outcomes, or vague placeholders rather than physical next actions. Present only clear failures, explain what makes each non-actionable, and propose a concrete rewrite for the user to approve or correct.
+5. **Stale/dusty** — run `gtd-action list --filter "created before: -90 days & no date & no deadline"`. For each item, ask whether to keep it active, tickle it for later, or delete it. A kept active item may be bumped to P2 ("soon").
 
-Surface undated next actions that have been sitting too long, so decaying-value and stale items don't get buried among the full list. Run this Todoist filter:
-
-```
-gtd-action list --filter "created before: -90 days & no date & no deadline"
-```
-
-For each dusty item: is it still relevant?
-- **Yes, keep it active** — keep review decision-only; confirm the next action or bump it to P2 ("soon"). Only execute via an explicit `/two-minutes` override.
-- **Yes, but not now** — move it out of the active list and create a Reminders.app tickler for the date when it should resurface.
-- **No** — delete it.
-
-Use a Todoist date only for a genuine deadline.
-
-This uses `created` date (when the task was added to Todoist), not last-edited. Includes subtasks. Performed every weekly review (documented in SPEC.md).
+Use a Todoist date only for a genuine deadline. The stale check uses the Todoist creation date, includes subtasks, and runs every weekly review (documented in SPEC.md). Keep review decision-only; execute work only through an explicit `/two-minutes` override.
 
 ### 2.2 Review Projects
 
