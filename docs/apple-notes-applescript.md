@@ -58,28 +58,28 @@ end run
 APPLESCRIPT
 ```
 
-### List someday/maybe notes
+### Search notes efficiently
+
+Use Notes' native `whose` filtering. Do not retrieve every note body in a loop.
 
 ```fish
 osascript <<'APPLESCRIPT'
 set outputRows to {}
 
 tell application "Notes"
-  repeat with aNote in notes
-    try
-      set noteName to name of aNote
-      set noteBody to body of aNote
-      if noteBody contains "#somedaymaybe" then
-        set end of outputRows to noteName
-      end if
-    end try
-  end repeat
+  set matchedNames to name of every note whose body contains "#somedaymaybe"
 end tell
+
+repeat with noteName in matchedNames
+  set end of outputRows to noteName as text
+end repeat
 
 set AppleScript's text item delimiters to linefeed
 return outputRows as text
 APPLESCRIPT
 ```
+
+Combine separate native queries when searching titles and bodies; deduplicate their names after Notes returns the matches.
 
 ### List notes modified in the last 7 days
 
