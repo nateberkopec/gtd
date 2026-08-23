@@ -182,9 +182,13 @@ For each upcoming event:
 - Are there conflicts to resolve?
 - Anything to delegate or reschedule?
 
-### 2.6 Review Checklists
+### 2.6 Run Week Planner
 
-> "Do you have any recurring checklists to review? (Monthly tasks, role responsibilities, etc.)"
+Tell the user:
+> "Run your week planner in a separate terminal:"
+> `/Users/nateberkopec/Documents/Code.nosync/personal/2026_plan/weekplanner`
+
+Wait for the user to finish; do not run the script for them.
 
 **Phase 2 Complete:**
 > "Phase 2 complete! Your system is current. Ready for Phase 3?"
