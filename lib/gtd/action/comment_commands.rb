@@ -47,20 +47,22 @@ module GTD
 
       private
 
-      def print_comment(comment)
-        puts "#{comment['id']} [#{comment['posted_at']}] #{comment['content']}"
-        print_attachment(comment['file_attachment']) if comment['file_attachment']
+      def print_comment(comment, indent: '')
+        puts "#{indent}#{comment['id']} [#{comment['posted_at']}] #{comment['content']}"
+        print_attachment(comment['file_attachment'], indent) if comment['file_attachment']
       end
 
-      def print_attachment(attachment)
+      def print_attachment(attachment, indent)
         url = attachment['file_url']
-        puts "Attachment: #{attachment['file_name']} (#{attachment['file_type']})"
-        puts "Attachment URL: #{url}"
+        puts "#{indent}Attachment: #{attachment['file_name']} (#{attachment['file_type']})"
+        puts "#{indent}Attachment URL: #{url}"
         return unless html_attachment?(attachment)
 
         html = download_attachment(url)
         transcription = extract_paragraphs(html) if html
-        puts "Transcription: #{transcription}" unless transcription.to_s.empty?
+        return if transcription.to_s.empty?
+
+        puts "Transcription: #{transcription}".lines.map { |line| "#{indent}#{line}" }.join
       end
 
       def html_attachment?(attachment)

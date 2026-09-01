@@ -109,7 +109,7 @@ module GTD
         activity                Show activity log
           --limit, -L NUM         Max events to return (default: 30)
 
-        inbox                   List inbox items only
+        inbox                   List inbox items with descriptions, comments, and attachments
         waiting                 List waiting-for items (P4)
 
       Priority mapping (Todoist app view):

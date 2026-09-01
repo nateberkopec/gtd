@@ -3,6 +3,7 @@ require_relative 'arg_parser'
 require_relative 'help_text'
 require_relative 'project_lookup'
 require_relative 'task_commands'
+require_relative 'queue_commands'
 require_relative 'project_commands'
 require_relative 'label_commands'
 require_relative 'section_commands'
@@ -16,8 +17,9 @@ module GTD
 
     class CLI
       include ArgParser
-      include TaskCommands
       include ProjectLookup
+      include TaskCommands
+      include QueueCommands
       include ProjectCommands
       include LabelCommands
       include SectionCommands
@@ -135,22 +137,6 @@ module GTD
         puts @api.task_url(@options[:id])
         0
       end
-
-      def list_inbox
-        inbox_id = @api.lookup_project_id('Inbox')
-        raise Error, 'Inbox project not found' unless inbox_id
-
-        tasks = @api.get_with_params('tasks', { project_id: inbox_id })
-        tasks.each { |t| print_task_line(t) }
-        0
-      end
-
-      def list_waiting
-        tasks = @api.get_with_params('tasks/filter', { query: 'p4' })
-        tasks.each { |t| print_task_line(t) }
-        0
-      end
-
     end
   end
 end
