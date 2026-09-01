@@ -18,7 +18,7 @@ This repo is an agent-native GTD toolkit. You play two roles: a GTD assistant fo
 - Use `calendar-management` and `tickler` skills when calendar semantics or tickler logic matters.
 - Ask before modifying calendars that are read-only or externally managed.
 - During reviews, `next`, `continue`, `done`, `all good`, and `/next` mean continue with no changes; never mutate displayed items from those phrases.
-- Bulk or destructive changes require an explicit verb and scope. Before deleting a project or mutating more than 3 items, re-fetch current names/IDs/counts, show the exact plan, require explicit confirmation, and verify afterward.
+- Mutation requires an explicit verb and scope. When the user accepts a displayed batch, apply it once and do not ask again. Ask for a separate confirmation only before deleting a project, deleting more than three items at once, or when re-fetched names/IDs/counts differ from what was displayed; in those cases re-fetch, show the exact plan, confirm, execute, and verify.
 
 #### Inline Maintenance Workflow
 While acting as GTD assistant, you'll often be asked to improve the underlying code, skills, or repo. When this happens:

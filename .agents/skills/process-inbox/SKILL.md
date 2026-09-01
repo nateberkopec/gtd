@@ -34,7 +34,7 @@ Reminders.app is the tickler backend, not an inbox. Due and overdue reminders su
    - the item is genuinely ambiguous and no safe disposition can be proposed;
    - it is a Whisper item; or
    - acting on it could create legal, financial, privacy, security, or other material risk.
-6. Apply only the accepted/corrected organizational dispositions. Never interpret a continuation phrase as approval to mutate displayed items. If the accepted scope affects more than three items, follow Mutation Safety below before applying anything; `accept batch` counts as confirmation only when the verified names/IDs/count and exact plan were already displayed.
+6. `accept batch` (or a correction plus acceptance) is the confirmation for every displayed disposition in that batch, whatever its size. Apply them once, immediately, without asking again. Never interpret a continuation phrase as approval to mutate displayed items. The only dispositions that need a separate confirmation step are those listed under Mutation Safety below.
 7. Refresh the source, report the remaining count, and continue with the next batch.
 
 Use `clarify-item`, `assign-context`, and `check-delegatability` internally to form proposals. Do not turn their prompts into an interview when the answer is already present.
@@ -155,9 +155,17 @@ Say that the budget is open for the user’s review; do not wait for confirmatio
 
 ## Mutation Safety
 
-During any review, `next`, `continue`, `done`, `all good`, and `/next` mean **continue with no changes**. Mutation requires an explicit verb and scope, such as “delete item 2” or “apply all proposed dispositions in this batch.”
+During any review, `next`, `continue`, `done`, `all good`, and `/next` mean **continue with no changes**. Mutation requires an explicit verb and scope, such as “delete item 2”, “accept batch”, or “apply all proposed dispositions in this batch.”
 
-Before deleting a project or mutating more than three items:
+Once the user accepts a displayed batch, apply it once and do not ask for a second confirmation. After applying, re-fetch the source and report what changed.
+
+A separate confirmation step is required only for:
+
+- deleting a Todoist project;
+- deleting more than three items (tasks, emails, notes, or files) in one batch; or
+- a batch whose re-fetched names, IDs, or count differ from what was displayed.
+
+For those cases:
 
 1. Re-fetch and verify current names, IDs, and the exact count.
 2. Show the proposed operation and complete scope.

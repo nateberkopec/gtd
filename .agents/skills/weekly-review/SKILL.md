@@ -26,9 +26,9 @@ Ask:
 
 ## Review Mutation Safety
 
-Review language is non-mutating by default. `next`, `continue`, `done`, `all good`, and `/next` always mean continue with no changes to the displayed items. Require an explicit verb and scope for every mutation.
+Review language is non-mutating by default. `next`, `continue`, `done`, `all good`, and `/next` always mean continue with no changes to the displayed items. Require an explicit verb and scope for every mutation. Never infer bulk approval from a continuation phrase.
 
-Before deleting a project or mutating more than three items, re-fetch current names/IDs/count, show the exact plan and scope, require explicit confirmation, then re-fetch and verify the result. Never infer bulk approval from a continuation phrase.
+When the user explicitly accepts a displayed set of changes, apply it once without asking again, then re-fetch and report the result. A separate confirmation step applies only to project deletion, deleting more than three items at once, or a set whose re-fetched names/IDs/count differ from what was displayed; for those, re-fetch, show the exact plan and scope, confirm, execute, and verify.
 
 ## Phase 1: Get Clear
 
