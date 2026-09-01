@@ -41,16 +41,20 @@ Skills can compose other skills.
 - **Clarify item**: Interview to understand what something is
 - **Assign context**: Suggest/confirm context tags
 - **Check delegatability**: Determine if item can be delegated
-- **Convert to project**: When something needs multiple actions
-- **Refine next action**: Reusable when rejecting suggestions, changing context, moving to someday/maybe, deleting, etc.
+- **Convert to project**: When something needs multiple actions; defines the outcome, first next action, and when to stop planning
+- **Tickler**, **Calendar management**, **Filesystem reference**: storage-specific rules for Reminders, Fastmail calendars, and `~/Documents/Reference`
 
 ### Workflow Skills (compose primitives)
 
 - **Process Inbox**: Present 3–8 numbered captures at once with proposed dispositions. The user replies with corrections only; ask item-by-item questions only for ambiguity, Whisper captures, or risky/legal/financial cases. Processing is decision-only by default and uses a strict two-minute override.
-- **Weekly Review**: Follow exact GTD book process, in order. (Full checklist TBD)
-- **Daily Review**: Scan calendar and next actions for a single day.
-- **"What should I do now?"**: Interview for context/time/energy if not provided, make recommendation. If rejected, use "Refine next action" skill.
-- **Projectize**: Turn a nebulous item into a full project. Output: Todoist project with clear outcome/definition of done, first next action, supporting material/notes.
+- **Weekly Review**: Follow exact GTD book process, in order.
+
+### Slash Commands
+
+- `/next`: continue the current review with no changes to the displayed items.
+- `/two-minutes`: one timed execution override for the current inbox item.
+
+Skills for daily review, "what should I do now?", refining a rejected next action, and a separate projectize workflow were built and then removed after months of near-zero use; inbox processing and the weekly review are the workflows that actually run.
 
 ## Storage Locations
 

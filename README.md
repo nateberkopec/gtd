@@ -49,9 +49,9 @@ For Apple Notes, run the checked-in AppleScripts under each skill's `scripts/` d
 - `gtd-email blackhole 12 --folder "+SaneNews"`
 - `gtd-reminders due`
 
-## Skills
+## Skills and Commands
 
-Skills follow the Agent Skills spec. Each skill is a folder with a `SKILL.md`.
+Skills follow the Agent Skills spec. Each skill is a folder under `.agents/skills/` with a `SKILL.md` and, where useful, a `scripts/` directory. Slash commands (`/next`, `/two-minutes`) live in `.agents/commands/`. Every supported agent's config directory symlinks into `.agents/`.
 
 Validate skills with `skills-ref validate`.
 

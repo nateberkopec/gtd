@@ -11,8 +11,7 @@ This skill transforms a nebulous multi-step item into a properly defined GTD pro
 
 - Item identified as needing multiple actions (from clarify-item skill)
 - User says "this is a big thing" or "there's a lot to do"
-- When breaking down complex goals
-- Via the `projectize` workflow skill
+- When breaking down complex or overwhelming goals
 
 ## Step 1: Define the Outcome
 
@@ -139,6 +138,12 @@ Additional Actions:
   - Look at hotels in Lisbon and Porto
   - Verify passport validity
 ```
+
+## When to Stop Planning
+
+Don't over-plan. Once you have a clear outcome, a first next action, and a general sense of scope, stop. Let the remaining actions emerge as the project moves.
+
+> "We have enough to get started. The next steps will become clearer as you make progress."
 
 ## When It's Actually a Single Action
 

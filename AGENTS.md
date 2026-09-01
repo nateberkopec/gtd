@@ -29,20 +29,23 @@ While acting as GTD assistant, you'll often be asked to improve the underlying c
 
 ### Maintainer
 - Prefer evolving skills/prompts over adding code when possible (agent-native philosophy).
-- Keep tools atomic and composable; avoid bundling judgment into scripts.
-- Do not introduce Apple Notes wrappers or MCP integrations; document AppleScript patterns instead.
-- Update `Brewfile` and `bin/setup` when dependencies or config formats change.
-- Keep secrets out of the repo; configs live in `~/.config/*`.
+- Keep tools atomic and composable; avoid bundling judgment into scripts. Named read-only queues (`inbox`, `waiting`, `overdue`, `dusty`, `duplicates`) are fine; workflow-shaped commands are not.
+- Do not introduce Apple Notes wrappers or MCP integrations; add a script under the relevant skill's `scripts/` directory and document it in `docs/apple-notes-applescript.md` instead.
+- Update `Brewfile`, `mise.toml`, and `bin/setup` when dependencies or config formats change.
+- Keep secrets out of the repo; the Todoist token comes from `.env` (loaded by mise) or fnox, and other configs live in `~/.config/*`.
+- Run `mise run test` before committing.
 
 ## Implementation Guidelines
 - `tools/` are Ruby entry points backed by `lib/gtd/<tool>/`, with minitest coverage in `test/`.
 - Scripts in `bin/` and `test/*.fish` are Fish; use `gum` for prompts/UX.
 - Avoid destructive commands; use `trash` instead of `rm`.
-- When adding a skill, create `skills/<name>/SKILL.md` with YAML frontmatter.
+- When adding a skill, create `.agents/skills/<name>/SKILL.md` with YAML frontmatter. Slash commands live in `.agents/commands/<name>.md`.
 - Reference `docs/AGENTNATIVE.md` for architecture principles (parity, granularity, composability).
 
 ## Repo Layout
-- `tools/` fish wrappers for `gtd-*` tools.
-- `bin/` setup and maintenance scripts.
-- `skills/` agent skills (prompts).
-- `docs/` architecture references.
+- `tools/` Ruby CLI entry points for `gtd-*` tools.
+- `lib/gtd/` implementation of each tool.
+- `test/` minitest suites plus fish syntax and length checks.
+- `bin/` setup and maintenance scripts (Fish).
+- `.agents/skills/` agent skills; `.agents/commands/` slash commands. `.claude`, `.codex`, `.cursor`, `.gemini`, `.opencode`, `.github`, and `.pi` symlink into `.agents`.
+- `docs/` architecture references and the Apple Notes AppleScript guide.

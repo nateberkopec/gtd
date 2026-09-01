@@ -2,13 +2,9 @@
 .env
 fnox.toml
 
-# Pi tool metadata
-.pi/
-!.pi/
+# Pi tool metadata (prompts are a symlink to .agents/commands)
 .pi/*
-!.pi/prompts/
-!.pi/prompts/next.md
-!.pi/prompts/two-minutes.md
+!.pi/prompts
 
 # Ruby
 *.gem
