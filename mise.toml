@@ -5,6 +5,7 @@ _.file = '.env'
 [tools]
 "cargo:himalaya" = "1.2.0"
 "github:steipete/remindctl" = "0.1.1"
+"github:getmatterapp/matter-cli" = "latest"
 "uv" = "latest"
 "pipx:khal" = "0.14.0"
 "ruby" = "latest"
