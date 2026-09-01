@@ -93,9 +93,11 @@ Common first actions:
 
 ### Step 8: Create the Project
 
+List the project hierarchy with `gtd-action projects` and choose the appropriate parent. A parent is required, and the top-level Speedshop project cannot be the parent.
+
 Create in Todoist:
 ```
-gtd-action project-add --name "[Project Name]"
+gtd-action project-add --name "[Project Name]" --parent-id PARENT_ID
 ```
 
 Add the outcome as project description/note.
@@ -203,7 +205,7 @@ Stop. Let the next actions emerge as you execute.
 
 ## Tools Used
 
-- `gtd-action project-add --name NAME` - Create projects
+- `gtd-action project-add --name NAME --parent-id PARENT_ID` - Create nested projects
 - `gtd-action add TEXT --project NAME --labels LABELS --priority LEVEL` - Create tasks in projects
 - `gtd-action projects` - Check existing projects
 - `osascript` with task-specific AppleScript - Create reference materials (see `../../../docs/apple-notes-applescript.md`)

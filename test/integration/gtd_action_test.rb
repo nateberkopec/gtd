@@ -76,6 +76,12 @@ class GtdActionIntegrationTest < Minitest::Test
     assert_match /--name required/, output
   end
 
+  def test_project_add_without_parent_shows_error
+    output = `ruby #{@tool_path} project-add --name "New project" 2>&1`
+    refute $?.success?
+    assert_match /--parent-id required/, output
+  end
+
   def test_section_list_without_project_shows_error
     output = `ruby #{@tool_path} section-list 2>&1`
     refute $?.success?

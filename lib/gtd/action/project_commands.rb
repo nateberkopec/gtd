@@ -18,10 +18,14 @@ module GTD
 
       def add_project(options)
         raise ArgumentError, '--name required for project-add command' unless options[:name]
+        raise ArgumentError, '--parent-id required for project-add command' unless options[:parent_id]
 
-        payload = { name: options[:name] }
-        payload[:parent_id] = options[:parent_id] if options[:parent_id]
+        parent = @api.get("projects/#{options[:parent_id]}")
+        if speedshop_root?(parent)
+          raise Error, 'Projects cannot be added directly under Speedshop'
+        end
 
+        payload = { name: options[:name], parent_id: options[:parent_id] }
         response = @api.post('projects', payload)
 
         if response && response['id']
@@ -55,6 +59,10 @@ module GTD
       end
 
       private
+
+      def speedshop_root?(project)
+        project['name'] == 'Speedshop' && !project['parent_id']
+      end
 
       def print_project_tree(projects, parent_id, depth)
         parent_str = parent_id.nil? ? 'null' : parent_id.to_s

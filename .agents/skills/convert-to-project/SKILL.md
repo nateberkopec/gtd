@@ -40,10 +40,10 @@ The outcome should be:
 
 ## Step 2: Create the Project
 
-Create a project in Todoist:
+List the project hierarchy with `gtd-action projects`, choose the appropriate parent, then create the project in Todoist. A parent is required, and the top-level Speedshop project cannot be the parent.
 
 ```
-gtd-action project-add --name "[Project Name]"
+gtd-action project-add --name "[Project Name]" --parent-id PARENT_ID
 ```
 
 Use the returned project ID with `gtd-action project-comment-add --id PROJECT_ID --text "Outcome: [clear outcome]"` when the outcome should be recorded on the project.
@@ -151,7 +151,7 @@ If so, don't create a project - just add it as a next action.
 
 ## Tools Used
 
-- `gtd-action project-add --name NAME` - Create a project
+- `gtd-action project-add --name NAME --parent-id PARENT_ID` - Create a nested project
 - `gtd-action add TEXT --project NAME --labels LABELS --priority LEVEL` - Add tasks to projects
 - `gtd-action projects` - List existing projects
 - `osascript` with task-specific AppleScript - Create supporting reference notes (see `../../../docs/apple-notes-applescript.md`)

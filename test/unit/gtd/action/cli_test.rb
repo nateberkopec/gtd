@@ -253,6 +253,48 @@ class GTD::Action::CLITest < Minitest::Test
     assert_match /--name required/, error.message
   end
 
+  def test_project_add_requires_parent_id
+    cli = GTD::Action::CLI.new(['project-add', '--name', 'New project'])
+    error = assert_raises(ArgumentError) { cli.run }
+    assert_match /--parent-id required/, error.message
+  end
+
+  def test_project_add_refuses_direct_child_of_speedshop
+    api_mock = Minitest::Mock.new
+    api_mock.expect :get, { 'id' => '123', 'name' => 'Speedshop', 'parent_id' => nil }, ['projects/123']
+
+    GTD::Action::ApiClient.stub :new, api_mock do
+      cli = GTD::Action::CLI.new([
+        'project-add', '--name', 'New project', '--parent-id', '123'
+      ])
+      error = assert_raises(GTD::Action::Error) { cli.run }
+      assert_match /cannot be added directly under Speedshop/, error.message
+    end
+
+    api_mock.verify
+  end
+
+  def test_project_add_allows_nested_parent_named_speedshop
+    api_mock = Minitest::Mock.new
+    api_mock.expect :get,
+      { 'id' => '456', 'name' => 'Speedshop', 'parent_id' => '123' },
+      ['projects/456']
+    api_mock.expect :post,
+      { 'id' => '789' },
+      ['projects', { name: 'Launch campaign', parent_id: '456' }]
+    api_mock.expect :project_url, 'https://todoist.com/showProject?id=789', ['789']
+
+    GTD::Action::ApiClient.stub :new, api_mock do
+      cli = GTD::Action::CLI.new([
+        'project-add', '--name', 'Launch campaign', '--parent-id', '456'
+      ])
+      output = capture_io { cli.run }.first
+      assert_match %r{https://todoist.com/showProject\?id=789}, output
+    end
+
+    api_mock.verify
+  end
+
   def test_project_delete_requires_expected_name
     cli = GTD::Action::CLI.new(['project-delete', '--id', '456'])
     error = assert_raises(ArgumentError) { cli.run }

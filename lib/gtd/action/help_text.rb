@@ -46,9 +46,9 @@ module GTD
         project-show [ID]       Show project details
           --id, -i ID             Project ID (can also be provided as positional arg)
 
-        project-add             Create a project
+        project-add             Create a project under an existing project
           --name, -n NAME         Project name (required)
-          --parent-id ID          Parent project ID
+          --parent-id ID          Parent project ID (required; cannot be top-level Speedshop)
 
         project-update          Update a project name
           --id, -i ID             Project ID (required)
