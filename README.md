@@ -31,6 +31,7 @@ All CLI tools use the `gtd-*` name and live in `tools/`. Apple Notes is the exce
 | `gtd-action` | `todoist` | Inbox, next actions, projects, waiting-for |
 | `gtd-calendar` | `khal` + `vdirsyncer` | Fastmail calendar CRUD |
 | `gtd-email` | `himalaya` | Fastmail email triage |
+| `gtd-read-review` | `matter` | Save articles and hosted documents to Matter |
 | `gtd-reminders` | `remindctl` | Reminders tickler file |
 
 For Apple Notes, write a task-specific script instead of using a wrapper or MCP. See `docs/apple-notes-applescript.md`.
@@ -42,6 +43,7 @@ For Apple Notes, write a task-specific script instead of using a wrapper or MCP.
 - `gtd-calendar list 14`
 - `gtd-calendar past 14`
 - `gtd-email list --folder INBOX`
+- `gtd-read-review add https://example.com/article`
 - `gtd-reminders due`
 
 ## Skills
@@ -75,6 +77,12 @@ Validate skills with `skills-ref validate`.
 - Reference: title + raw text only.
 - Someday/Maybe: note must include `#somedaymaybe`.
 - Common patterns live in `docs/apple-notes-applescript.md`.
+
+### Matter
+
+- Read/Review is kept in Matter, not the filesystem reference library.
+- Add articles and hosted documents with `gtd-read-review add URL`.
+- Matter currently accepts HTTP(S) URLs; its CLI cannot import local files.
 
 ### Reminders
 

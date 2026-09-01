@@ -24,7 +24,7 @@ Reminders.app is the tickler backend, not an inbox. Due and overdue reminders su
 ## Batch Decision Loop
 
 1. List the current source and group related items internally.
-2. Present a numbered batch of **3–8 items** whenever that many are available. Before proposing a Todoist item, always fetch both `gtd-action show ID` and `gtd-action task-comments --id ID`. For each item, include its current name/ID, every link relevant to the capture or its comments, and a concise proposed disposition, such as trash, reference, someday/maybe, project, calendar, waiting-for, email black hole, or a concrete next action with exact Todoist project/context/date. Before proposing Todoist next actions, fetch `gtd-action projects` and assign actions only to leaf projects with no children. Projects with children are containers and never receive actions; this includes `Life`, `Speedshop`, `Fulfillment`, `Growth`, and `Audience`. Name the most appropriate leaf project, such as `Growth Tasks` rather than `Growth`.
+2. Present a numbered batch of **3–8 items** whenever that many are available. Before proposing a Todoist item, always fetch both `gtd-action show ID` and `gtd-action task-comments --id ID`. For each item, include its current name/ID, every link relevant to the capture or its comments, and a concise proposed disposition, such as trash, reference, read/review, someday/maybe, project, calendar, waiting-for, email black hole, or a concrete next action with exact Todoist project/context/date. Before proposing Todoist next actions, fetch `gtd-action projects` and assign actions only to leaf projects with no children. Projects with children are containers and never receive actions; this includes `Life`, `Speedshop`, `Fulfillment`, `Growth`, and `Audience`. Name the most appropriate leaf project, such as `Growth Tasks` rather than `Growth`.
 3. End each batch with:
 
    > “Reply with corrections only. If these dispositions are right, say `accept batch`. Say `next`, `continue`, `done`, `all good`, or `/next` only when you want to continue with no changes to the displayed items.”
@@ -70,6 +70,16 @@ Whisper captures are processed one at a time.
 ### Someday/Maybe
 
 Route each someday/maybe item to its own Apple Note with `#somedaymaybe` in the body. Preserve capture links and supporting material in the note. Use task-specific AppleScript via `osascript` as documented in `../../../docs/apple-notes-applescript.md`; do not create a Todoist project or task.
+
+### Read/Review
+
+After the user accepts a read/review disposition, send the article or hosted document to Matter:
+
+```fish
+gtd-read-review add URL
+```
+
+For a downloaded document, prefer its original public HTTP(S) URL, then remove the local duplicate only when deletion was explicitly accepted. Matter's CLI cannot import a local-only file; when no public URL is available, report that limitation and ask whether to keep the file as reference or supply a hosted URL. Matter is the sole Read/Review store; do not create or use a filesystem `Read Review` folder.
 
 ### Email
 
@@ -153,6 +163,7 @@ Refresh Todoist, email, surfaced reminders, and the filesystem inbox. Process ne
 
 - `gtd-action inbox/show/task-comments/add/modify/complete/delete`
 - `gtd-email list/read/archive/delete`
+- `gtd-read-review add`
 - `gtd-reminders due/overdue/complete/edit/delete`
 - `osascript` with task-specific AppleScript for Apple Notes
 - Direct filesystem access for `~/Documents/Inbox`

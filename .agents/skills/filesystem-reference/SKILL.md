@@ -24,6 +24,7 @@ If the user specifies a different root, use it. Otherwise, default to the refere
 ## Core Principles
 
 - **Reference is non-actionable.** If an item needs action, create a task/project first, then file the reference.
+- **Read/Review lives in Matter.** Send it through `gtd-read-review`; keep only reference material in this library.
 - **Keep filing lightweight.** Prefer existing folders, shallow hierarchies, and consistent naming.
 - **Don’t delete silently.** Ask before deleting and use `trash` instead of `rm`.
 - **Inbox is temporary.** Empty `~/Documents/Inbox` during processing; don’t store reference there.
@@ -50,9 +51,11 @@ Sources can include:
 For each item, determine one of:
 
 - **Reference** → file under `~/Documents/Reference/...`
-- **Read/Review** → place in `~/Documents/Reference/Read Review` (ask if they want this folder)
+- **Read/Review** → send its public article or document URL through `gtd-read-review add URL`
 - **Archive** → move to `~/Documents/Reference/Archive/YYYY`
 - **Actionable** → create task/project first, then file supporting material
+
+For a downloaded read/review document, prefer its original public HTTP(S) URL. Matter's CLI cannot import local-only files; when no public URL is available, ask whether to keep the file as reference or supply a hosted URL. Do not create a filesystem Read/Review folder.
 
 Use existing folders when possible. If no obvious match, propose a folder name and confirm with the user.
 
@@ -80,7 +83,7 @@ When the user is migrating reference material:
 
 - “Is this strictly reference, or do we need a task first?”
 - “Where would you look for this later?”
-- “Should this go into Read/Review or straight reference?”
+- “Should this go to Matter for Read/Review or into filesystem reference?”
 - “Do you want to keep this folder structure or simplify it?”
 
 ## Example Session
@@ -97,4 +100,5 @@ When the user is migrating reference material:
 
 - Direct filesystem access (list, read, move, delete via `trash`)
 - `gtd-action add` (if an item becomes actionable)
+- `gtd-read-review add` (for read/review URLs)
 - `osascript` with task-specific AppleScript (if a non-file reference note is needed; see `../../../docs/apple-notes-applescript.md`)

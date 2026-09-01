@@ -8,14 +8,14 @@ class GtdReadReviewIntegrationTest < Minitest::Test
   def test_help_displays_usage
     output = `ruby #{@tool_path} help`
     assert $?.success?
-    assert_match /gtd-read-review - Save URLs/, output
+    assert_match %r{gtd-read-review - Save read/review material}, output
     assert_match /Commands:/, output
   end
 
   def test_no_command_displays_help
     output = `ruby #{@tool_path}`
     assert $?.success?
-    assert_match /gtd-read-review - Save URLs/, output
+    assert_match %r{gtd-read-review - Save read/review material}, output
   end
 
   def test_add_without_url_shows_error

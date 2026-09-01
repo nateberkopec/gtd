@@ -5,14 +5,14 @@ class GTD::ReadReview::CLITest < Minitest::Test
   def test_help_displays_usage_by_default
     cli = GTD::ReadReview::CLI.new([])
     output = capture_io { cli.run }.first
-    assert_match /gtd-read-review - Save URLs to read-later service/, output
+    assert_match %r{gtd-read-review - Save read/review material to Matter}, output
     assert_match /Commands:/, output
   end
 
   def test_help_command_displays_usage
     cli = GTD::ReadReview::CLI.new(['help'])
     output = capture_io { cli.run }.first
-    assert_match /gtd-read-review - Save URLs to read-later service/, output
+    assert_match %r{gtd-read-review - Save read/review material to Matter}, output
   end
 
   def test_add_requires_url
@@ -20,33 +20,25 @@ class GTD::ReadReview::CLITest < Minitest::Test
     assert_raises(GTD::ReadReview::MissingURL) { cli.run }
   end
 
-  def test_add_url_opens_matter_and_outputs_confirmation
-    url = 'https://example.com/article'
-    cli = GTD::ReadReview::CLI.new(['add', url])
-
-    system_calls = []
-    cli.stub :system, ->(cmd, url_arg) { system_calls << [cmd, url_arg]; true } do
-      output = capture_io { cli.run }.first
-
-      assert_equal 1, system_calls.size
-      assert_equal 'open', system_calls[0][0]
-      assert_match %r{https://web.getmatter.com/save\?url=}, system_calls[0][1]
-      assert_match /Saved to Matter:/, output
-      assert_match /example\.com/, output
-    end
-  end
-
-  def test_add_encodes_url_parameters
+  def test_add_url_saves_to_matter_queue
     url = 'https://example.com/article?foo=bar&baz=qux'
     cli = GTD::ReadReview::CLI.new(['add', url])
 
     system_calls = []
-    cli.stub :system, ->(cmd, url_arg) { system_calls << [cmd, url_arg]; true } do
-      cli.run
+    cli.stub :system, ->(*args) { system_calls << args; true } do
+      assert_equal 0, cli.run
+    end
 
-      assert_match /%3F/, system_calls[0][1]  # ? encoded
-      assert_match /%26/, system_calls[0][1]  # & encoded
-      assert_match /%3D/, system_calls[0][1]  # = encoded
+    assert_equal [
+      ['matter', 'items', 'save', '--url', url, '--status', 'queue', '--plain']
+    ], system_calls
+  end
+
+  def test_returns_failure_when_matter_fails
+    cli = GTD::ReadReview::CLI.new(['add', 'https://example.com'])
+
+    cli.stub :system, ->(*) { false } do
+      assert_equal 1, cli.run
     end
   end
 
@@ -54,8 +46,7 @@ class GTD::ReadReview::CLITest < Minitest::Test
     cli = GTD::ReadReview::CLI.new(['save', 'https://example.com'])
 
     cli.stub :system, ->(*) { true } do
-      output = capture_io { cli.run }.first
-      assert_match /Saved to Matter:/, output
+      assert_equal 0, cli.run
     end
   end
 

@@ -1,5 +1,3 @@
-require 'uri'
-
 module GTD
   module ReadReview
     class Error < StandardError; end
@@ -8,14 +6,16 @@ module GTD
 
     class CLI
       HELP_TEXT = <<~HELP
-        gtd-read-review - Save URLs to read-later service (Matter)
+        gtd-read-review - Save read/review material to Matter
 
         Commands:
-          add URL    Save a URL to Matter for later reading
+          add URL    Save an article or hosted document URL to Matter
 
         Examples:
           gtd-read-review add https://example.com/article
-          gtd-read-review add "https://arxiv.org/abs/2512.24601"
+          gtd-read-review add "https://example.com/document.pdf"
+
+        Matter currently accepts only HTTP(S) URLs, not local files.
       HELP
 
       def initialize(argv)
@@ -40,11 +40,7 @@ module GTD
       def add_url
         raise MissingURL if @args.empty?
 
-        url = @args[0]
-        encoded_url = URI.encode_www_form_component(url)
-        system('open', "https://web.getmatter.com/save?url=#{encoded_url}")
-        puts "Saved to Matter: #{url}"
-        0
+        system('matter', 'items', 'save', '--url', @args[0], '--status', 'queue', '--plain') ? 0 : 1
       end
     end
   end
