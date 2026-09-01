@@ -67,7 +67,7 @@ Validate skills with `skills-ref validate`.
 - Next Actions: tasks inside projects, tagged with contexts.
 - Projects: Todoist hierarchy.
 - Waiting For: priority `P4` (example: "Waiting: John to send report").
-- Priority: `P4` waiting/blocked, `P3` workable, `P1/P2` unused.
+- Priority (as shown in the app): `P1` only when I say so, `P2` someone is waiting on me or it loses value the longer it sits, `P3` normal, `P4` blocked/waiting. Inbox processing ends with an audit of every action's priority.
 - Contexts: Todoist labels (discover via `gtd-action labels`).
 
 ### Fastmail Calendar

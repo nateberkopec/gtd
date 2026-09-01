@@ -10,7 +10,7 @@ module GTD
         add [TEXT]              Add a new task
           --text, -t TEXT         Task text (can also be provided as positional arg)
           --project, -P NAME      Project name (required; leading # and case are ignored)
-          --priority, -p LEVEL    Priority: high, normal, waiting (default: normal)
+          --priority, -p LEVEL    Priority: urgent, high, normal, waiting (default: normal)
           --date, -d DATE         Due date
           --section, -S NAME      Section name
           --labels, -l LABELS     Label names (comma-separated)
@@ -30,7 +30,7 @@ module GTD
         modify                  Modify a task
           --id, -i ID             Task ID (required)
           --text, -t TEXT         New task text
-          --priority, -p LEVEL    New priority (high, normal, waiting)
+          --priority, -p LEVEL    New priority (urgent, high, normal, waiting)
           --date, -d DATE         New due date
           --clear-date            Remove due date
           --project, -P NAME      Move to project
@@ -115,11 +115,12 @@ module GTD
         dusty                   List undated tasks created more than 90 days ago
         duplicates              List groups of tasks with identical normalized text
 
-      Priority mapping (Todoist app view):
-        high    = P2
-        normal  = P3
-        waiting = P4
-        P1 is unused
+      Priority mapping (Todoist app view; output and filters use these UI numbers):
+        urgent  = P1  absolute highest; only when the user explicitly asks
+        high    = P2  someone is waiting on me, or it loses value the longer it sits
+        normal  = P3  ordinary next action (default)
+        waiting = P4  blocked or waiting on someone else
+      The raw API inverts these (API 4 = P1, API 1 = P4); the wrapper hides that.
     HELP
 
     HELP_ALIASES = {

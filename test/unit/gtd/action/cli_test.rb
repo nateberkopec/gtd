@@ -224,7 +224,20 @@ class GTD::Action::CLITest < Minitest::Test
     cli = GTD::Action::CLI.new(['add', '--text', 'Test task', '--project', 'Work', '--labels', 'office', '--priority', '4'])
     error = assert_raises(ArgumentError) { cli.run }
     assert_match /invalid --priority '4'/, error.message
-    assert_match /high, normal, waiting/, error.message
+    assert_match /urgent, high, normal, waiting/, error.message
+  end
+
+  def test_modify_maps_urgent_priority_to_todoist_p1
+    api_mock = Minitest::Mock.new
+    api_mock.expect :post, nil, ['tasks/123', { priority: 4 }]
+    api_mock.expect :task_url, 'https://todoist.com/showTask?id=123', ['123']
+
+    GTD::Action::ApiClient.stub :new, api_mock do
+      cli = GTD::Action::CLI.new(['modify', '--id', '123', '--priority', 'urgent'])
+      capture_io { cli.run }
+    end
+
+    api_mock.verify
   end
 
   def test_complete_requires_id

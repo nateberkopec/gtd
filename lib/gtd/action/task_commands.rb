@@ -1,7 +1,10 @@
 module GTD
   module Action
     module TaskCommands
+      # Keys are the levels the agent types; values are Todoist API priorities,
+      # which run opposite to the app: API 4 = P1 in the UI, API 1 = P4.
       PRIORITY_MAP = {
+        'urgent' => 4,
         'high' => 3,
         'normal' => 2,
         'waiting' => 1
@@ -159,7 +162,7 @@ module GTD
       end
 
       def invalid_priority_message(priority)
-        "invalid --priority '#{priority}'. Use one of: high, normal, waiting"
+        "invalid --priority '#{priority}'. Use one of: urgent, high, normal, waiting"
       end
     end
   end

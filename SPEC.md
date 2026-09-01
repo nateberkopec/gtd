@@ -65,8 +65,8 @@ Skills for daily review, "what should I do now?", refining a rejected next actio
 - **Projects**: Use Todoist's hierarchy feature; next actions are tasks within
 - **Waiting For**: P4 next action (e.g., "Waiting: John to send report")
 - **Priority system** (urgency/decay dimension):
-  - P1 = must do today / genuinely urgent (hard deadline or crisis)
-  - P2 = "soon" — decaying-value next action: no hard deadline, but better done sooner than later (e.g. "schedule a date with my wife"). Bump default P3 up one level to P2.
+  - P1 = absolute highest priority; set only when the user explicitly says so (`--priority urgent`)
+  - P2 = "soon" — someone is waiting on me for its completion, or it loses value the longer it sits undone (teeth cleaning, "schedule a date with my wife"). Bump default P3 up one level to P2.
   - P3 = workable (default for next actions)
   - P4 = waiting/blocked
   - Rationale: GTD's four-criteria model folds "sooner is better" into relative priority, chosen in the moment. We encode a persistent mild-urgency signal via priority rather than a separate label or fake due dates. This deliberately uses the priority field for *time preference / value decay*, not importance — a conscious tradeoff of the "mere-urgency" trap in exchange for a surfacing mechanism, kept in check by the weekly review (see dusty-items filter) and by reserving P1 for true hard-deadline urgency.

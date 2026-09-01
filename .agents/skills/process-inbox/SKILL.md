@@ -178,9 +178,47 @@ For those cases:
 
 5. Re-fetch and report the verified result.
 
+## Priority Audit
+
+Run this once every inbox is at zero, before the completion report. It checks that every next action in Todoist carries the right priority. It is decision-only like the rest of inbox processing.
+
+### What the priorities mean
+
+Priorities below are as they appear in the Todoist app. `gtd-action` prints `[P1]`–`[P4]` in those same app terms and takes `--priority` levels, and Todoist filter queries such as `p2` also use app numbers. The raw API runs the other way (API 4 = app P1, API 1 = app P4); the wrapper hides that, so never reason about raw API numbers.
+
+| App | Meaning | `--priority` |
+| --- | --- | --- |
+| P1 | Absolute highest priority. Only when the user explicitly says so; never propose moving something here. | `urgent` |
+| P2 | Someone is waiting on me to finish it, or it loses value the longer it sits undone (teeth cleaning: my teeth are dirty in the meantime). | `high` |
+| P3 | Normal next action. The default. | `normal` |
+| P4 | Blocked or waiting on someone else. Nothing else belongs here. | `waiting` |
+
+### Steps
+
+1. Fetch each level, one call per level so the reasoning stays per-queue:
+
+   ```fish
+   gtd-action list --filter "p1"
+   gtd-action list --filter "p2"
+   gtd-action list --filter "p3"
+   gtd-action waiting
+   ```
+
+2. Check every action against its level:
+   - **P4** — the wording must show a dependency or block ("Waiting: …", "after X ships"). Otherwise propose P3, or P2 if someone is waiting on the user.
+   - **P2** — the action must name someone waiting on the user or a cost that grows with delay. Otherwise propose P3.
+   - **P3** — propose P2 when someone is waiting on the user or the value decays; propose P4 when it is actually blocked.
+   - **P1** — list every item and ask whether it still belongs there; propose P2 unless the user confirms it. Do not propose P1 for anything.
+3. Present the proposed changes as one numbered batch: ID, action text, current → proposed level, and a one-line reason. Leave correct items out and report how many were checked. Use the same batch reply protocol as inbox processing.
+4. After acceptance, apply each change and re-fetch the affected levels:
+
+   ```fish
+   gtd-action modify --id ID --priority high
+   ```
+
 ## Completion
 
-Refresh Todoist, email, surfaced reminders, and the filesystem inbox. Process newly arrived items in the same way. When clear, report counts and dispositions without implying that accepted next actions were completed.
+Refresh Todoist, email, surfaced reminders, and the filesystem inbox. Process newly arrived items in the same way. When clear, run the Priority Audit, then report counts and dispositions without implying that accepted next actions were completed.
 
 ## Tools Used
 
