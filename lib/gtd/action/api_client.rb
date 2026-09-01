@@ -2,6 +2,7 @@ require 'json'
 require 'net/http'
 require 'open3'
 require 'uri'
+require_relative 'names'
 
 module GTD
   module Action
@@ -40,18 +41,14 @@ module GTD
       end
 
       def lookup_project_id(name)
-        projects = get('projects')
-        project = projects.find { |p| p['name'] == name }
-        project&.dig('id')
+        Names.find(get('projects'), name)&.dig('id')
       end
 
       def lookup_section_id(project_name, section_name)
         proj_id = lookup_project_id(project_name)
         return nil unless proj_id
 
-        sections = get_with_params('sections', project_id: proj_id)
-        section = sections.find { |s| s['name'] == section_name }
-        section&.dig('id')
+        Names.find(get_with_params('sections', project_id: proj_id), section_name)&.dig('id')
       end
 
       def download(url, redirects_remaining = 3)

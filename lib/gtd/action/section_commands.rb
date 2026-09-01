@@ -4,9 +4,7 @@ module GTD
       def list_sections(options)
         raise ArgumentError, '--project required for section-list command' unless options[:project]
 
-        proj_id = @api.lookup_project_id(options[:project])
-        raise ArgumentError, "project '#{options[:project]}' not found" unless proj_id
-
+        proj_id = resolve_project_id!(options[:project])
         sections = @api.get_with_params('sections', { project_id: proj_id })
         sections.each do |section|
           puts "  #{section['id']} #{section['name']}"
@@ -18,9 +16,7 @@ module GTD
         raise ArgumentError, '--name required for section-add command' unless options[:name]
         raise ArgumentError, '--project required for section-add command' unless options[:project]
 
-        proj_id = @api.lookup_project_id(options[:project])
-        raise ArgumentError, "project '#{options[:project]}' not found" unless proj_id
-
+        proj_id = resolve_project_id!(options[:project])
         payload = { name: options[:name], project_id: proj_id }
         response = @api.post('sections', payload)
 
@@ -35,9 +31,7 @@ module GTD
         raise ArgumentError, '--project required for section-move command' unless options[:project]
         raise ArgumentError, '--section required for section-move command' unless options[:section]
 
-        section_id = @api.lookup_section_id(options[:project], options[:section])
-        raise ArgumentError, "Could not find section '#{options[:section]}' in project '#{options[:project]}'" unless section_id
-
+        section_id = resolve_section_id!(options[:project], options[:section])
         @api.post("tasks/#{options[:id]}/move", section_id: section_id)
 
         puts "Task #{options[:id]} moved to section: ##{options[:section]}"

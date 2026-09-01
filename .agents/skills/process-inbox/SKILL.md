@@ -58,6 +58,8 @@ gtd-action inbox
 
 If the wrapper fails, troubleshoot it rather than bypassing it with direct API calls.
 
+When adding next actions, `gtd-action add` defaults to `--priority normal`, ignores a leading `#` and case in `--project`, and suggests close matches when a project name is wrong. Read its error message before retrying.
+
 ### Whisper Items
 
 Whisper captures are processed one at a time.

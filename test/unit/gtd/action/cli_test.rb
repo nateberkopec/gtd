@@ -86,7 +86,6 @@ class GTD::Action::CLITest < Minitest::Test
       error = assert_raises(ArgumentError) { cli.run }
       assert_match /--project required/, error.message
       assert_match /--labels required/, error.message
-      assert_match /--priority required/, error.message
     end
 
     api_mock.verify
@@ -167,11 +166,58 @@ class GTD::Action::CLITest < Minitest::Test
     api_mock.verify
   end
 
-  def test_add_requires_priority
-    cli = GTD::Action::CLI.new(['add', '--text', 'Test task', '--project', 'Work', '--labels', 'office'])
-    error = assert_raises(ArgumentError) { cli.run }
-    assert_match /--priority required/, error.message
-    assert_match /high, normal, waiting/, error.message
+  def test_add_defaults_priority_to_normal
+    api_mock = Minitest::Mock.new
+    api_mock.expect :lookup_project_id, '456', ['Work']
+    api_mock.expect :post, { 'id' => '123' }, ['tasks', {
+      content: 'Test task',
+      priority: 2,
+      project_id: '456',
+      labels: ['office']
+    }]
+    api_mock.expect :task_url, 'https://todoist.com/showTask?id=123', ['123']
+
+    GTD::Action::ApiClient.stub :new, api_mock do
+      cli = GTD::Action::CLI.new(['add', '--text', 'Test task', '--project', 'Work', '--labels', 'office'])
+      capture_io { cli.run }
+    end
+
+    api_mock.verify
+  end
+
+  def test_add_unknown_project_suggests_similar_names
+    api_mock = Minitest::Mock.new
+    api_mock.expect :lookup_project_id, nil, ['Other Life']
+    api_mock.expect :get, [
+      { 'id' => '1', 'name' => 'Life' },
+      { 'id' => '2', 'name' => 'Other Life Actions', 'parent_id' => '1' }
+    ], ['projects']
+    api_mock.expect :get, [], ['sections']
+
+    GTD::Action::ApiClient.stub :new, api_mock do
+      cli = GTD::Action::CLI.new(['add', '--text', 'Test task', '--project', 'Other Life', '--labels', 'home'])
+      error = assert_raises(ArgumentError) { cli.run }
+      assert_match /project 'Other Life' not found/, error.message
+      assert_match /Did you mean: 'Other Life Actions'/, error.message
+    end
+
+    api_mock.verify
+  end
+
+  def test_add_project_that_is_a_section_points_to_owner
+    api_mock = Minitest::Mock.new
+    api_mock.expect :lookup_project_id, nil, ['Retainer Productivity']
+    api_mock.expect :get, [{ 'id' => '7', 'name' => 'Speedshop Tasks' }], ['projects']
+    api_mock.expect :get, [{ 'id' => '99', 'name' => 'Retainer Productivity', 'project_id' => '7' }], ['sections']
+
+    GTD::Action::ApiClient.stub :new, api_mock do
+      cli = GTD::Action::CLI.new(['add', '--text', 'Test task', '--project', 'Retainer Productivity', '--labels', 'computer'])
+      error = assert_raises(ArgumentError) { cli.run }
+      assert_match /is a section of project 'Speedshop Tasks'/, error.message
+      assert_match /--project "Speedshop Tasks" --section "Retainer Productivity"/, error.message
+    end
+
+    api_mock.verify
   end
 
   def test_add_rejects_numeric_priority

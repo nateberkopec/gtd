@@ -5,11 +5,7 @@ module GTD
         params = default_completed_date_range
         params[:limit] = options[:limit] if options[:limit]
 
-        if options[:project]
-          proj_id = @api.lookup_project_id(options[:project])
-          raise ArgumentError, "project '#{options[:project]}' not found" unless proj_id
-          params[:project_id] = proj_id
-        end
+        params[:project_id] = resolve_project_id!(options[:project]) if options[:project]
 
         items = @api.get_with_params('tasks/completed/by_completion_date', params)
         items.each do |item|

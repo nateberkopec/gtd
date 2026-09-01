@@ -7,11 +7,14 @@ module GTD
         'waiting' => 1
       }.freeze
 
+      DEFAULT_PRIORITY = 'normal'.freeze
+
       def add_task(options)
         task_text = options[:text] || @positional_args.join(' ')
         task_text = nil if task_text.empty?
         raise ArgumentError, '--text required for add command' unless task_text
 
+        priority = options[:priority] || DEFAULT_PRIORITY
         errors = []
 
         unless options[:project]
@@ -26,32 +29,18 @@ module GTD
           errors << "--labels required for add command (or use --force to skip). Available labels:\n  #{names.join("\n  ")}"
         end
 
-        if options[:priority]
-          errors << invalid_priority_message(options[:priority]) unless valid_priority?(options[:priority])
-        elsif !options[:force]
-          errors << "--priority required for add command. Use one of: high, normal, waiting"
-        end
+        errors << invalid_priority_message(priority) unless valid_priority?(priority)
 
         raise ArgumentError, errors.join("\n\n") unless errors.empty?
 
-        payload = { content: task_text }
-        payload[:priority] = todoist_priority(options[:priority]) if options[:priority]
+        payload = { content: task_text, priority: todoist_priority(priority) }
         payload[:due_string] = options[:date] if options[:date]
         payload[:description] = options[:description] if options[:description]
         payload[:parent_id] = options[:parent_id] if options[:parent_id]
 
         if options[:project]
-          proj_id = @api.lookup_project_id(options[:project])
-          raise ArgumentError, "project '#{options[:project]}' not found" unless proj_id
-
-          payload[:project_id] = proj_id
-
-          if options[:section]
-            section_id = @api.lookup_section_id(options[:project], options[:section])
-            raise ArgumentError, "section '#{options[:section]}' not found in project '#{options[:project]}'" unless section_id
-
-            payload[:section_id] = section_id
-          end
+          payload[:project_id] = resolve_project_id!(options[:project])
+          payload[:section_id] = resolve_section_id!(options[:project], options[:section]) if options[:section]
         end
 
         if options[:labels]
@@ -91,16 +80,12 @@ module GTD
         move_project_id = nil
         move_section_id = nil
 
-        if options[:project]
-          move_project_id = @api.lookup_project_id(options[:project])
-          raise ArgumentError, "project '#{options[:project]}' not found" unless move_project_id
-        end
+        move_project_id = resolve_project_id!(options[:project]) if options[:project]
 
         if options[:section]
           raise ArgumentError, '--section requires --project' unless options[:project]
 
-          move_section_id = @api.lookup_section_id(options[:project], options[:section])
-          raise ArgumentError, "section '#{options[:section]}' not found in project '#{options[:project]}'" unless move_section_id
+          move_section_id = resolve_section_id!(options[:project], options[:section])
         end
 
         if update_payload.empty? && !move_project_id && !move_section_id

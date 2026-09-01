@@ -38,6 +38,14 @@ class GTD::Action::ApiClientTest < Minitest::Test
     end
   end
 
+  def test_lookup_project_id_ignores_hash_prefix_and_case
+    projects = [{ 'id' => '111', 'name' => 'Other Life Actions' }]
+
+    @client.stub :get, projects do
+      assert_equal '111', @client.lookup_project_id('#other life actions')
+    end
+  end
+
   def test_lookup_section_id_returns_id_when_found
     sections = [{ 'id' => '555', 'name' => 'Active' }, { 'id' => '666', 'name' => 'Waiting' }]
 

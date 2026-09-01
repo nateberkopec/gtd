@@ -1,6 +1,7 @@
 require_relative 'api_client'
 require_relative 'arg_parser'
 require_relative 'help_text'
+require_relative 'project_lookup'
 require_relative 'task_commands'
 require_relative 'project_commands'
 require_relative 'label_commands'
@@ -16,6 +17,7 @@ module GTD
     class CLI
       include ArgParser
       include TaskCommands
+      include ProjectLookup
       include ProjectCommands
       include LabelCommands
       include SectionCommands

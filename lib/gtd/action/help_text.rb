@@ -9,8 +9,8 @@ module GTD
 
         add [TEXT]              Add a new task
           --text, -t TEXT         Task text (can also be provided as positional arg)
-          --project, -P NAME      Project name (required)
-          --priority, -p LEVEL    Priority (high, normal, waiting)
+          --project, -P NAME      Project name (required; leading # and case are ignored)
+          --priority, -p LEVEL    Priority: high, normal, waiting (default: normal)
           --date, -d DATE         Due date
           --section, -S NAME      Section name
           --labels, -l LABELS     Label names (comma-separated)
