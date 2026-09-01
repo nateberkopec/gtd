@@ -116,7 +116,7 @@ Run `bin/setup` to install dependencies and generate configs (prompts for secret
 - Use `skills-ref validate` when you change skills.
 - The CLI tools are written in Ruby with comprehensive test coverage.
 - Keep files under ~100 lines; split into modules as needed.
-- Run `bundle exec rake test` to run all tests.
+- Run `mise run test` to run the Ruby tests and fish checks (the same steps CI runs).
 
 ## Design Decisions
 

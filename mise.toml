@@ -9,3 +9,11 @@ _.file = '.env'
 "uv" = "latest"
 "pipx:khal" = "0.14.0"
 "ruby" = "latest"
+
+[tasks.test]
+description = "Run the minitest suite and fish checks"
+run = [
+  "bundle exec rake test",
+  "fish test/check-fish-syntax.fish",
+  "fish test/check-bin-lengths.fish",
+]
