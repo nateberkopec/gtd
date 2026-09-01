@@ -100,6 +100,12 @@ module GTD
           list_inbox
         when 'waiting'
           list_waiting
+        when 'overdue'
+          list_overdue
+        when 'dusty'
+          list_dusty
+        when 'duplicates'
+          list_duplicates
         when 'help', '-h', '--help', nil
           puts HELP_TEXT
           0

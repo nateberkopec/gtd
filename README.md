@@ -38,8 +38,9 @@ For Apple Notes, write a task-specific script instead of using a wrapper or MCP.
 
 ### Example Commands
 
-- `gtd-action inbox`
-- `gtd-action waiting`
+- `gtd-action inbox` (prints descriptions, comments, and attachment transcriptions)
+- `gtd-action waiting`, `gtd-action overdue`, `gtd-action dusty`, `gtd-action duplicates`
+- `gtd-action add "Call the dentist" --project "Other Life Actions" --labels phone`
 - `gtd-calendar list 14`
 - `gtd-calendar past 14`
 - `gtd-email list --folder INBOX`

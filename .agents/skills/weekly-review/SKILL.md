@@ -108,11 +108,11 @@ The user reviews and edits the full list in Todoist. Do not reproduce or walk th
 
 Then inspect and walk the user through only these anomaly queues, one queue at a time:
 
-1. **Overdue** — run `gtd-action list --filter "overdue"`. Confirm whether each item has a real missed deadline, needs a corrected deadline, or should have its date cleared.
-2. **Duplicates** — run `gtd-action list`; compare normalized action text and flag exact or obvious near-duplicates for user review. Do not delete either item without an explicit choice.
+1. **Overdue** — run `gtd-action overdue`. Confirm whether each item has a real missed deadline, needs a corrected deadline, or should have its date cleared.
+2. **Duplicates** — run `gtd-action duplicates`. It prints groups of tasks whose text matches after normalizing case and punctuation; flag them for user review and add any obvious near-duplicates you notice elsewhere. Do not delete either item without an explicit choice.
 3. **False waiting items** — run `gtd-action waiting`. P4 is the wrapper's waiting priority. Flag items whose wording does not obviously indicate a dependency or block; confirm whether to keep waiting or change to a normal next action.
-4. **Non-actionable wording** — inspect `gtd-action list` for obvious topics, outcomes, or vague placeholders rather than physical next actions. Present only clear failures, explain what makes each non-actionable, and propose a concrete rewrite for the user to approve or correct.
-5. **Stale/dusty** — run `gtd-action list --filter "created before: -90 days & no date & no deadline"`. For each item, ask whether to keep it active, tickle it for later, or delete it. A kept active item may be bumped to P2 ("soon").
+4. **Non-actionable wording** — while walking the queues above, note obvious topics, outcomes, or vague placeholders rather than physical next actions. Present only clear failures, explain what makes each non-actionable, and propose a concrete rewrite for the user to approve or correct. Do not dump the full task list to hunt for them; the user reviews the full list in Todoist.
+5. **Stale/dusty** — run `gtd-action dusty` (undated tasks created more than 90 days ago). For each item, ask whether to keep it active, tickle it for later, or delete it. A kept active item may be bumped to P2 ("soon").
 
 Use a Todoist date only for a genuine deadline. The stale check uses the Todoist creation date, includes subtasks, and runs every weekly review (documented in SPEC.md). Keep review decision-only; execute work only through an explicit `/two-minutes` override.
 
@@ -241,7 +241,7 @@ At the end, summarize:
 
 ## Tools Used
 
-- `gtd-action inbox/list/waiting/projects` - Todoist operations
+- `gtd-action inbox/overdue/duplicates/waiting/dusty/projects` - Todoist queues
 - `gtd-email list` - Email inbox
 - `gtd-calendar list` - Calendar review
 - `osascript` with task-specific AppleScript - Recent notes and someday/maybe review (see `../../../docs/apple-notes-applescript.md`)

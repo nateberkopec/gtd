@@ -21,7 +21,7 @@ All CLI tools use `gtd-*` naming. None are installed yet — installation is par
 
 | Tool | Backend | Purpose |
 |------|---------|---------|
-| `gtd-action` | Todoist API v1 (direct) | Todoist: inbox, next actions, projects, waiting-for |
+| `gtd-action` | Todoist API v1 (direct) | Todoist: inbox, next actions, projects, waiting-for, review queues |
 | `gtd-calendar` | khal + vdirsyncer | Fastmail calendar, full CRUD |
 | `gtd-email` | himalaya | Fastmail: list/read/archive/blackhole/delete/move/draft |
 | `gtd-read-review` | matter CLI | Read/Review list |

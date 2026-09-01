@@ -111,6 +111,9 @@ module GTD
 
         inbox                   List inbox items with descriptions, comments, and attachments
         waiting                 List waiting-for items (P4)
+        overdue                 List tasks past their due date
+        dusty                   List undated tasks created more than 90 days ago
+        duplicates              List groups of tasks with identical normalized text
 
       Priority mapping (Todoist app view):
         high    = P2
