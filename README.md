@@ -44,10 +44,11 @@ For Apple Notes, run the checked-in AppleScripts under each skill's `scripts/` d
 - `gtd-calendar list 14`
 - `gtd-calendar past 14`
 - `gtd-email list --folder INBOX`
-- `gtd-read-review add https://example.com/article`
 - `gtd-email read 12 --brief`
 - `gtd-email blackhole 12 --folder "+SaneNews"`
+- `gtd-read-review add https://example.com/article`
 - `gtd-reminders due`
+- `gtd-reminders add "Pay estimated taxes" --due 2026-01-15 --repeat "every 3 months on 15"`
 
 ## Skills and Commands
 

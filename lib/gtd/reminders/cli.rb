@@ -1,8 +1,17 @@
+require 'json'
+require 'open3'
+
 module GTD
   module Reminders
     class Error < StandardError; end
     class UnknownCommand < Error; end
+  end
+end
 
+require_relative 'recurrence'
+
+module GTD
+  module Reminders
     class CLI
       HELP_TEXT = <<~HELP
         gtd-reminders - Reminders.app CLI wrapper (remindctl)
@@ -12,13 +21,19 @@ module GTD
         Commands:
           list [LIST]           List reminders (default: all lists)
           add TEXT              Create a reminder
-          add TEXT --due DATE   Create reminder with due date
+            --due DATE            Due date (YYYY-MM-DD for all-day, or a remindctl date string)
+            --repeat RULE         Recurrence rule (requires --due)
           edit ID [OPTIONS]     Edit a reminder using a stable ID prefix
+            --repeat RULE         Set or replace the recurrence rule
+            --clear-repeat        Remove the recurrence rule
+          repeat ID             Show a reminder's recurrence rule
           complete ID           Mark reminder complete using a stable ID prefix
           delete ID             Delete a reminder using a stable ID prefix
           lists                 Show available reminder lists
           due                   Show reminders due today
           overdue               Show overdue reminders
+
+        #{Recurrence::USAGE.gsub("\n", "\n        ")}
 
         Note: Requires Reminders access permission
           System Settings > Privacy & Security > Reminders
@@ -27,6 +42,7 @@ module GTD
       DATE_ONLY_PATTERN = /^\d{4}-\d{2}-\d{2}$/
       STABLE_ID_PATTERN = /\A[0-9A-F-]{8,}\z/i
       OUTPUT_FLAGS = ['--json', '--json-output', '--jsonOutput', '-j', '--plain', '--quiet', '-q'].freeze
+      REMINDER_TOOL = File.expand_path('../../../tools/_gtd-reminders/reminder-tool.swift', __dir__)
 
       def initialize(argv)
         @command = argv[0]
@@ -41,6 +57,8 @@ module GTD
           add_reminder
         when 'edit', 'update'
           edit_reminder
+        when 'repeat'
+          show_recurrence
         when 'complete', 'c', 'done'
           complete_reminder
         when 'delete', 'd', 'remove'
@@ -67,62 +85,70 @@ module GTD
       end
 
       def add_reminder
-        due_value = extract_due_value(@args)
+        args, repeat_rule, clear_repeat = extract_repeat(@args)
+        raise Error, '--clear-repeat only applies to edit' if clear_repeat
 
-        if due_value && date_only?(due_value)
-          add_reminder_with_date_only_due(due_value)
-        else
-          system('remindctl', 'add', *@args) ? 0 : 1
-        end
+        due_value = extract_due_value(args)
+        raise Error, '--repeat requires --due' if repeat_rule && !due_value
+
+        rrule = repeat_rule && Recurrence.to_rrule(repeat_rule)
+        date_only = due_value && date_only?(due_value)
+        return(system('remindctl', 'add', *args) ? 0 : 1) unless date_only || rrule
+
+        add_with_eventkit_fixups(args, due_value, date_only, rrule)
       end
 
-      def add_reminder_with_date_only_due(due_value)
-        output_format = detect_output_format(@args)
-        args_without_format = strip_output_flags(@args)
+      # remindctl cannot set all-day due dates or recurrence, so create the reminder,
+      # read back its ID, and finish the job through EventKit.
+      def add_with_eventkit_fixups(args, due_value, date_only, rrule)
+        output_format = detect_output_format(args)
+        raw_output, success = if output_format == 'json'
+          capture_remindctl('add', *args)
+        else
+          capture_remindctl('add', '--plain', *strip_output_flags(args))
+        end
+        return 1 unless success
 
+        reminder_id = output_format == 'json' ? JSON.parse(raw_output)['id'] : raw_output.strip.split("\t")[0]
+        return 1 if date_only && !set_date_only_due(reminder_id, due_value)
+        return 1 if rrule && !set_recurrence(reminder_id, rrule)
+
+        print_add_result(raw_output, output_format, due_value, rrule)
+        0
+      end
+
+      def print_add_result(raw_output, output_format, due_value, rrule)
         case output_format
-        when 'standard'
-          raw_output = `remindctl add --plain #{args_without_format.shelljoin}`
-          return 1 unless $?.success?
-
-          fields = raw_output.strip.split("\t")
-          reminder_id = fields[0]
-          set_date_only_due(reminder_id, due_value)
-
-          list_name = fields[1]
-          title = fields[5..-1].join("\t")
-          puts "✓ #{title} [#{list_name}] — #{due_value}"
-        when 'plain'
-          raw_output = `remindctl add #{@args.shelljoin}`
-          return 1 unless $?.success?
-
-          fields = raw_output.strip.split("\t")
-          reminder_id = fields[0]
-          set_date_only_due(reminder_id, due_value)
-          puts raw_output
-        when 'json'
-          raw_output = `remindctl add #{@args.shelljoin}`
-          return 1 unless $?.success?
-
-          require 'json'
-          data = JSON.parse(raw_output)
-          reminder_id = data['id']
-          set_date_only_due(reminder_id, due_value)
+        when 'json', 'plain'
           puts raw_output
         when 'quiet'
-          raw_output = `remindctl add --plain #{args_without_format.shelljoin}`
-          return 1 unless $?.success?
-
+          nil
+        else
           fields = raw_output.strip.split("\t")
-          reminder_id = fields[0]
-          set_date_only_due(reminder_id, due_value)
+          line = "✓ #{fields[5..].join("\t")} [#{fields[1]}] — #{due_value}"
+          line += " (repeats: #{rrule})" if rrule
+          puts line
         end
-        0
       end
 
       def edit_reminder
         ensure_stable_id!
-        system('remindctl', 'edit', *@args) ? 0 : 1
+        reminder_id = @args.first
+        rest, repeat_rule, clear_repeat = extract_repeat(@args[1..])
+        raise Error, 'use either --repeat or --clear-repeat, not both' if repeat_rule && clear_repeat
+
+        rrule = repeat_rule && Recurrence.to_rrule(repeat_rule)
+        run_remindctl = !rest.empty? || (!rrule && !clear_repeat)
+        return 1 if run_remindctl && !system('remindctl', 'edit', reminder_id, *rest)
+        return 1 if rrule && !set_recurrence(reminder_id, rrule)
+        return 1 if clear_repeat && !clear_recurrence(reminder_id)
+
+        0
+      end
+
+      def show_recurrence
+        ensure_stable_id!
+        reminder_tool('show-recurrence', @args.first) ? 0 : 1
       end
 
       def complete_reminder
@@ -167,6 +193,32 @@ module GTD
         nil
       end
 
+      # Pull --repeat RULE / --repeat=RULE / --clear-repeat out of args (remindctl does not know them).
+      # Returns [remaining args, rule or nil, clear flag].
+      def extract_repeat(args)
+        remaining = []
+        rule = nil
+        clear = false
+        i = 0
+        while i < args.length
+          arg = args[i]
+          if arg == '--repeat'
+            rule = args[i + 1].to_s
+            i += 2
+          elsif arg.start_with?('--repeat=')
+            rule = arg.sub('--repeat=', '')
+            i += 1
+          elsif arg == '--clear-repeat'
+            clear = true
+            i += 1
+          else
+            remaining << arg
+            i += 1
+          end
+        end
+        [remaining, rule, clear]
+      end
+
       def date_only?(value)
         value.match?(DATE_ONLY_PATTERN)
       end
@@ -182,9 +234,25 @@ module GTD
         args.reject { |arg| ['--json', '--plain', '--quiet'].include?(arg) }
       end
 
+      def capture_remindctl(*args)
+        output, status = Open3.capture2('remindctl', *args)
+        [output, status.success?]
+      end
+
       def set_date_only_due(reminder_id, due_value)
-        script_path = File.expand_path('../../../tools/_gtd-reminders/set-date-only-due.swift', __dir__)
-        system('/usr/bin/swift', script_path, reminder_id, due_value)
+        reminder_tool('set-date-only-due', reminder_id, due_value)
+      end
+
+      def set_recurrence(reminder_id, rrule)
+        reminder_tool('set-recurrence', reminder_id, rrule)
+      end
+
+      def clear_recurrence(reminder_id)
+        reminder_tool('clear-recurrence', reminder_id)
+      end
+
+      def reminder_tool(*args)
+        system('/usr/bin/swift', REMINDER_TOOL, *args)
       end
     end
   end
