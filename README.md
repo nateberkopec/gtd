@@ -34,7 +34,7 @@ All CLI tools use the `gtd-*` name and live in `tools/`. Apple Notes is the exce
 | `gtd-read-review` | `matter` | Save articles and hosted documents to Matter |
 | `gtd-reminders` | `remindctl` | Reminders tickler file |
 
-For Apple Notes, write a task-specific script instead of using a wrapper or MCP. See `docs/apple-notes-applescript.md`.
+For Apple Notes, run the checked-in AppleScripts under each skill's `scripts/` directory instead of using a wrapper or MCP. See `docs/apple-notes-applescript.md`.
 
 ### Example Commands
 
@@ -75,11 +75,11 @@ Validate skills with `skills-ref validate`.
 
 ### Apple Notes
 
-- Access Notes directly with ad hoc AppleScript via `osascript`.
+- Access Notes with the checked-in AppleScripts via `osascript`.
 - Do not use a repo wrapper or MCP integration.
 - Reference: title + raw text only.
-- Someday/Maybe: note must include `#somedaymaybe`.
-- Common patterns live in `docs/apple-notes-applescript.md`.
+- Someday/Maybe: note must include `#somedaymaybe`. Blog post ideas: `#blogpostidea`.
+- Script table and one-off patterns live in `docs/apple-notes-applescript.md`.
 
 ### Matter
 
@@ -123,6 +123,6 @@ Run `bin/setup` to install dependencies and generate configs (prompts for Fastma
 ## Design Decisions
 
 - Tools are small; workflows live in skills.
-- Apple Notes is handled directly with task-specific AppleScript, not a wrapper or MCP.
+- Apple Notes is handled with checked-in AppleScripts run via `osascript`, not a wrapper or MCP.
 - Tool output is plain text.
 - No local storage beyond temp parsing; source of truth stays in the underlying systems.

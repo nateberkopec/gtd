@@ -51,30 +51,13 @@ When done:
 
 ### 1.3 Review Recent Notes
 
-Use ad hoc AppleScript via `osascript` to list notes modified in the last 7 days:
+List notes modified in the last 7 days with the checked-in script (one line per note: timestamp, tab, title):
 
 ```fish
-osascript <<'APPLESCRIPT'
-set cutoffDate to (current date) - (7 * days)
-set outputRows to {}
-
-tell application "Notes"
-  repeat with aNote in notes
-    try
-      set modifiedAt to modification date of aNote
-      if modifiedAt ≥ cutoffDate then
-        set end of outputRows to ((modifiedAt as «class isot») & tab & (name of aNote))
-      end if
-    end try
-  end repeat
-end tell
-
-set AppleScript's text item delimiters to linefeed
-return outputRows as text
-APPLESCRIPT
+osascript .agents/skills/weekly-review/scripts/recent-notes.applescript 7
 ```
 
-For more patterns, see `../../../docs/apple-notes-applescript.md`.
+For other Notes operations, see `../../../docs/apple-notes-applescript.md`.
 
 Present any recently modified notes to the user:
 > "Here are notes modified in the last week: [list]. Anything here that needs capturing or acting on?"
@@ -199,7 +182,13 @@ Goal: Strategic thinking and possibility review.
 
 ### 3.1 Review Someday/Maybe
 
-Use ad hoc AppleScript via `osascript` to list notes whose body contains `#somedaymaybe` (see `../../../docs/apple-notes-applescript.md`).
+List every note whose body contains `#somedaymaybe`, one line per note with a short snippet:
+
+```fish
+osascript .agents/skills/weekly-review/scripts/somedaymaybe-notes.applescript
+```
+
+Read a full note only when the user wants to discuss it (see `../../../docs/apple-notes-applescript.md`).
 
 > "Let's look at your Someday/Maybe list. Any of these ready to become active projects?"
 
@@ -243,8 +232,8 @@ At the end, summarize:
 
 - `gtd-action inbox/overdue/duplicates/waiting/dusty/projects` - Todoist queues
 - `gtd-email list` - Email inbox
-- `gtd-calendar list` - Calendar review
-- `osascript` with task-specific AppleScript - Recent notes and someday/maybe review (see `../../../docs/apple-notes-applescript.md`)
+- `gtd-calendar past/list` - Calendar review
+- `osascript` with `scripts/recent-notes.applescript` and `scripts/somedaymaybe-notes.applescript` - Notes review
 - `process-inbox` skill - For Phase 1
 - `clarify-item` skill - For new captures
 - `assign-context` skill - For new actions

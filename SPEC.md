@@ -17,7 +17,7 @@ Those workflows include:
 
 ## Tools
 
-All CLI tools use `gtd-*` naming. None are installed yet — installation is part of the work. Apple Notes is the exception: handle it directly with ad hoc AppleScript via `osascript`, not a repo wrapper or MCP.
+All CLI tools use `gtd-*` naming. Apple Notes is the exception: handle it with checked-in AppleScripts run via `osascript`, not a repo wrapper or MCP.
 
 | Tool | Backend | Purpose |
 |------|---------|---------|

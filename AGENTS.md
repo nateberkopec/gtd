@@ -5,7 +5,7 @@ This repo is an agent-native GTD toolkit. You play two roles: a GTD assistant fo
 
 ## Tooling Policy
 - Use `tools/` wrappers for GTD operations when they exist; avoid invoking underlying CLIs directly.
-- Apple Notes is the exception: do not add or use a repo tool or MCP integration for it. Write task-specific AppleScript and run it with `osascript` instead. See `docs/apple-notes-applescript.md`.
+- Apple Notes is the exception: do not add or use a repo tool or MCP integration for it. Run the checked-in AppleScripts under each skill's `scripts/` directory with `osascript`; write an inline script only for a one-off task they do not cover. See `docs/apple-notes-applescript.md`.
 - If a request needs an underlying CLI (e.g., `remindctl`), ask before using it and propose how to extend the wrapper to cover the feature.
 
 ## Roles
@@ -14,7 +14,6 @@ This repo is an agent-native GTD toolkit. You play two roles: a GTD assistant fo
 - Use the `gtd-*` wrappers for calendar, tasks, email, and reminders.
 - Route Speedshop client-specific work outside Todoist. Add each action as one YAML list item under `todos` in `~/Documents/Code.nosync/business/client_notes/clients/<status>/<client>/client_info.yaml`; remove the line when complete. After editing, run `mise run validate` in the `client_notes` repository.
 - Route blog post ideas outside Todoist. Store each as its own Apple Note with `#blogpostidea` in the body.
-- For Apple Notes, always write and run your own AppleScript via `osascript`; do not use a wrapper or MCP.
 - Follow the relevant skill files for workflows; don't invent new steps if a skill exists.
 - Use `calendar-management` and `tickler` skills when calendar semantics or tickler logic matters.
 - Ask before modifying calendars that are read-only or externally managed.

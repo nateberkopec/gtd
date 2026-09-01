@@ -64,14 +64,26 @@ When adding next actions, `gtd-action add` defaults to `--priority normal`, igno
 
 Whisper captures are processed one at a time.
 
-1. Fetch the full task and comments with `gtd-action show ID` and `gtd-action task-comments --id ID`.
-2. If an HTML attachment exists, extract the transcription from its `<p>` element and display the “Share this memo” URL.
-3. Show the full transcription and URL, then ask only the clarification needed for that item.
-4. Preserve the full-transcription URL in whichever task, project, someday/maybe item, or reference destination receives the capture.
+1. `gtd-action inbox` prints the transcription (from the HTML attachment) and the attachment URL under the task. Use that output; fetch `gtd-action task-comments --id ID` only if the transcription is missing.
+2. Show the full transcription and the “Share this memo” URL, then ask only the clarification needed for that item.
+3. Preserve the full-transcription URL in whichever task, project, someday/maybe item, or reference destination receives the capture.
 
-### Someday/Maybe
+### Someday/Maybe and Blog Post Ideas
 
-Route each someday/maybe item to its own Apple Note with `#somedaymaybe` in the body. Preserve capture links and supporting material in the note. Use task-specific AppleScript via `osascript` as documented in `../../../docs/apple-notes-applescript.md`; do not create a Todoist project or task.
+Route each someday/maybe item to its own Apple Note with `#somedaymaybe` in the body, and each blog post idea to its own note with `#blogpostidea`. Preserve capture links and supporting material in the note. Do not create a Todoist project or task.
+
+```fish
+osascript .agents/skills/process-inbox/scripts/create-note.applescript "Learn watercolor" "Capture link: https://…
+#somedaymaybe"
+```
+
+To add material to an existing note, append rather than rewriting its body (rewriting renames the note):
+
+```fish
+osascript .agents/skills/process-inbox/scripts/append-to-note.applescript "Exact note title" "New paragraph"
+```
+
+See `../../../docs/apple-notes-applescript.md` for the script table and the few inline one-off patterns.
 
 ### Read/Review
 
@@ -101,6 +113,7 @@ Archive, delete, or move only after an explicit accepted disposition. Propose `b
 
 ```fish
 gtd-email archive 12 --folder "+SaneNews"
+gtd-email blackhole 12 --folder "+SaneNews"
 gtd-email delete 12 --folder "+SaneNews"
 gtd-email move 12 "Some Folder" --folder "+SaneNews"
 ```
@@ -113,7 +126,6 @@ Check reminders that have surfaced:
 gtd-reminders due
 gtd-reminders overdue
 ```
-gtd-email blackhole 12 --folder "+SaneNews"
 
 Use the stable UUID printed as the first field with `gtd-reminders complete STABLE_ID`, `gtd-reminders edit STABLE_ID [OPTIONS]`, or `gtd-reminders delete STABLE_ID` only after an accepted disposition. Never use a numeric display index.
 
@@ -168,5 +180,5 @@ Refresh Todoist, email, surfaced reminders, and the filesystem inbox. Process ne
 - `gtd-email list/read --brief/archive/blackhole/delete/move`
 - `gtd-read-review add`
 - `gtd-reminders due/overdue/complete/edit/delete`
-- `osascript` with task-specific AppleScript for Apple Notes
+- `osascript` with the checked-in `scripts/create-note.applescript` and `scripts/append-to-note.applescript`
 - Direct filesystem access for `~/Documents/Inbox`
