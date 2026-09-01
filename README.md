@@ -44,6 +44,8 @@ For Apple Notes, write a task-specific script instead of using a wrapper or MCP.
 - `gtd-calendar past 14`
 - `gtd-email list --folder INBOX`
 - `gtd-read-review add https://example.com/article`
+- `gtd-email read 12 --brief`
+- `gtd-email blackhole 12 --folder "+SaneNews"`
 - `gtd-reminders due`
 
 ## Skills

@@ -23,8 +23,9 @@ All CLI tools use `gtd-*` naming. None are installed yet — installation is par
 |------|---------|---------|
 | `gtd-action` | Todoist API v1 (direct) | Todoist: inbox, next actions, projects, waiting-for |
 | `gtd-calendar` | khal + vdirsyncer | Fastmail calendar, full CRUD |
-| `gtd-email` | TBD | Fastmail: read/archive/delete/move |
-| `gtd-reminders` | reminders CLI (Homebrew) | Tickler file |
+| `gtd-email` | himalaya | Fastmail: list/read/archive/blackhole/delete/move/draft |
+| `gtd-read-review` | matter CLI | Read/Review list |
+| `gtd-reminders` | remindctl | Tickler file |
 | filesystem | built-in agent tools | ~/Documents/Inbox |
 
 ## Skills

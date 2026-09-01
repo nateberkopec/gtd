@@ -37,6 +37,18 @@ class GtdEmailIntegrationTest < Minitest::Test
     assert_match /Error: delete requires an email ID/, output
   end
 
+  def test_blackhole_without_id_shows_error
+    output = `ruby #{@tool_path} blackhole 2>&1`
+    refute $?.success?
+    assert_match /Error: blackhole requires an email ID/, output
+  end
+
+  def test_help_lists_blackhole_and_brief
+    output = `ruby #{@tool_path} help`
+    assert_match /blackhole ID/, output
+    assert_match /--brief/, output
+  end
+
   def test_move_without_arguments_shows_error
     output = `ruby #{@tool_path} move 2>&1`
     refute $?.success?

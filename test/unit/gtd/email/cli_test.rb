@@ -30,6 +30,37 @@ class GTD::Email::CLITest < Minitest::Test
     assert_raises(GTD::Email::MissingArgument) { cli.run }
   end
 
+  def test_blackhole_requires_id
+    cli = GTD::Email::CLI.new(['blackhole'])
+    assert_raises(GTD::Email::MissingArgument) { cli.run }
+
+    cli_folder_only = GTD::Email::CLI.new(['blackhole', '--folder', '+SaneNews'])
+    assert_raises(GTD::Email::MissingArgument) { cli_folder_only.run }
+  end
+
+  def test_read_brief_requires_id
+    cli = GTD::Email::CLI.new(['read', '--brief'])
+    assert_raises(GTD::Email::MissingArgument) { cli.run }
+  end
+
+  def test_brief_message_drops_blank_lines_and_truncates
+    cli = GTD::Email::CLI.new(['read', '1', '--brief'])
+    body = (["From: a@example.com", "", "Subject: Hi", ""] + (1..50).map { |i| "line #{i}" }).join("\n")
+
+    brief = cli.send(:brief_message, body)
+    lines = brief.lines
+
+    assert_equal 41, lines.size
+    assert_equal "From: a@example.com\n", lines.first
+    assert_equal "Subject: Hi\n", lines[1]
+    assert_match /\[\.\.\. 12 more lines; run read without --brief/, lines.last
+  end
+
+  def test_brief_message_keeps_short_messages_intact
+    cli = GTD::Email::CLI.new(['read', '1', '--brief'])
+    assert_equal "one\ntwo", cli.send(:brief_message, "one\n\n\ntwo\n")
+  end
+
   def test_move_requires_id_and_folder
     cli = GTD::Email::CLI.new(['move'])
     assert_raises(GTD::Email::MissingArgument) { cli.run }

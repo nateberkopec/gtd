@@ -1,3 +1,5 @@
+require 'open3'
+
 module GTD
   module Email
     class Error < StandardError; end
@@ -5,13 +7,19 @@ module GTD
     class UnknownCommand < Error; end
 
     class CLI
+      BLACKHOLE_FOLDER = '+SaneBlackHole'.freeze
+      BRIEF_LINE_LIMIT = 40
+      BRIEF_LINE_WIDTH = 200
+
       HELP_TEXT = <<~HELP
         gtd-email - Email CLI wrapper (himalaya)
 
         Commands:
           list [--folder FOLDER]  List emails (default: INBOX)
           read ID [--folder F]    Read email content
+            --brief                 Drop blank lines and stop after #{BRIEF_LINE_LIMIT} lines
           archive ID [--folder F] Archive email (move to Archive)
+          blackhole ID [--folder F]  Move email to #{BLACKHOLE_FOLDER} (sender never needs action)
           delete ID [--folder F]  Delete email
           move ID DEST [--folder F]  Move email to folder DEST
           folders                 List available folders
@@ -19,7 +27,7 @@ module GTD
           draft TO SUBJECT BODY   Save a draft email
 
         The --folder flag selects the source folder (default: INBOX)
-        for read/archive/delete/move. e.g. `archive 12 --folder +SaneNews`
+        for read/archive/blackhole/delete/move. e.g. `archive 12 --folder +SaneNews`
 
         Configuration:
           Run 'himalaya' for interactive setup
@@ -39,6 +47,8 @@ module GTD
           read_email
         when 'archive', 'a'
           archive_email
+        when 'blackhole'
+          blackhole_email
         when 'delete', 'd'
           delete_email
         when 'move', 'm'
@@ -67,9 +77,27 @@ module GTD
       def read_email
         raise MissingArgument, 'read requires an email ID' if @args.empty?
         args, opts = extract_folder(@args)
+        brief = args.delete('--brief')
         raise MissingArgument, 'read requires an email ID' if args.empty?
-        system('himalaya', 'message', 'read', *opts, *args)
-        $?.success? ? 0 : 1
+
+        unless brief
+          system('himalaya', 'message', 'read', *opts, *args)
+          return $?.success? ? 0 : 1
+        end
+
+        output, status = Open3.capture2('himalaya', 'message', 'read', *opts, *args)
+        return 1 unless status.success?
+
+        puts brief_message(output)
+        0
+      end
+
+      def brief_message(text)
+        lines = text.lines.map { |line| line.rstrip[0, BRIEF_LINE_WIDTH] }.reject(&:empty?)
+        kept = lines.first(BRIEF_LINE_LIMIT)
+        omitted = lines.size - kept.size
+        kept << "[... #{omitted} more lines; run read without --brief for the full message]" if omitted.positive?
+        kept.join("\n")
       end
 
       def archive_email
@@ -77,6 +105,14 @@ module GTD
         args, opts = extract_folder(@args)
         raise MissingArgument, 'archive requires an email ID' if args.empty?
         system('himalaya', 'message', 'move', *opts, 'Archive', *args, err: File::NULL)
+        $?.success? ? 0 : 1
+      end
+
+      def blackhole_email
+        raise MissingArgument, 'blackhole requires an email ID' if @args.empty?
+        args, opts = extract_folder(@args)
+        raise MissingArgument, 'blackhole requires an email ID' if args.empty?
+        system('himalaya', 'message', 'move', *opts, BLACKHOLE_FOLDER, *args, err: File::NULL)
         $?.success? ? 0 : 1
       end
 

@@ -91,18 +91,18 @@ gtd-email list --folder "+SaneLater"
 gtd-email list --folder "+SaneNews"
 ```
 
-Read a message when needed with its source folder, for example:
+The list shows sender, subject, and date. Classify from the list when the sender and subject make the disposition obvious (newsletters, receipts, notifications). Read a message only when the disposition depends on its contents, and start with `--brief`, which drops blank lines and stops after 40 lines:
 
 ```fish
-gtd-email read 12 --folder "+SaneNews"
+gtd-email read 12 --folder "+SaneNews" --brief
 ```
 
-Archive, delete, or move only after an explicit accepted disposition. Propose moving an email to `+SaneBlackHole` when that sender or email category will never require human action, especially recurring promotional email. This trains future messages out of the review queues; do not use it for messages that might occasionally require a decision or response.
+Archive, delete, or move only after an explicit accepted disposition. Propose `blackhole` when that sender or email category will never require human action, especially recurring promotional email. This trains future messages out of the review queues; do not use it for messages that might occasionally require a decision or response.
 
 ```fish
 gtd-email archive 12 --folder "+SaneNews"
 gtd-email delete 12 --folder "+SaneNews"
-gtd-email move 12 "+SaneBlackHole" --folder "+SaneNews"
+gtd-email move 12 "Some Folder" --folder "+SaneNews"
 ```
 
 ### Tickler Items
@@ -113,6 +113,7 @@ Check reminders that have surfaced:
 gtd-reminders due
 gtd-reminders overdue
 ```
+gtd-email blackhole 12 --folder "+SaneNews"
 
 Use the stable UUID printed as the first field with `gtd-reminders complete STABLE_ID`, `gtd-reminders edit STABLE_ID [OPTIONS]`, or `gtd-reminders delete STABLE_ID` only after an accepted disposition. Never use a numeric display index.
 
@@ -163,8 +164,8 @@ Refresh Todoist, email, surfaced reminders, and the filesystem inbox. Process ne
 
 ## Tools Used
 
-- `gtd-action inbox/show/task-comments/add/modify/complete/delete`
-- `gtd-email list/read/archive/delete`
+- `gtd-action inbox/add/modify/complete/delete`
+- `gtd-email list/read --brief/archive/blackhole/delete/move`
 - `gtd-read-review add`
 - `gtd-reminders due/overdue/complete/edit/delete`
 - `osascript` with task-specific AppleScript for Apple Notes
