@@ -55,7 +55,6 @@ function prompt_value --argument-names label existing fallback
     end
 end
 
-set existing_todoist_token (read_value "$HOME/.config/todoist/config.json" '"token"\s*:\s*"([^"]+)"')
 set existing_fastmail_email (read_value "$HOME/.config/himalaya/config.toml" 'email\s*=\s*"([^"]+)"')
 if test -z "$existing_fastmail_email"
     set existing_fastmail_email (read_value "$HOME/.config/vdirsyncer/config" 'username\s*=\s*"([^"]+)"')
@@ -82,11 +81,10 @@ if test -z "$existing_imap_port"
     set existing_imap_port (read_value "$HOME/.config/himalaya/config.toml" 'port\s*=\s*([0-9]+)')
 end
 
-set todoist_token (prompt_secret "Todoist API token: " "$existing_todoist_token")
 set fastmail_email (prompt_value "Fastmail email: " "$existing_fastmail_email" "")
 set fastmail_app_password (prompt_secret "Fastmail app password: " "$existing_fastmail_password")
 
-if test -z "$todoist_token" -o -z "$fastmail_email" -o -z "$fastmail_app_password"
+if test -z "$fastmail_email" -o -z "$fastmail_app_password"
     gum style --foreground 1 "All secrets are required."
     exit 1
 end
@@ -97,11 +95,13 @@ set imap_port (prompt_value "IMAP port: " "$existing_imap_port" "993")
 
 gum spin --title "Installing Homebrew dependencies..." -- brew bundle --file "$repo_dir/Brewfile"
 
-if not type -q pipx
-    gum spin --title "Installing pipx..." -- brew install pipx
+if not type -q mise
+    gum style --foreground 1 "mise is required for the CLI backends (himalaya, khal, remindctl, matter). Install it from https://mise.jdx.dev/ and re-run."
+    exit 1
 end
+gum spin --title "Installing mise tools..." -- mise install --cd "$repo_dir"
 
-mkdir -p "$HOME/.config/todoist" "$HOME/.config/vdirsyncer" "$HOME/.config/khal" "$HOME/.config/himalaya"
+mkdir -p "$HOME/.config/vdirsyncer" "$HOME/.config/khal" "$HOME/.config/himalaya"
 mkdir -p "$HOME/.local/share/vdirsyncer/status" "$HOME/.local/share/calendars" "$HOME/.local/share/khal"
 
 function preview_and_write --argument-names path
@@ -135,12 +135,6 @@ function preview_and_write --argument-names path
     rm -f "$temp_file"
 end
 
-set -l todoist_config \
-    "{" \
-    "  \"token\": \"$todoist_token\"," \
-    "  \"color\": \"true\"" \
-    "}"
-
 set -l vdirsyncer_config \
     "[general]" \
     "status_path = \"~/.local/share/vdirsyncer/status/\"" \
@@ -173,7 +167,6 @@ set -l himalaya_config \
     "backend.auth.type = \"password\"" \
     "backend.auth.cmd = \"echo $fastmail_app_password\""
 
-preview_and_write "$HOME/.config/todoist/config.json" $todoist_config
 preview_and_write "$HOME/.config/himalaya/config.toml" $himalaya_config
 preview_and_write "$HOME/.config/vdirsyncer/config" $vdirsyncer_config
 
@@ -247,7 +240,7 @@ end
 
 gum style --border normal --padding "1" "Next steps"
 set -l next_steps \
-    '- Run `todoist sync`' \
+    '- Set `TODOIST_API_TOKEN` in `.env` (see `.env.example`) or in fnox' \
     '- Run `vdirsyncer sync`'
 if test -n "$link_note"
     set next_steps $next_steps "$link_note"

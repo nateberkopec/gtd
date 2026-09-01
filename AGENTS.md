@@ -36,7 +36,8 @@ While acting as GTD assistant, you'll often be asked to improve the underlying c
 - Keep secrets out of the repo; configs live in `~/.config/*`.
 
 ## Implementation Guidelines
-- Scripts in `bin/` and `tools/` must be Fish; use `gum` for prompts/UX.
+- `tools/` are Ruby entry points backed by `lib/gtd/<tool>/`, with minitest coverage in `test/`.
+- Scripts in `bin/` and `test/*.fish` are Fish; use `gum` for prompts/UX.
 - Avoid destructive commands; use `trash` instead of `rm`.
 - When adding a skill, create `skills/<name>/SKILL.md` with YAML frontmatter.
 - Reference `docs/AGENTNATIVE.md` for architecture principles (parity, granularity, composability).

@@ -97,19 +97,18 @@ Validate skills with `skills-ref validate`.
 
 ## Install and Setup
 
-Run `bin/setup` to install dependencies and generate configs (prompts for secrets and previews each file before writing).
+Run `bin/setup` to install dependencies and generate configs (prompts for Fastmail secrets and previews each file before writing). Then put `TODOIST_API_TOKEN` in `.env` (see `.env.example`) or in fnox.
 
 ## Repo Layout
 
-- `tools/`: Ruby CLI wrappers for `gtd-*` tools.
+- `tools/`: Ruby CLI entry points for `gtd-*` tools.
 - `lib/gtd/`: Ruby implementation of each tool's CLI.
-- `test/`: Unit and integration tests (minitest).
-- `bin/`: setup and maintenance scripts.
-- `skills/`: Agent Skills spec directories.
+- `test/`: Unit and integration tests (minitest) plus fish checks.
+- `bin/`: setup and maintenance scripts (Fish).
+- `.agents/skills/`: Agent Skills spec directories. `.agents/commands/`: slash commands.
 - `docs/*`: agent-native reference, Apple Notes AppleScript guidance.
 - `SPEC.md`: product plan and decisions.
-- `TODO.md`: setup checklist.
-- `mise.toml`: adds `./tools` to `PATH` and loads `.env`.
+- `mise.toml`: tool versions, adds `./tools` to `PATH`, loads `.env`, and defines `mise run test`.
 
 ## Contributing
 

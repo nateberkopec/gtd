@@ -1,31 +1,12 @@
 require 'test_helper'
 require_relative '../../../../lib/gtd/action/api_client'
-require 'json'
-require 'tempfile'
 
 class GTD::Action::ApiClientTest < Minitest::Test
   def setup
-    @temp_config = Tempfile.new(['todoist_config', '.json'])
-    @temp_config.write({ token: 'test_token_123' }.to_json)
-    @temp_config.close
-
     @client = GTD::Action::ApiClient.new
-    @client.config_path = @temp_config.path
   end
 
-  def teardown
-    @temp_config.unlink
-  end
-
-  def test_loads_token_from_config
-    with_env('TODOIST_API_TOKEN', nil) do
-      @client.stub :load_token_from_fnox, nil do
-        assert_equal 'test_token_123', @client.send(:token)
-      end
-    end
-  end
-
-  def test_loads_token_from_env_before_fnox_and_config
+  def test_loads_token_from_env_before_fnox
     with_env('TODOIST_API_TOKEN', 'env_token_123') do
       @client.stub :load_token_from_fnox, 'fnox_token_456' do
         assert_equal 'env_token_123', @client.send(:token)
@@ -33,13 +14,10 @@ class GTD::Action::ApiClientTest < Minitest::Test
     end
   end
 
-  def test_loads_token_from_fnox_before_config
+  def test_loads_token_from_fnox_when_env_missing
     with_env('TODOIST_API_TOKEN', nil) do
-      client = GTD::Action::ApiClient.new
-      client.config_path = '/nonexistent/path'
-
-      client.stub :load_token_from_fnox, 'fnox_token_456' do
-        assert_equal 'fnox_token_456', client.send(:token)
+      @client.stub :load_token_from_fnox, 'fnox_token_456' do
+        assert_equal 'fnox_token_456', @client.send(:token)
       end
     end
   end
@@ -99,14 +77,11 @@ class GTD::Action::ApiClientTest < Minitest::Test
     assert_match(/cursor=next-token/, calls[1])
   end
 
-  def test_raises_error_when_config_missing
+  def test_raises_error_when_no_token_source
     with_env('TODOIST_API_TOKEN', nil) do
-      client = GTD::Action::ApiClient.new
-      client.config_path = '/nonexistent/path'
-
-      client.stub :load_token_from_fnox, nil do
-        error = assert_raises(GTD::Action::ApiClient::ApiError) { client.send(:load_token) }
-        assert_match(/Failed to load Todoist token/, error.message)
+      @client.stub :load_token_from_fnox, nil do
+        error = assert_raises(GTD::Action::ApiClient::ApiError) { @client.send(:load_token) }
+        assert_match(/Todoist token not found/, error.message)
       end
     end
   end

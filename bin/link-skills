@@ -3,7 +3,7 @@
 gum style --bold --foreground 212 "Linking GTD skills"
 
 set repo_dir (cd (dirname (status --current-filename))/..; pwd)
-set -l source_skills "$repo_dir/skills"
+set -l source_skills "$repo_dir/.agents/skills"
 if not test -d "$source_skills"
   gum log --level error "Missing skills directory: $source_skills"
   exit 1

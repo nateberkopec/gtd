@@ -8,12 +8,6 @@ module GTD
     class ApiClient
       class ApiError < StandardError; end
 
-      attr_writer :config_path
-
-      def initialize(config_path: File.expand_path('~/.config/todoist/config.json'))
-        @config_path = config_path
-      end
-
       def get(path)
         result = request(:get, path)
         return result unless paginated_response?(result)
@@ -93,7 +87,8 @@ module GTD
       end
 
       def load_token
-        load_token_from_env || load_token_from_fnox || load_token_from_config
+        load_token_from_env || load_token_from_fnox ||
+          raise(ApiError, 'Todoist token not found. Set TODOIST_API_TOKEN in .env (loaded by mise) or store it in fnox.')
       end
 
       def load_token_from_env
@@ -109,13 +104,6 @@ module GTD
         return token if status.success? && !token.empty?
       rescue Errno::ENOENT
         nil
-      end
-
-      def load_token_from_config
-        config = JSON.parse(File.read(@config_path))
-        config['token']
-      rescue Errno::ENOENT, JSON::ParserError => e
-        raise ApiError, "Failed to load Todoist token from #{@config_path}: #{e.message}"
       end
 
       def request(method, path, payload = nil)
