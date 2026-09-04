@@ -38,6 +38,7 @@ module GTD
 
         payload = { content: task_text, priority: todoist_priority(priority) }
         payload[:due_string] = options[:date] if options[:date]
+        payload[:deadline] = { date: options[:deadline] } if options[:deadline]
         payload[:description] = options[:description] if options[:description]
         payload[:parent_id] = options[:parent_id] if options[:parent_id]
 
@@ -73,6 +74,12 @@ module GTD
           update_payload[:due_string] = options[:date]
         elsif options[:clear_date]
           update_payload[:due_string] = 'no date'
+        end
+
+        if options[:deadline]
+          update_payload[:deadline] = { date: options[:deadline] }
+        elsif options[:clear_deadline]
+          update_payload[:deadline] = nil
         end
 
         if options[:labels]
@@ -132,6 +139,7 @@ module GTD
       def print_task_line(task)
         parts = ["#{task['id']} [P#{ui_priority(task['priority'])}] #{task['content']}"]
         parts << "  (due: #{task.dig('due', 'string')})" if task['due']
+        parts << "  (deadline: #{task.dig('deadline', 'date')})" if task['deadline']
         parts << "  [#{task['labels'].join(', ')}]" if task['labels'] && !task['labels'].empty?
         puts parts.join
       end
@@ -145,6 +153,7 @@ module GTD
         puts "Parent:      #{task['parent_id']}" if task['parent_id']
         puts "Priority:    P#{ui_priority(task['priority'])}"
         puts "Due:         #{task.dig('due', 'string')}" if task['due']
+        puts "Deadline:    #{task.dig('deadline', 'date')}" if task['deadline']
         puts "Labels:      #{task['labels'].join(', ')}" if task['labels'] && !task['labels'].empty?
         puts "URL:         #{task['url']}"
       end

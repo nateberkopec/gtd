@@ -12,6 +12,7 @@ module GTD
           --project, -P NAME      Project name (required; leading # and case are ignored)
           --priority, -p LEVEL    Priority: urgent, high, normal, waiting (default: normal)
           --date, -d DATE         Due date
+          --deadline DATE         Hard cutoff (YYYY-MM-DD)
           --section, -S NAME      Section name
           --labels, -l LABELS     Label names (comma-separated)
           --description, -D TEXT  Task description/notes
@@ -33,6 +34,8 @@ module GTD
           --priority, -p LEVEL    New priority (urgent, high, normal, waiting)
           --date, -d DATE         New due date
           --clear-date            Remove due date
+          --deadline DATE         New hard cutoff (YYYY-MM-DD)
+          --clear-deadline        Remove deadline
           --project, -P NAME      Move to project
           --section, -S NAME      Move to section (requires --project)
           --labels, -l LABELS     New labels

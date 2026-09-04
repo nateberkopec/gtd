@@ -185,6 +185,28 @@ class GTD::Action::CLITest < Minitest::Test
     api_mock.verify
   end
 
+  def test_add_accepts_deadline
+    api_mock = Minitest::Mock.new
+    api_mock.expect :lookup_project_id, '456', ['Work']
+    api_mock.expect :post, { 'id' => '123' }, ['tasks', {
+      content: 'Renew subscription',
+      priority: 2,
+      deadline: { date: '2026-09-25' },
+      project_id: '456',
+      labels: ['computer']
+    }]
+    api_mock.expect :task_url, 'https://todoist.com/showTask?id=123', ['123']
+
+    GTD::Action::ApiClient.stub :new, api_mock do
+      cli = GTD::Action::CLI.new([
+        'add', 'Renew subscription', '--project', 'Work', '--labels', 'computer', '--deadline', '2026-09-25'
+      ])
+      capture_io { cli.run }
+    end
+
+    api_mock.verify
+  end
+
   def test_add_unknown_project_suggests_similar_names
     api_mock = Minitest::Mock.new
     api_mock.expect :lookup_project_id, nil, ['Other Life']
@@ -522,6 +544,7 @@ class GTD::Action::CLITest < Minitest::Test
       'project_id' => '456',
       'priority' => 2,
       'labels' => ['errands'],
+      'deadline' => { 'date' => '2026-09-25' },
       'url' => 'https://todoist.com/showTask?id=123'
     }
 
@@ -535,6 +558,7 @@ class GTD::Action::CLITest < Minitest::Test
       assert_match /Content:.*Buy milk/, output
       assert_match /Description:.*Whole milk/, output
       assert_match /Priority:.*P3/, output
+      assert_match /Deadline:.*2026-09-25/, output
       assert_match /Labels:.*errands/, output
     end
 
@@ -731,6 +755,32 @@ class GTD::Action::CLITest < Minitest::Test
     api_mock.verify
   end
 
+  def test_modify_sets_deadline
+    api_mock = Minitest::Mock.new
+    api_mock.expect :post, nil, ['tasks/123', { deadline: { date: '2026-09-25' } }]
+    api_mock.expect :task_url, 'https://todoist.com/showTask?id=123', ['123']
+
+    GTD::Action::ApiClient.stub :new, api_mock do
+      cli = GTD::Action::CLI.new(['modify', '--id', '123', '--deadline', '2026-09-25'])
+      capture_io { cli.run }
+    end
+
+    api_mock.verify
+  end
+
+  def test_modify_clears_deadline
+    api_mock = Minitest::Mock.new
+    api_mock.expect :post, nil, ['tasks/123', { deadline: nil }]
+    api_mock.expect :task_url, 'https://todoist.com/showTask?id=123', ['123']
+
+    GTD::Action::ApiClient.stub :new, api_mock do
+      cli = GTD::Action::CLI.new(['modify', '--id', '123', '--clear-deadline'])
+      capture_io { cli.run }
+    end
+
+    api_mock.verify
+  end
+
   def test_modify_maps_normal_priority_to_todoist_p3
     api_mock = Minitest::Mock.new
     api_mock.expect :post, nil, ['tasks/123', { priority: 2 }]
@@ -753,7 +803,14 @@ class GTD::Action::CLITest < Minitest::Test
   def test_list_tasks_calls_api
     tasks = [
       { 'id' => '1', 'content' => 'Task one', 'priority' => 2, 'labels' => [] },
-      { 'id' => '2', 'content' => 'Task two', 'priority' => 4, 'labels' => ['errands'], 'due' => { 'string' => 'tomorrow' } }
+      {
+        'id' => '2',
+        'content' => 'Task two',
+        'priority' => 4,
+        'labels' => ['errands'],
+        'due' => { 'string' => 'tomorrow' },
+        'deadline' => { 'date' => '2026-09-25' }
+      }
     ]
 
     api_mock = Minitest::Mock.new
@@ -763,7 +820,7 @@ class GTD::Action::CLITest < Minitest::Test
       cli = GTD::Action::CLI.new(['list'])
       output = capture_io { cli.run }.first
       assert_match /1 \[P3\] Task one/, output
-      assert_match /2 \[P1\] Task two.*\(due: tomorrow\).*errands/, output
+      assert_match /2 \[P1\] Task two.*\(due: tomorrow\).*\(deadline: 2026-09-25\).*errands/, output
     end
 
     api_mock.verify

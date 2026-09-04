@@ -17,7 +17,8 @@ At kickoff, show this visible reminder:
 2. **Physical inbox** — ask the user to list papers, notes, or objects
 3. **Email** — INBOX, +SaneLater, and +SaneNews
 4. **Todoist inbox** — `gtd-action inbox`
-5. **YNAB budget** — open the existing budget URL for the user
+5. **Priority and Deadline Audit and final refresh**
+6. **YNAB budget** — open the existing budget URL only after every other inbox step is finished
 
 Reminders.app is the tickler backend, not an inbox. Due and overdue reminders surface tickler items for processing but are not a separate capture inbox.
 
@@ -145,13 +146,13 @@ Open images so the user can see them. Use direct filesystem operations and `tras
 
 ### YNAB Budget
 
-Do not categorize transactions, run a categorization workflow, or wait for categorization. Open the existing budget directly for the user and continue inbox processing:
+Make this the final operation of the entire inbox workflow, after the final refresh, Priority and Deadline Audit, and completion report. Do not categorize transactions, run a categorization workflow, or wait for categorization. Open the existing budget directly for the user:
 
 ```fish
 open "https://app.ynab.com/08734e5a-d7e9-4e6f-bf3e-45d209d1213f/budget"
 ```
 
-Say that the budget is open for the user’s review; do not wait for confirmation.
+Say that the budget is open for the user’s review, then end the workflow without waiting for confirmation.
 
 ## Mutation Safety
 
@@ -178,11 +179,11 @@ For those cases:
 
 5. Re-fetch and report the verified result.
 
-## Priority Audit
+## Priority and Deadline Audit
 
-Run this once every inbox is at zero, before the completion report. It checks that every next action in Todoist carries the right priority. It is decision-only like the rest of inbox processing.
+Run this once every inbox is at zero, before the completion report. It checks that every next action in Todoist carries the right priority and records every hard cutoff as a deadline. It is decision-only like the rest of inbox processing.
 
-### What the priorities mean
+### Priority is independent of deadlines
 
 Priorities below are as they appear in the Todoist app. `gtd-action` prints `[P1]`–`[P4]` in those same app terms and takes `--priority` levels, and Todoist filter queries such as `p2` also use app numbers. The raw API runs the other way (API 4 = app P1, API 1 = app P4); the wrapper hides that, so never reason about raw API numbers.
 
@@ -193,24 +194,43 @@ Priorities below are as they appear in the Todoist app. `gtd-action` prints `[P1
 | P3 | Normal next action. The default. | `normal` |
 | P4 | Blocked or waiting on someone else. Nothing else belongs here. | `waiting` |
 
+A deadline alone never justifies P2. Use P2 only when each day of delay has a cost or loses value. Keep an action P3 when completing it early is no more valuable than completing it at the cutoff.
+
+### Deadlines
+
+Todoist dates are not part of this GTD system. Leave next actions undated unless they have a hard external cutoff, then record that cutoff as a Todoist deadline. Calendar commitments belong on the calendar, and deferred items belong in the tickler.
+
+- **Deadline** — the last acceptable completion date; use it when earlier completion has no additional value.
+- When an action names a future cutoff in its text, verify that Todoist records it as a deadline rather than a date.
+- Flag every dated next action for conversion to a deadline or removal of the date.
+- Use `gtd-action modify --id ID --deadline YYYY-MM-DD --clear-date` to convert a Todoist date into a deadline, or `--clear-deadline` to remove one.
+
 ### Steps
 
 1. Fetch each level, one call per level so the reasoning stays per-queue:
 
    ```fish
-   gtd-action list --filter "p1"
-   gtd-action list --filter "p2"
-   gtd-action list --filter "p3"
-   gtd-action waiting
+   gtd-action list --filter "p1 & !@priority_audit_snoozed"
+   gtd-action list --filter "p2 & !@priority_audit_snoozed"
+   gtd-action list --filter "p3 & !@priority_audit_snoozed"
+   gtd-action list --filter "p4 & !@priority_audit_snoozed"
    ```
 
-2. Check every action against its level:
+2. Check every action against its priority and deadline:
    - **P4** — the wording must show a dependency or block ("Waiting: …", "after X ships"). Otherwise propose P3, or P2 if someone is waiting on the user.
    - **P2** — the action must name someone waiting on the user or a cost that grows with delay. Otherwise propose P3.
    - **P3** — propose P2 when someone is waiting on the user or the value decays; propose P4 when it is actually blocked.
    - **P1** — list every item and ask whether it still belongs there; propose P2 unless the user confirms it. Do not propose P1 for anything.
-3. Present the proposed changes as one numbered batch: ID, action text, current → proposed level, and a one-line reason. Leave correct items out and report how many were checked. Use the same batch reply protocol as inbox processing.
-4. After acceptance, apply each change and re-fetch the affected levels:
+   - **Deadlines** — flag missing hard deadlines, deadlines encoded only in task text, and Todoist dates that should be converted to deadlines or removed.
+3. Present priority and deadline corrections as one numbered batch: ID, action text, current → proposed value, correction type, and a one-line reason. Leave correct items out and report how many were checked. Use the same batch reply protocol as inbox processing.
+4. Treat an explicit rejection of a proposed priority or deadline change as a snooze. Ensure the `priority_audit_snoozed` label exists, then add it while preserving every existing label on that action. Future audits exclude snoozed actions. If the user asks to reconsider one, remove the snooze label and audit it normally.
+
+   ```fish
+   gtd-action label-add --name priority_audit_snoozed
+   gtd-action modify --id ID --labels "existing_label,priority_audit_snoozed"
+   ```
+
+5. After acceptance, apply each change and re-fetch the affected levels:
 
    ```fish
    gtd-action modify --id ID --priority high
@@ -218,7 +238,7 @@ Priorities below are as they appear in the Todoist app. `gtd-action` prints `[P1
 
 ## Completion
 
-Refresh Todoist, email, surfaced reminders, and the filesystem inbox. Process newly arrived items in the same way. When clear, run the Priority Audit, then report counts and dispositions without implying that accepted next actions were completed.
+Refresh Todoist, email, surfaced reminders, and the filesystem inbox. Process newly arrived items in the same way. When clear, run the Priority and Deadline Audit and report counts and dispositions without implying that accepted next actions were completed. Then open YNAB as the final operation and end the workflow.
 
 ## Tools Used
 

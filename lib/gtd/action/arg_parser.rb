@@ -43,6 +43,11 @@ module GTD
               i += 1
             when '--clear-date'
               @options[:clear_date] = true
+            when '--deadline'
+              @options[:deadline] = argv[i + 1]
+              i += 1
+            when '--clear-deadline'
+              @options[:clear_deadline] = true
             when '--project', '-P'
               @options[:project] = argv[i + 1]
               i += 1
