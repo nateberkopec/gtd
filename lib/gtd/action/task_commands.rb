@@ -38,7 +38,7 @@ module GTD
 
         payload = { content: task_text, priority: todoist_priority(priority) }
         payload[:due_string] = options[:date] if options[:date]
-        payload[:deadline] = { date: options[:deadline] } if options[:deadline]
+        payload[:deadline_date] = options[:deadline] if options[:deadline]
         payload[:description] = options[:description] if options[:description]
         payload[:parent_id] = options[:parent_id] if options[:parent_id]
 
@@ -77,9 +77,9 @@ module GTD
         end
 
         if options[:deadline]
-          update_payload[:deadline] = { date: options[:deadline] }
+          update_payload[:deadline_date] = options[:deadline]
         elsif options[:clear_deadline]
-          update_payload[:deadline] = nil
+          update_payload[:deadline_date] = nil
         end
 
         if options[:labels]

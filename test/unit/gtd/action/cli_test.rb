@@ -191,7 +191,7 @@ class GTD::Action::CLITest < Minitest::Test
     api_mock.expect :post, { 'id' => '123' }, ['tasks', {
       content: 'Renew subscription',
       priority: 2,
-      deadline: { date: '2026-09-25' },
+      deadline_date: '2026-09-25',
       project_id: '456',
       labels: ['computer']
     }]
@@ -757,7 +757,7 @@ class GTD::Action::CLITest < Minitest::Test
 
   def test_modify_sets_deadline
     api_mock = Minitest::Mock.new
-    api_mock.expect :post, nil, ['tasks/123', { deadline: { date: '2026-09-25' } }]
+    api_mock.expect :post, nil, ['tasks/123', { deadline_date: '2026-09-25' }]
     api_mock.expect :task_url, 'https://todoist.com/showTask?id=123', ['123']
 
     GTD::Action::ApiClient.stub :new, api_mock do
@@ -770,7 +770,7 @@ class GTD::Action::CLITest < Minitest::Test
 
   def test_modify_clears_deadline
     api_mock = Minitest::Mock.new
-    api_mock.expect :post, nil, ['tasks/123', { deadline: nil }]
+    api_mock.expect :post, nil, ['tasks/123', { deadline_date: nil }]
     api_mock.expect :task_url, 'https://todoist.com/showTask?id=123', ['123']
 
     GTD::Action::ApiClient.stub :new, api_mock do
