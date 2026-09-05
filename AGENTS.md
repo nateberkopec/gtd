@@ -29,4 +29,4 @@ Make the change, show an overview with relevant diff quotes, and ask whether to 
 - `tools/` are Ruby entry points backed by `lib/gtd/<tool>/`; tests are minitest under `test/`.
 - `bin/` and `test/*.fish` use Fish and `gum`.
 - Prefer `trash` for deletion.
-- Skills: `.agents/skills/<name>/SKILL.md` with YAML frontmatter. Commands: `.agents/commands/<name>.md`. Agent directories link to `.agents`.
+- Skills: `.agents/skills/<name>/SKILL.md` with YAML frontmatter. Commands: `.agents/commands/<name>.md`. Pi extensions: `.pi/extensions/*.ts`.

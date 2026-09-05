@@ -5,6 +5,8 @@ fnox.toml
 # Pi tool metadata (prompts are a symlink to .agents/commands)
 .pi/*
 !.pi/prompts
+!.pi/extensions/
+!.pi/extensions/**
 
 # Ruby
 *.gem
