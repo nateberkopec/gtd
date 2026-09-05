@@ -1,162 +1,54 @@
 ---
 name: check-delegatability
-description: Determine if an action can and should be delegated to someone else. Use when processing actions to identify delegation opportunities. Outputs whether item is delegatable, suggested delegate, and waiting-for format.
+description: Assess delegation opportunities while clarifying or reviewing actions. Propose a delegate and the next action to communicate the request, or a waiting-for entry when delegation has already happened.
 ---
 
 # Check Delegatability
 
-This skill helps determine whether an action should be delegated and, if so, to whom. Delegation is a key GTD concept for managing workload effectively.
+## 1. Assess Delegation
 
-## When to Use
+Use supplied information to determine whether someone else can and should do the work. Consider expertise, role, capacity, confidentiality, relationship needs, and whether delegation overhead exceeds doing it yourself.
 
-- When clarifying a next action
-- During inbox processing
-- When reviewing workload
-- When an action isn't the best use of your time
+Propose a specific known person or role when supported by the capture. Ask only when missing information materially changes the proposal; do not interview the user about facts already supplied. If delegation has no clear benefit, keep the user's next action.
 
-## Step 1: Can Someone Else Do This?
+## 2. Establish Whether the Request Was Communicated
 
-Ask:
+These are different states:
 
-> "Is there someone else who could do this task?"
+- **Not yet communicated:** Propose the user's next action, such as `Email Maria to ask her to prepare the expense report`, with the appropriate context. Choosing a delegate or creating a tracking task does not communicate the request.
+- **Already communicated:** Propose `Waiting: Maria to prepare the expense report`, priority `waiting` (Todoist P4).
+- **Unclear:** Ask whether the person has already been asked; do not infer actual delegation from an intention to delegate.
 
-Consider:
-- Team members with relevant skills
-- Assistants or support staff
-- Family members (for personal tasks)
-- External services or contractors
-- Automated tools or systems
+Include the proposed state and wording in the current batch. Sending the request is execution, not inbox organization; preserve the decision-only workflow and explicit two-minute override.
 
-**If no one else can do it:** Not delegatable. Exit this skill.
+## 3. Record the Authorized Disposition
 
-**If someone else could:** Continue.
+Follow the review authorization policy in `../../../AGENTS.md`. Read `gtd-action projects` unless current results are already available and choose the appropriate existing leaf project. Follow `../../../AGENTS.md` for Speedshop action storage.
 
-## Step 2: Should It Be Delegated?
-
-Consider these factors:
-
-### Reasons to Delegate
-
-1. **Expertise**: Someone else has better skills for this
-2. **Efficiency**: It's not the best use of your time
-3. **Development**: It's a growth opportunity for someone
-4. **Capacity**: You're overloaded and they have bandwidth
-5. **Appropriateness**: It's part of their role/responsibility
-
-### Reasons NOT to Delegate
-
-1. **Accountability**: You must personally own the outcome
-2. **Confidentiality**: Sensitive information involved
-3. **Relationship**: Personal touch is important
-4. **Speed**: Delegation overhead exceeds doing it yourself
-5. **Learning**: You need to develop this skill yourself
-
-Ask:
-> "Should this be delegated? Consider: Who has the expertise? Is this the best use of your time? Is there a development opportunity here?"
-
-## Step 3: Identify the Delegate
-
-> "Who specifically should do this?"
-
-Get a specific name or role:
-- "Sarah on the marketing team"
-- "My assistant"
-- "The IT helpdesk"
-- "A contractor"
-
-## Step 4: Determine Delegation Method
-
-How will you delegate?
-
-1. **Direct ask**: Email, message, or conversation
-2. **Formal request**: Ticket, task assignment
-3. **Standing delegation**: Part of their ongoing responsibilities
-
-## Step 5: Create Waiting-For Entry
-
-Once delegated, create a waiting-for item to track it:
-
-Format: `Waiting: [Person] to [action]`
-
-Examples:
-- "Waiting: Sarah to send Q4 report"
-- "Waiting: IT to fix printer on 3rd floor"
-- "Waiting: John to review contract draft"
-
-Use priority `waiting` for waiting items (maps to Todoist P4). Fetch `gtd-action projects` and propose the most appropriate exact existing project before creating one:
-
-```
-gtd-action add "Waiting: [Person] to [action]" --project "PROJECT_NAME" --priority waiting --force
-```
-
-## Step 6: Set a Follow-Up Tickler (Optional)
-
-> "When should you review this if you haven't heard back?"
-
-Keep the Waiting For task undated. If a review trigger is useful, add a separate Reminders.app tickler:
+Before communication, use `assign-context` to propose the user's action:
 
 ```fish
-gtd-reminders add "Review waiting: [Person] to [action]" --due [date]
+gtd-action add "Email Maria to ask her to prepare the expense report" --project "PROJECT_NAME" --labels CONTEXT --priority normal
 ```
 
-Use a Todoist date only when the waiting item has a genuine deadline.
+After communication, create the waiting-for entry, or update the existing delegation action when that transition is requested or accepted:
 
-
-## Output Format
-
-After checking delegatability, output:
-
-```
-Delegatable: Yes/No
-Delegate: [Name/Role] (if yes)
-Waiting-for: "Waiting: [Person] to [action]" (if delegated)
-Follow-up tickler or genuine deadline: [Date] (if applicable)
-```
-
-## Example Session
-
-**Input:** "Prepare monthly expense report"
-
-**Agent:** "Is there someone else who could prepare this report?"
-
-**User:** "Yes, my assistant Maria usually helps with these"
-
-**Agent:** "Should this be delegated to Maria? She has the skills and it's part of her role."
-
-**User:** "Yes, definitely"
-
-**Agent:** "When do you need it completed?"
-
-**User:** "By end of week"
-
-**Agent:** "I'll create the delegation. What's the specific ask for Maria?"
-
-**User:** "Pull expense data from the system and format it in the standard template"
-
-**Agent:**
-```
-Delegatable: Yes
-Delegate: Maria (assistant)
-Waiting-for: "Waiting: Maria to prepare monthly expense report"
-Genuine deadline: Friday
-```
-
-Creating the waiting-for item with its genuine deadline:
 ```fish
-gtd-action add "Waiting: Maria to prepare monthly expense report" --project "PROJECT_NAME" --priority waiting --date friday --force
+gtd-action add "Waiting: Maria to prepare the expense report" --project "PROJECT_NAME" --priority waiting --force
 ```
 
-**Agent:** "Done. Remember to actually ask Maria to do this - the waiting-for item just tracks that you're expecting it."
+For an existing task, preserve supporting material and unrelated labels rather than creating a duplicate.
 
-## The Delegation Conversation
+## 4. Handle Timing
 
-Remind users that creating a waiting-for item doesn't actually delegate the work. They still need to:
+Follow the Priority and Deadline Audit policy in `../process-inbox/SKILL.md`: a hard external cutoff uses the dedicated Todoist deadline field; otherwise leave the task undated. For example, after a request with an agreed September 25, 2026 cutoff has been communicated:
 
-1. Communicate the request clearly
-2. Provide any needed context or resources
-3. Agree on timeline and expectations
-4. Confirm understanding
+```fish
+gtd-action add "Waiting: Maria to prepare the expense report" --project "PROJECT_NAME" --priority waiting --deadline 2026-09-25 --force
+```
 
-## Tools Used
+If the user wants a future follow-up, use `../tickler/SKILL.md` to propose a separate Reminders tickler. Use an already supplied follow-up date; ask only if a requested tickler is missing its date. Do not require a follow-up date for every delegation.
 
-- `gtd-action add TEXT --project NAME --priority waiting --force` - Create waiting-for items without context labels
+## Output
+
+Include the delegation recommendation, communication state, proposed next action or waiting-for wording, and any deadline or follow-up tickler in the disposition. Report only the changes actually made; creating a waiting-for entry is not sending a delegation request.

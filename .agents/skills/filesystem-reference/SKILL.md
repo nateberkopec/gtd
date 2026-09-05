@@ -19,25 +19,21 @@ This skill files non-actionable reference material into a trusted filesystem ref
 - **Reference root (default):** `~/Documents/Reference`
 - **Inbox (not reference):** `~/Documents/Inbox`
 
-If the user specifies a different root, use it. Otherwise, default to the reference root above.
+Honor an explicitly requested destination. Otherwise, route existing files to the reference root above, non-file reference notes to Apple Notes via task-specific AppleScript, and read/review URLs to Matter. Inspect and use the default without asking the user to reconfirm it; do not convert existing files into Apple Notes automatically.
 
 ## Core Principles
 
 - **Reference is non-actionable.** If an item needs action, create a task/project first, then file the reference.
 - **Read/Review lives in Matter.** Send it through `gtd-read-review`; keep only reference material in this library.
 - **Keep filing lightweight.** Prefer existing folders, shallow hierarchies, and consistent naming.
-- **Don’t delete silently.** Ask before deleting and use `trash` instead of `rm`.
+- **Authorized changes only.** Follow the review authorization policy in `../../../AGENTS.md`; use `trash` for accepted deletions.
 - **Inbox is temporary.** Empty `~/Documents/Inbox` during processing; don’t store reference there.
 
 ## Workflow
 
-### 1) Confirm Roots and Scope
+### 1) Establish Roots and Scope
 
-Ask:
-> “We’ll file reference into `~/Documents/Reference`. Any other root or subfolder you want to use?”
-
-If migrating:
-> “Where should we pull legacy reference from (Dropbox path)?”
+Use the requested destination or the defaults above. If a migration source is missing, ask for it; do not ask the user to repeat supplied paths.
 
 ### 2) Gather Items to File
 
@@ -57,7 +53,7 @@ For each item, determine one of:
 
 For a downloaded read/review document, prefer its original public HTTP(S) URL. Matter's CLI cannot import local-only files; when no public URL is available, ask whether to keep the file as reference or supply a hosted URL. Do not create a filesystem Read/Review folder.
 
-Use existing folders when possible. If no obvious match, propose a folder name and confirm with the user.
+Use existing folders when possible. If no obvious match, include a proposed folder name in the filing disposition. Resolve material ambiguity before applying changes; an accepted destination needs no separate confirmation.
 
 ### 4) File the Item
 
@@ -90,11 +86,11 @@ When the user is migrating reference material:
 
 **User:** “File these three PDFs and a screenshot.”
 
-**Agent:** “We’ll file reference into `~/Documents/Reference`. Any preferred folder?”
+After inspecting the files and existing folders, if all four are clearly health records:
 
-**User:** “Put health docs together.”
+**Agent:** “Proposed: move these four health records to `~/Documents/Reference/Health`, keeping their filenames. Accept this filing plan or give corrections.”
 
-**Agent:** “Got it. I’ll move the PDFs into `~/Documents/Reference/Health` and the screenshot into `~/Documents/Reference/Health` unless you want a different folder. Sound good?”
+After acceptance, move them and report their destinations without asking again.
 
 ## Tools Used
 

@@ -26,9 +26,7 @@ Ask:
 
 ## Review Mutation Safety
 
-Review language is non-mutating by default. `next`, `continue`, `done`, `all good`, and `/next` always mean continue with no changes to the displayed items. Require an explicit verb and scope for every mutation. Never infer bulk approval from a continuation phrase.
-
-When the user explicitly accepts a displayed set of changes, apply it once without asking again, then re-fetch and report the result. A separate confirmation step applies only to project deletion, deleting more than three items at once, or a set whose re-fetched names/IDs/count differ from what was displayed; for those, re-fetch, show the exact plan and scope, confirm, execute, and verify.
+Follow the review authorization and reconfirmation policy in `../../../AGENTS.md`. Use known information to propose changes; helper-skill questions are conditional, not mandatory interviews.
 
 ## Phase 1: Get Clear
 
@@ -87,17 +85,27 @@ Remind the user to consider each action:
 - Does a real deadline or calendar commitment need recording?
 - Is it truly blocked or waiting on someone?
 
-The user reviews and edits the full list in Todoist. Do not reproduce or walk through every action.
+The user can review and edit the full list in Todoist. Independently, inspect every active Todoist task against the Next-Action Quality standard in `../clarify-item/SKILL.md`:
 
-Then inspect and walk the user through only these anomaly queues, one queue at a time:
+```fish
+gtd-action list
+gtd-action projects
+```
 
-1. **Overdue** — run `gtd-action overdue`. Confirm whether each item has a real missed deadline, needs a corrected deadline, or should have its date cleared.
-2. **Duplicates** — run `gtd-action duplicates`. It prints groups of tasks whose text matches after normalizing case and punctuation; flag them for user review and add any obvious near-duplicates you notice elsewhere. Do not delete either item without an explicit choice.
-3. **False waiting items** — run `gtd-action waiting`. P4 is the wrapper's waiting priority. Flag items whose wording does not obviously indicate a dependency or block; confirm whether to keep waiting or change to a normal next action.
-4. **Non-actionable wording** — while walking the queues above, note obvious topics, outcomes, or vague placeholders rather than physical next actions. Present only clear failures, explain what makes each non-actionable, and propose a concrete rewrite for the user to approve or correct. Do not dump the full task list to hunt for them; the user reviews the full list in Todoist.
-5. **Stale/dusty** — run `gtd-action dusty` (undated tasks created more than 90 days ago). For each item, ask whether to keep it active, tickle it for later, or delete it. A kept active item may be bumped to P2 ("soon").
+Include all projects and priorities, Speedshop, subtasks, and waiting-for items. The Life-only project review in section 2.2 does not limit this task-quality review. Review existing Speedshop tasks here without migrating or duplicating them into client notes; follow `../../../AGENTS.md` for newly captured Speedshop actions.
 
-Use a Todoist date only for a genuine deadline. The stale check uses the Todoist creation date, includes subtasks, and runs every weekly review (documented in SPEC.md). Keep review decision-only; execute work only through an explicit `/two-minutes` override.
+Read descriptions, comments, and relevant project context before flagging a failure. The list output contains task summaries; use `gtd-action show --id ID`, `gtd-action task-comments --id ID`, and `gtd-action project-comments --id PROJECT_ID` for supporting context when it is not already available. Check parent tasks when a subtask's meaning or availability depends on them.
+
+Present only quality problems in numbered batches: task ID and text, the substantive failure, and either an evidence-supported rewrite or a targeted clarification question. Assess waiting-for entries as dependencies, including whether a delegation request was actually communicated. Do not rewrite good tasks merely for style. Report the number checked and carry decisions forward so each task receives one quality assessment rather than repeated interviews.
+
+Also inspect these anomaly queues, one queue at a time. Reuse the quality review's findings and decisions for overlapping tasks:
+
+1. **Overdue** — run `gtd-action overdue` to find legacy overdue Todoist dates. Also check dedicated deadlines in the full task inventory, since this queue filters dates. Propose correction of missed deadlines, conversion of genuine cutoffs to deadlines, or removal of unsupported dates.
+2. **Duplicates** — run `gtd-action duplicates`. It prints groups of tasks whose text matches after normalizing case and punctuation; flag them for user review and add obvious near-duplicates from the quality review. Delete only the user's selected item under the review authorization policy.
+3. **False waiting items** — use the waiting-for findings from the quality review. Propose corrections when evidence shows no dependency; ask when the communication or blocking state is unknown.
+4. **Stale/dusty** — run `gtd-action dusty` (undated tasks created more than 90 days ago). Propose keeping active, tickling for later, or deleting; ask when commitment is unclear. Staleness alone never justifies P2. A kept task changes priority only if it meets the same criteria as any other task.
+
+Use the Priority and Deadline Audit policy in `../process-inbox/SKILL.md`: hard external cutoffs use dedicated deadlines, resurfacing uses Reminders, scheduled commitments use the calendar, and other tasks remain undated. The stale check uses the Todoist creation date, includes subtasks, and runs every weekly review. Keep review decision-only; execute work only through an explicit `/two-minutes` override.
 
 ### 2.2 Review Projects
 
@@ -118,7 +126,7 @@ For each project:
 - **Stalled:** Either define next action or move to someday/maybe
 - **No longer relevant:** Archive or delete
 
-Then, run clarify-item on all items in the project.
+Reuse the task-quality findings from section 2.1. Clarify only newly discovered or unresolved issues; do not re-interview the user about tasks already assessed.
 
 ### 2.3 Review Waiting For
 
@@ -128,7 +136,7 @@ gtd-action waiting
 
 > "Let's check what you're waiting for from others."
 
-Clarify-item with each.
+Review progress and follow-up needs, reusing the waiting-for quality assessment from section 2.1. Ask about new or unresolved status information rather than re-clarifying every entry.
 
 Then, review +SaneNoReplies to check if any emails you sent are still waiting on a reply:
 

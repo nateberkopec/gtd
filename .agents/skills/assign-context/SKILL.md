@@ -5,128 +5,36 @@ description: Suggest and assign context tags to actions based on where/how they 
 
 # Assign Context
 
-This skill helps assign appropriate context tags to next actions. Contexts in GTD indicate where or with what tools an action can be performed.
+## 1. Read Available Contexts
 
-## When to Use
+Fetch Todoist labels unless current results are already available:
 
-- After clarifying an item as a next action
-- When organizing tasks by context
-- When a user asks "Where should I do this?" or "What context does this need?"
-
-## Step 1: Fetch Available Contexts
-
-First, get the list of available context labels from Todoist:
-
-```
+```fish
 gtd-action labels
 ```
 
-Common GTD contexts include:
-- `@computer` - Needs a computer
-- `@phone` - Phone calls to make
-- `@home` - Can only be done at home
-- `@office` - Can only be done at office/work
-- `@errands` - Out and about, running errands
-- `@waiting` - Waiting for someone else
-- `@anywhere` - Can be done anywhere
-- `@email` - Email-related tasks
-- `@read` - Reading to do
-- `@agenda` - Items to discuss with specific people
+Use actual available labels rather than assuming generic GTD contexts exist.
 
-## Step 2: Analyze the Action
+## 2. Propose Contexts
 
-Consider what the action requires:
+Infer the context from the action and supplied information: required location, tools, people, or energy level. Include the proposed labels in the action's disposition or accepted batch; a separate context-confirmation question is unnecessary.
 
-1. **Location**: Where must this be done?
-   - At home? At office? Anywhere?
+Ask only when missing information materially changes the choice. For example, if drafting a proposal requires office-only templates, propose the available office context rather than a generic computer context. Do not ask the user to repeat that restriction.
 
-2. **Tools/Resources**: What's needed?
-   - Computer? Phone? Internet? Specific software?
+If multiple existing contexts genuinely apply, propose them together. If none fits, propose leaving the action unlabeled (using `--force` when creating it) or creating a suitable label; label creation must be part of the authorized change.
 
-3. **People**: Does it involve specific people?
-   - Meeting? Call? Discussion?
+## 3. Apply Authorized Labels
 
-4. **Energy Level**: What mental state is needed?
-   - High focus? Low energy OK?
+Follow the review authorization policy in `../../../AGENTS.md`. On an existing task, `--labels` replaces the label set: preserve unrelated labels and replace only the contexts covered by the accepted proposal.
 
-## Step 3: Suggest Context(s)
-
-Based on analysis, suggest the most appropriate context:
-
-> "This action seems like it needs [CONTEXT] because [REASON]. Does that sound right?"
-
-### Multiple Contexts
-
-Some actions may have multiple valid contexts. For example:
-- "Review document" could be `@computer` or `@read`
-- "Call mom" could be `@phone` or `@home`
-
-Ask:
-> "This could be done in multiple contexts. Which of these apply: [contexts]?"
-
-### No Context / Anywhere
-
-If an action can truly be done anywhere:
-> "This seems like it can be done anywhere. Should I tag it as `@anywhere` or leave it without a context?"
-
-## Step 4: Apply Context
-
-Add the context label to the task:
-
-```
-gtd-action modify --id TASK_ID --labels context
+```fish
+gtd-action modify --id TASK_ID --labels "existing_label,context"
 ```
 
-Or when creating a new task:
+When creating a next action, include the proposed contexts in the same creation operation:
 
-```
+```fish
 gtd-action add "Task description" --project "PROJECT_NAME" --labels context --priority normal
 ```
 
-## Context Selection Guide
-
-| Action Type | Suggested Context |
-|-------------|-------------------|
-| Make a phone call | `@phone` |
-| Send an email | `@email` or `@computer` |
-| Write/edit document | `@computer` |
-| Buy something | `@errands` |
-| Fix something at home | `@home` |
-| Talk to colleague | `@office` or `@agenda:[name]` |
-| Read article/book | `@read` |
-| Research online | `@computer` |
-| Waiting for response | `@waiting` |
-
-## Example Session
-
-**Input:** Task "Draft proposal for new client"
-
-**Agent:** "Let me check what contexts are available..."
-
-```
-gtd-action labels
-```
-
-**Agent:** "I see you have: @computer, @phone, @home, @office, @errands, @read
-
-This task 'Draft proposal for new client' needs a computer to write the document. I'd suggest `@computer`. Does that work, or would you prefer a different context?"
-
-**User:** "Actually I can only do this at the office because I need access to our templates"
-
-**Agent:** "Got it, I'll assign `@office` instead."
-
-```
-gtd-action modify --id TASK_ID --labels office
-```
-
-## Handling New Contexts
-
-If the user needs a context that doesn't exist:
-
-> "You don't have a context for that yet. Would you like me to create a new label called `@[name]`?"
-
-## Tools Used
-
-- `gtd-action labels` - List available context labels
-- `gtd-action modify --id ID --labels LABELS` - Set labels on an existing task
-- `gtd-action add TEXT --project NAME --labels LABELS --priority LEVEL` - Create a task with labels
+Use the Priority and Deadline Audit policy in `../process-inbox/SKILL.md` for task priority. A context label does not replace the waiting priority or determine the task's destination.

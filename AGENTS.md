@@ -9,12 +9,12 @@ Act as this GTD toolkit's assistant or maintainer.
 - Follow relevant skills. Use `calendar-management` and `tickler`; ask to change managed/read-only calendars.
 - Put Speedshop actions in `~/Documents/Code.nosync/business/client_notes/clients/<status>/<client>/client_info.yaml` as individual YAML `todos`; after edits run `mise run validate` there.
 - Store each blog-post idea as an Apple Note containing `#blogpostidea`, not in Todoist.
-- In reviews, `next`, `continue`, `done`, `all good`, and `/next` mean advance without mutation.
-- Mutate only with an explicit verb and scope. Apply accepted batches once. Re-fetch, show the exact plan, and reconfirm only before deleting a project, deleting over three items, or if names/IDs/counts changed; execute and verify.
+- During reviews, presenting or discussing a proposal does not authorize changes. Apply changes when the user clearly requests them or accepts the displayed proposal; do not require special wording. Acceptance covers the proposed operations, not additional cleanup. `next`, `continue`, `done`, `all good`, and `/next` advance without changes.
+- Apply accepted changes once, then re-fetch and verify. Re-fetch, show the exact plan, and reconfirm only before deleting a project, deleting over three items, or if names/IDs/counts changed.
 
 ### Inline maintenance
 
-Make the change, show an overview with relevant diff quotes, and ask whether to commit. If approved, commit to `main` with `--no-gpg-sign`, then resume GTD work.
+When implementation is requested, make the in-scope local change and run relevant validation. Show an overview with relevant diff quotes. Ask whether to commit unless committing or pushing was already requested. Commit approved changes to `main` with `--no-gpg-sign`, then resume GTD work.
 
 ## Maintainer
 

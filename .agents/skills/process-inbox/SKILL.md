@@ -9,7 +9,7 @@ Process every capture by deciding what it means and where it belongs. Keep this 
 
 At kickoff, show this visible reminder:
 
-> **Inbox processing mode: decide and organize, don't do the work. I’ll show 3–8 items at a time with proposed dispositions. Reply with corrections only; use `/two-minutes` for an explicitly timed exception.**
+> **Inbox processing mode: decide and organize, don't do the work. I’ll show 3–8 items at a time with proposed dispositions. Accept the proposed batch or give corrections; use `/two-minutes` for an explicitly timed exception.**
 
 ## Sources and Order
 
@@ -25,17 +25,17 @@ Reminders.app is the tickler backend, not an inbox. Due and overdue reminders su
 ## Batch Decision Loop
 
 1. List the current source and group related items internally.
-2. Present a numbered batch of **3–8 items** whenever that many are available. `gtd-action inbox` already prints each task's description, comments, attachment URLs, and attachment transcriptions; read all of it before proposing, and do not call `show` or `task-comments` per item unless the inbox output is truncated or missing something. For each item, include its current name/ID, every link relevant to the capture or its comments, and a concise proposed disposition, such as trash, reference, read/review, someday/maybe, project, calendar, waiting-for, email black hole, or a concrete next action with exact Todoist project/context/date. Before proposing Todoist next actions, fetch `gtd-action projects` and assign actions only to leaf projects with no children. Projects with children are containers and never receive actions; this includes `Life`, `Speedshop`, `Fulfillment`, `Growth`, and `Audience`. Name the most appropriate leaf project, such as `Growth Tasks` rather than `Growth`.
+2. Present a numbered batch of **3–8 items** whenever that many are available. `gtd-action inbox` already prints each task's description, comments, attachment URLs, and attachment transcriptions; read all of it before proposing, and do not call `show` or `task-comments` per item unless the inbox output is truncated or missing something. For each item, include its current name/ID, every link relevant to the capture or its comments, and a concise proposed disposition, such as trash, reference, read/review, someday/maybe, project, calendar, waiting-for, email black hole, or a concrete next action with exact Todoist project/context and any hard deadline. Before proposing Todoist next actions, fetch `gtd-action projects` and assign actions only to leaf projects with no children. Projects with children are containers and never receive actions; this includes `Life`, `Speedshop`, `Fulfillment`, `Growth`, and `Audience`. Name the most appropriate leaf project, such as `Growth Tasks` rather than `Growth`.
 3. End each batch with:
 
-   > “Reply with corrections only. If these dispositions are right, say `accept batch`. Say `next`, `continue`, `done`, `all good`, or `/next` only when you want to continue with no changes to the displayed items.”
+   > “Accept this batch (for example, `accept batch`) or give corrections. `next`, `continue`, `done`, `all good`, and `/next` continue without changing these items.”
 
 4. Do not repeat or ask for fields the user already supplied. Infer safe details and propose them.
 5. Ask an item-by-item question only when:
    - the item is genuinely ambiguous and no safe disposition can be proposed;
    - it is a Whisper item; or
    - acting on it could create legal, financial, privacy, security, or other material risk.
-6. `accept batch` (or a correction plus acceptance) is the confirmation for every displayed disposition in that batch, whatever its size. Apply them once, immediately, without asking again. Never interpret a continuation phrase as approval to mutate displayed items. The only dispositions that need a separate confirmation step are those listed under Mutation Safety below.
+6. Clear acceptance authorizes every displayed disposition in that batch; `accept batch` is an example, not a required phrase. Apply the accepted changes under the review authorization policy in `../../../AGENTS.md`. A correction alone revises the proposal; apply it when the user also clearly requests the change or accepts the revised proposal.
 7. Refresh the source, report the remaining count, and continue with the next batch.
 
 Use `clarify-item`, `assign-context`, and `check-delegatability` internally to form proposals. Do not turn their prompts into an interview when the answer is already present.
@@ -140,7 +140,7 @@ Ask once for a complete list, then include those entries in normal numbered batc
 ls -la ~/Documents/Inbox
 ```
 
-Include hidden files and directories as ordinary inbox items. Unhide each by stripping its leading `.` before processing it; if the destination name exists, show the collision and ask for a new name instead of overwriting. Apply Mutation Safety when unhiding more than three items.
+Include hidden files and directories as ordinary inbox items, inspecting them under their existing names. Include any useful rename in the proposed disposition and rename only when authorized. If the destination name exists, show the collision and ask for a new name instead of overwriting. The extra-confirmation threshold for deleting more than three items does not apply to renames.
 
 Open images so the user can see them. Use direct filesystem operations and `trash` only for explicitly accepted deletions.
 
@@ -156,28 +156,11 @@ Say that the budget is open for the user’s review, then end the workflow witho
 
 ## Mutation Safety
 
-During any review, `next`, `continue`, `done`, `all good`, and `/next` mean **continue with no changes**. Mutation requires an explicit verb and scope, such as “delete item 2”, “accept batch”, or “apply all proposed dispositions in this batch.”
+Follow the review authorization and reconfirmation policy in `../../../AGENTS.md`. Project deletion must include the exact verified name:
 
-Once the user accepts a displayed batch, apply it once and do not ask for a second confirmation. After applying, re-fetch the source and report what changed.
-
-A separate confirmation step is required only for:
-
-- deleting a Todoist project;
-- deleting more than three items (tasks, emails, notes, or files) in one batch; or
-- a batch whose re-fetched names, IDs, or count differ from what was displayed.
-
-For those cases:
-
-1. Re-fetch and verify current names, IDs, and the exact count.
-2. Show the proposed operation and complete scope.
-3. Require explicit confirmation of that plan.
-4. Execute only the confirmed scope. Project deletion must include the exact verified name:
-
-   ```fish
-   gtd-action project-delete --id PROJECT_ID --expect-name "Exact Project Name"
-   ```
-
-5. Re-fetch and report the verified result.
+```fish
+gtd-action project-delete --id PROJECT_ID --expect-name "Exact Project Name"
+```
 
 ## Priority and Deadline Audit
 
@@ -200,7 +183,7 @@ A deadline alone never justifies P2. Use P2 only when each day of delay has a co
 
 Todoist dates are not part of this GTD system. Leave next actions undated unless they have a hard external cutoff, then record that cutoff as a Todoist deadline. Calendar commitments belong on the calendar, and deferred items belong in the tickler.
 
-- **Deadline** — the last acceptable completion date; use it when earlier completion has no additional value.
+- **Deadline** — the last acceptable completion date imposed by a hard external cutoff. Record it independently of priority; a task can have both a deadline and a cost of delay.
 - When an action names a future cutoff in its text, verify that Todoist records it as a deadline rather than a date.
 - Flag every dated next action for conversion to a deadline or removal of the date.
 - Use `gtd-action modify --id ID --deadline YYYY-MM-DD --clear-date` to convert a Todoist date into a deadline, or `--clear-deadline` to remove one.
@@ -223,7 +206,7 @@ Todoist dates are not part of this GTD system. Leave next actions undated unless
    - **P1** — list every item and ask whether it still belongs there; propose P2 unless the user confirms it. Do not propose P1 for anything.
    - **Deadlines** — flag missing hard deadlines, deadlines encoded only in task text, and Todoist dates that should be converted to deadlines or removed.
 3. Present priority and deadline corrections as one numbered batch: ID, action text, current → proposed value, correction type, and a one-line reason. Leave correct items out and report how many were checked. Use the same batch reply protocol as inbox processing.
-4. Treat an explicit rejection of a proposed priority or deadline change as a snooze. Ensure the `priority_audit_snoozed` label exists, then add it while preserving every existing label on that action. Future audits exclude snoozed actions. If the user asks to reconsider one, remove the snooze label and audit it normally.
+4. Rejection leaves the task unchanged. Snooze only when the user requests it or accepts a proposal that explicitly includes exclusion from future audits. In that case, ensure the `priority_audit_snoozed` label exists, then add it while preserving every existing label on that action. Future audits exclude snoozed actions until the user asks to reconsider one; then remove the snooze label and audit it normally. Include snoozing in a batch proposal when useful rather than asking an extra question after every rejection.
 
    ```fish
    gtd-action label-add --name priority_audit_snoozed

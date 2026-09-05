@@ -1,6 +1,6 @@
 ---
 name: clarify-item
-description: Interview flow to understand what an inbox item is and determine its actionability. Use when processing inbox items to decide if they're actionable and what the next physical action is. Routes non-actionable items to trash, reference, or someday/maybe.
+description: Clarify captures and assess next-action quality. Use during inbox processing or task reviews to propose dispositions and corrections, asking about genuine ambiguity. Routes non-actionable items to trash, reference, or someday/maybe.
 ---
 
 # Clarify Item
@@ -13,7 +13,33 @@ This skill implements the GTD "Clarify" phase for a single item. During inbox pr
 - When a user asks "What should I do with this?"
 - When triaging any captured item
 
+## Next-Action Quality
+
+A good next action:
+
+- Names a concrete, physical/visible activity that moves something forward.
+- Is available when the appropriate context is available, without an unfinished prerequisite blocking it.
+- Identifies enough of the person, object, or purpose to make the starting point clear.
+- Has a sensible scope: one coherent action or sitting, rather than an unresolved project. Microtasks, time estimates, and exhaustive instructions are not required.
+
+Test: **When I'm in the right context, can I start this without first figuring out what I meant or what has to happen before it?**
+
+Bad next actions are topics, vague obligations, unavailable future steps, or outcomes that still need clarification:
+
+- `Website` is a topic.
+- `Fix website` needs clarification about what's broken; do not invent the repair.
+- `Email designer for the missing homepage images` is a clear next action.
+- `Publish homepage` is blocked while those images are missing.
+
+Read the task's description, comments, and relevant project context before flagging a problem. Review substantive failures, not stylistic preferences. Propose a concrete correction when the evidence supports it; ask a targeted question when intent or prerequisites are unknown. Leave good tasks out of the report.
+
+Assess waiting-for items as dependencies rather than executable actions. They should name who or what is being waited on and the expected result. Use `../check-delegatability/SKILL.md` to distinguish an uncommunicated request from actual waiting.
+
+Sources: David Allen on [next actions versus to-do items](https://gettingthingsdone.com/2011/02/how-is-a-next-action-list-different-from-a-to-do-list/) and [available actions and one-sitting scope](https://gettingthingsdone.com/2010/02/managing-projects-tips-from-david-allen/).
+
 ## The Decision Tree
+
+Use these steps to form a proposal from the information already supplied. The questions are conditional prompts, not a mandatory interview. Ask only when missing information materially changes the disposition; preserve the one-at-a-time Whisper handling in `process-inbox`. Apply requested or accepted changes under the review authorization policy in `../../../AGENTS.md`.
 
 ### Step 1: Understand the Item
 
@@ -31,7 +57,7 @@ Ask yourself (or confirm with user):
 
 **If NO (not actionable):**
 - **Trash**: No longer needed or relevant → Delete it
-- **Reference**: Might be useful later → File in Apple Notes as reference via task-specific AppleScript
+- **Reference**: Might be useful later → Follow `../filesystem-reference/SKILL.md` for destination selection: existing files default to `~/Documents/Reference`, non-file reference notes to Apple Notes, and read/review URLs to Matter. Honor an explicitly requested destination.
 - **Someday/Maybe**: Interesting but not committed → Add to Apple Notes with `#somedaymaybe` via task-specific AppleScript
 
 Routing questions:
@@ -57,7 +83,7 @@ This helps determine if it's a single action or a project.
 
 ### Step 5: Define the Next Physical Action
 
-The next action must be a concrete, physical activity. Help the user refine it:
+Use the Next-Action Quality standard above. Propose the next action from known information; ask when the starting point is unclear:
 
 > "What's the very next physical action you need to take?"
 
@@ -75,9 +101,12 @@ Good examples (specific and physical):
 
 > "Does this need to happen at a specific time or by a specific date?"
 
-- **Specific time:** Propose a calendar entry (`gtd-calendar add` is interactive)
-- **Deadline:** Add a dated task (`gtd-action add "Action" --project "PROJECT_NAME" --date DATE --labels CONTEXT --priority normal`)
-- **No time constraint:** Add a next action (`gtd-action add "Action" --project "PROJECT_NAME" --labels CONTEXT --priority normal`)
+Follow the Priority and Deadline Audit policy in `../process-inbox/SKILL.md` for priorities and date semantics:
+
+- **Scheduled commitment:** Propose a calendar entry using `calendar-management`.
+- **Hard external cutoff:** Use the dedicated deadline field (`gtd-action add "Action" --project "PROJECT_NAME" --deadline YYYY-MM-DD --labels CONTEXT --priority normal`).
+- **Future resurfacing or follow-up:** Propose a Reminders tickler using `tickler`.
+- **Otherwise:** Leave the next action undated.
 
 #### The Two-Minute Rule
 
@@ -85,14 +114,14 @@ Inbox processing remains decision-only. If doing or researching the action will 
 
 ### Step 7: Select the Todoist Project and Context
 
-Before proposing or adding the next action, fetch existing projects and available context labels:
+Before proposing or adding the next action, fetch existing projects and available context labels unless current results are already available:
 
 ```
 gtd-action projects
 gtd-action labels
 ```
 
-Propose the most appropriate exact existing project. Prefer a specific subproject such as `Growth Tasks` over a broad parent such as `Speedshop`; never default to a generic or nonexistent project. Use the assign-context skill to determine which available contexts apply.
+Propose the most appropriate exact existing leaf project; projects with children are containers and do not receive actions. Use the assign-context skill to propose available contexts as part of the same disposition.
 
 Add the action with the selected project and context:
 
@@ -105,46 +134,22 @@ gtd-action add "Action description" --project "PROJECT_NAME" --labels CONTEXT --
 After clarifying, the item should be routed to one of:
 
 1. **Trash** - Deleted/ignored
-2. **Reference** - Added to Apple Notes via task-specific AppleScript (no `#somedaymaybe`)
+2. **Reference / Read-Review** - Routed via `filesystem-reference` to the filesystem, Apple Notes, or Matter as appropriate
 3. **Someday/Maybe** - Added to Apple Notes via task-specific AppleScript with `#somedaymaybe`
 4. **Project** - Handed off to `convert-to-project` skill
 5. **Calendar** - Time-specific action added via `gtd-calendar`
 6. **Next Action** - Task added via `gtd-action add` with context labels
 
-## Example Session
+## Example Proposal
 
-**Input:** "Conference registration"
+**Input:** "Register for React Summit at reactsummit.com; early-bird registration closes September 25, 2026."
 
-**Agent:** "Can you tell me more about 'Conference registration'?"
+After checking projects and labels, propose: `Complete the React Summit registration form at reactsummit.com` in `Other Life Actions`, context `computer`, priority P3, deadline `2026-09-25`. The deadline alone does not justify P2. Include this in the inbox batch without asking the user to repeat the supplied details.
 
-**User:** "I need to register for the React Summit conference"
+After acceptance:
 
-**Agent:** "Is there a physical action required here?"
-
-**User:** "Yes"
-
-**Agent:** "What's the outcome you're looking for?"
-
-**User:** "To be registered and have my ticket"
-
-**Agent:** "Can this be done in one action?"
-
-**User:** "Yes, I just need to go to the website and fill out the form"
-
-**Agent:** "Great. The next action is: 'Go to reactsummit.com and complete registration form'. Is there a deadline?"
-
-**User:** "Early bird ends Friday"
-
-**Agent:** "I'll add this with a Friday due date. Now let me determine the appropriate context using the assign-context skill..."
-
-```
-gtd-action labels
-```
-
-**Agent:** "This task requires a computer to access the website. I'll tag it as @computer."
-
-```
-gtd-action add "Go to reactsummit.com and complete registration form" --project "Other Life Actions" --date friday --labels computer --priority normal
+```fish
+gtd-action add "Complete the React Summit registration form at reactsummit.com" --project "Other Life Actions" --deadline 2026-09-25 --labels computer --priority normal
 ```
 
 ## Tools Used
