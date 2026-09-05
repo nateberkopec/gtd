@@ -1,0 +1,23 @@
+#!/usr/bin/env fish
+set failures 0
+function fail
+    echo "FAIL: $argv"
+    set -g failures (math $failures + 1)
+end
+string match -q 'Darwin' (uname) || fail 'macOS is required for Apple integrations'
+for spec in 'ruby 4.0.6' 'uv 0.12.1' 'himalaya 1.2.0' 'remindctl 0.1.1' 'matter 0.1.3' 'khal 0.14.0'
+    set parts (string split ' ' $spec)
+    type -q $parts[1] || begin; fail "install $parts[1] with mise install"; continue; end
+    string match -q "*$parts[2]*" ($parts[1] --version 2>&1) || fail "$parts[1] must match pinned version $parts[2]"
+end
+test -n "$TODOIST_API_TOKEN"; or fnox get TODOIST_API_TOKEN --no-color >/dev/null 2>&1; or fail 'set TODOIST_API_TOKEN in .env or fnox'
+test -n "$GTD_EMAIL_FROM" || fail 'set GTD_EMAIL_FROM for draft creation'
+for path in "$HOME/.config/himalaya/config.toml" "$HOME/.config/khal/config" "$HOME/.config/vdirsyncer/config"
+    test -f $path || fail "missing $path; run bin/setup"
+end
+set audit (string replace -r '^~' $HOME "$GTD_AUDIT_LOG")
+test -n "$audit" || set audit "$HOME/.local/state/gtd/audit.jsonl"
+mkdir -p (dirname $audit); test -w (dirname $audit) || fail "audit directory is not writable: "(dirname $audit)
+echo 'Grant Terminal Reminders and Notes access in System Settings > Privacy & Security.'
+test $failures -eq 0; and echo 'GTD doctor passed.'
+exit $failures

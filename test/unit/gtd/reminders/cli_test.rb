@@ -29,7 +29,7 @@ class GTD::Reminders::CLITest < Minitest::Test
     cli.stub :system, ->(*args) { system_calls << args; true } do
       cli.run
       assert_equal 1, system_calls.size
-      assert_equal ['remindctl', 'list'], system_calls[0]
+      assert_equal ['remindctl', 'show', 'all', '--plain'], system_calls[0]
     end
   end
 
@@ -85,16 +85,11 @@ class GTD::Reminders::CLITest < Minitest::Test
     assert_equal ['/usr/bin/swift', GTD::Reminders::CLI::REMINDER_TOOL, 'set-recurrence', 'C3D4E5F6', 'FREQ=WEEKLY;INTERVAL=2;BYDAY=MO'], system_calls[0]
   end
 
-  def test_edit_with_title_and_repeat_runs_both
+  def test_edit_with_title_and_repeat_is_rejected
     cli = GTD::Reminders::CLI.new(['edit', 'C3D4E5F6', '--title', 'Water plants', '--repeat=weekly'])
 
-    system_calls = []
-    cli.stub :system, ->(*args) { system_calls << args; true } do
-      assert_equal 0, cli.run
-    end
-
-    assert_equal ['remindctl', 'edit', 'C3D4E5F6', '--title', 'Water plants'], system_calls[0]
-    assert_equal ['/usr/bin/swift', GTD::Reminders::CLI::REMINDER_TOOL, 'set-recurrence', 'C3D4E5F6', 'FREQ=WEEKLY'], system_calls[1]
+    error = assert_raises(GTD::Reminders::Error) { cli.run }
+    assert_match(/edited separately/, error.message)
   end
 
   def test_edit_clear_repeat
@@ -197,8 +192,11 @@ class GTD::Reminders::CLITest < Minitest::Test
     cli = GTD::Reminders::CLI.new(['add', 'Water plants', '--due', '2026-09-05'])
 
     cli.stub :capture_remindctl, ->(*_args) { ["ABCDEF12\tTickler\tfalse\tnone\t2026-09-05\tWater plants\n", true] } do
-      cli.stub :system, ->(*_args) { false } do
-        assert_equal 1, cli.run
+      calls = []
+      cli.stub :system, ->(*args) { calls << args; calls.length > 1 } do
+        error = assert_raises(GTD::Reminders::Error) { cli.run }
+        assert_match(/rolled back/, error.message)
+        assert_equal ['remindctl', 'delete', 'ABCDEF12', '--force', '--no-input'], calls.last
       end
     end
   end
@@ -293,7 +291,7 @@ class GTD::Reminders::CLITest < Minitest::Test
     system_calls = []
     cli.stub :system, ->(*args) { system_calls << args; true } do
       cli.run
-      assert_equal ['remindctl', 'list'], system_calls[0]
+      assert_equal ['remindctl', 'show', 'all', '--plain'], system_calls[0]
     end
 
     # c for complete

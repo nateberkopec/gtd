@@ -8,6 +8,13 @@ module GTD
   module Action
     class ApiClient
       class ApiError < StandardError; end
+      RETRY_CODES = %w[429 502 503 504].freeze
+      NETWORK_ERRORS = [Net::OpenTimeout, Net::ReadTimeout, Timeout::Error, EOFError, Errno::ECONNRESET].freeze
+
+      def initialize(http_factory: Net::HTTP.method(:new), sleeper: Kernel.method(:sleep))
+        @http_factory = http_factory
+        @sleeper = sleeper
+      end
 
       def get(path)
         result = request(:get, path)
@@ -53,8 +60,7 @@ module GTD
 
       def download(url, redirects_remaining = 3)
         uri = URI(url)
-        http = Net::HTTP.new(uri.host, uri.port)
-        http.use_ssl = uri.scheme == 'https'
+        http = build_http(uri)
 
         request = Net::HTTP::Get.new(uri)
         request['Authorization'] = "Bearer #{token}" if uri.host.end_with?('.todoist.com')
@@ -106,8 +112,7 @@ module GTD
       def request(method, path, payload = nil)
         uri = URI("https://api.todoist.com/api/v1/#{path}")
 
-        http = Net::HTTP.new(uri.host, uri.port)
-        http.use_ssl = true
+        http = build_http(uri)
 
         req = case method
         when :get then Net::HTTP::Get.new(uri)
@@ -122,10 +127,38 @@ module GTD
           req.body = payload.to_json
         end
 
-        response = http.request(req)
-        raise ApiError, "API request failed: #{response.body}" unless response.is_a?(Net::HTTPSuccess)
+        attempts = 0
+        response = nil
+        loop do
+          attempts += 1
+          begin
+            response = http.request(req)
+          rescue *NETWORK_ERRORS => e
+            raise ApiError, "#{method.to_s.upcase} /api/v1/#{path.split('?').first} failed: #{e.class}" unless method == :get && attempts < 3
+            next
+          end
+          break unless method == :get && RETRY_CODES.include?(response.code) && attempts < 3
+          @sleeper.call([[response['Retry-After'].to_f, 0.1].max, 2].min)
+        end
+        unless response.is_a?(Net::HTTPSuccess)
+          message = response.body.to_s.gsub(token, '[REDACTED]').gsub(/Bearer\s+\S+|[A-Za-z0-9_-]{30,}/, '[REDACTED]')[0, 200]
+          request_id = response['X-Request-Id']
+          raise ApiError, "#{method.to_s.upcase} /api/v1/#{path.split('?').first} failed: HTTP #{response.code}#{" request #{request_id}" if request_id}: #{message}"
+        end
 
         JSON.parse(response.body) if response.body && !response.body.empty?
+      end
+
+      def build_http(uri)
+        http = @http_factory.call(uri.host, uri.port)
+        http.use_ssl = uri.scheme == 'https'
+        http.max_retries = 0
+        timeout = [[Integer(ENV.fetch('GTD_HTTP_TIMEOUT', '10')), 1].max, 60].min
+        http.open_timeout = http.read_timeout = timeout
+        http.write_timeout = timeout if http.respond_to?(:write_timeout=)
+        http
+      rescue ArgumentError
+        raise ApiError, 'GTD_HTTP_TIMEOUT must be an integer from 1 to 60'
       end
 
       def paginated_response?(result)

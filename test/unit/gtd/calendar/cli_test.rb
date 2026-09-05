@@ -78,15 +78,15 @@ class GTD::Calendar::CLITest < Minitest::Test
     end
   end
 
-  def test_add_without_args
-    cli = GTD::Calendar::CLI.new(['add'])
+  def test_add_forwards_arguments_to_interactive_creation
+    cli = GTD::Calendar::CLI.new(['add', '--calendar', 'Work'])
 
     system_calls = []
     cli.stub :system, ->(*args) { system_calls << args; true } do
       cli.run
 
       assert_equal 1, system_calls.size
-      assert_equal ['khal', 'new'], system_calls[0]
+      assert_equal ['khal', 'new', '--interactive', '--calendar', 'Work'], system_calls[0]
     end
   end
 
@@ -122,7 +122,7 @@ class GTD::Calendar::CLITest < Minitest::Test
       cli.run
 
       assert_equal 1, system_calls.size
-      assert_equal ['khal', 'edit', '--delete', '12345'], system_calls[0]
+      assert_equal ['khal', 'edit', '12345'], system_calls[0]
     end
   end
 

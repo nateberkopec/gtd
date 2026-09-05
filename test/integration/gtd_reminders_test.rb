@@ -37,7 +37,7 @@ class GtdRemindersIntegrationTest < Minitest::Test
   def test_command_aliases
     # Test that aliases are recognized (they'll fail without remindctl, but shouldn't give "unknown command")
     %w[l c d].each do |alias_cmd|
-      output = `ruby #{@tool_path} #{alias_cmd} 2>&1`
+      output = `ruby #{@tool_path} #{alias_cmd} --help 2>&1`
       refute_match /Unknown command/, output, "Alias '#{alias_cmd}' should be recognized"
     end
   end

@@ -9,6 +9,7 @@ require_relative 'label_commands'
 require_relative 'section_commands'
 require_relative 'comment_commands'
 require_relative 'sync_commands'
+require_relative '../mutation'
 
 module GTD
   module Action
@@ -16,6 +17,7 @@ module GTD
     class UnknownCommand < Error; end
 
     class CLI
+      MUTATIONS = %w[add a complete c close reopen uncomplete delete d modify m project-add project-create project-update project-rename project-delete project-remove label-add label-create label-update label-rename label-delete label-remove section-add section-create section-move section-delete task-comment-add project-comment-add comment-delete].freeze
       include ArgParser
       include ProjectLookup
       include TaskCommands
@@ -36,6 +38,16 @@ module GTD
       end
 
       def run
+        result = dispatch
+        if result.zero? && MUTATIONS.include?(@command) && !@options[:help]
+          GTD::Mutation.record(tool: 'action', action: @command, resource_type: @command == 'section-move' ? 'task' : (@command.include?('comment') ? 'comment' : (@command[/\A(?:project|label|section)/] || 'task')),
+                               resource_id: @mutation_resource_id || (@options[:id] unless %w[task-comment-add project-comment-add].include?(@command)) || (@positional_args.first if %w[complete c close reopen uncomplete].include?(@command)),
+                               print: @options[:receipt_json])
+        end
+        result
+      end
+
+      def dispatch
         if @options[:help]
           puts(@command ? GTD::Action.subcommand_help(@command) : HELP_TEXT)
           return 0

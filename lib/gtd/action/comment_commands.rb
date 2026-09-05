@@ -24,6 +24,7 @@ module GTD
         raise ArgumentError, '--text required for task-comment-add command' unless options[:text]
 
         response = @api.post('comments', { task_id: options[:id], content: options[:text] })
+        @mutation_resource_id = response['id'] if response
         print_comment(response) if response
         0
       end
@@ -33,6 +34,7 @@ module GTD
         raise ArgumentError, '--text required for project-comment-add command' unless options[:text]
 
         response = @api.post('comments', { project_id: options[:id], content: options[:text] })
+        @mutation_resource_id = response['id'] if response
         print_comment(response) if response
         0
       end

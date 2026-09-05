@@ -2,6 +2,23 @@ require 'test_helper'
 require_relative '../../../../lib/gtd/action/api_client'
 
 class GTD::Action::ApiClientTest < Minitest::Test
+  FakeHTTP = Struct.new(:responses, :open_timeout, :read_timeout, :write_timeout, :use_ssl, :max_retries) do
+    def request(_request)
+      value = responses.shift
+      raise value if value.is_a?(Exception)
+      value
+    end
+  end
+
+  def response(code, body = '{}', headers = {})
+    klass = {'200' => Net::HTTPOK, '503' => Net::HTTPServiceUnavailable}.fetch(code, Net::HTTPResponse)
+    response = klass.new('1.1', code, 'response')
+    response.instance_variable_set(:@read, true)
+    response.body = body
+    headers.each { |key, value| response[key] = value }
+    response
+  end
+
   def setup
     @client = GTD::Action::ApiClient.new
   end
@@ -83,6 +100,23 @@ class GTD::Action::ApiClientTest < Minitest::Test
     end
 
     assert_match(/cursor=next-token/, calls[1])
+  end
+
+  def test_get_retries_transient_responses_and_sets_timeouts
+    http = FakeHTTP.new([response('503'), response('200', '[]')])
+    sleeps = []
+    client = GTD::Action::ApiClient.new(http_factory: ->(*) { http }, sleeper: ->(delay) { sleeps << delay })
+    with_env('TODOIST_API_TOKEN', 'secret') { assert_equal [], client.get('tasks') }
+    assert_equal [0.1], sleeps
+    assert_equal [10, 0], [http.open_timeout, http.max_retries]
+  end
+
+  def test_post_is_not_retried_and_redacts_errors
+    http = FakeHTTP.new([response('503', '{"error":"Bearer secret-token-value-that-is-long"}', 'X-Request-Id' => 'req-1')])
+    client = GTD::Action::ApiClient.new(http_factory: ->(*) { http })
+    error = with_env('TODOIST_API_TOKEN', 'secret') { assert_raises(GTD::Action::ApiClient::ApiError) { client.post('tasks', content: 'private') } }
+    assert_match(/POST \/api\/v1\/tasks failed: HTTP 503 request req-1/, error.message)
+    refute_match(/secret-token|private/, error.message)
   end
 
   def test_raises_error_when_no_token_source

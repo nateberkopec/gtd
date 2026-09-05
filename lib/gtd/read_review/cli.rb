@@ -1,3 +1,5 @@
+require_relative '../mutation'
+
 module GTD
   module ReadReview
     class Error < StandardError; end
@@ -5,6 +7,7 @@ module GTD
     class UnknownCommand < Error; end
 
     class CLI
+      MUTATIONS = %w[add a save s].freeze
       HELP_TEXT = <<~HELP
         gtd-read-review - Save read/review material to Matter
 
@@ -19,12 +22,14 @@ module GTD
       HELP
 
       def initialize(argv)
+        argv = argv.dup
+        @receipt_json = !!argv.delete('--receipt-json')
         @command = argv[0]
         @args = argv[1..]
       end
 
       def run
-        case @command
+        result = case @command
         when 'add', 'a', 'save', 's'
           add_url
         when 'help', '-h', '--help', nil
@@ -33,6 +38,8 @@ module GTD
         else
           raise UnknownCommand, @command
         end
+        GTD::Mutation.record(tool: 'read-review', action: @command, resource_type: 'item', print: @receipt_json) if result.zero? && MUTATIONS.include?(@command)
+        result
       end
 
       private

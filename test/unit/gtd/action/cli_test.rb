@@ -20,8 +20,8 @@ class GTD::Action::CLITest < Minitest::Test
   end
 
   def test_subcommand_help_displays_command_usage
-    cli = GTD::Action::CLI.new(['add', '--help'])
-    output = capture_io { cli.run }.first
+    cli = GTD::Action::CLI.new(['add', 'Private task text', '--help'])
+    output = GTD::Mutation.stub(:record, ->(**) { flunk 'help recorded a mutation' }) { capture_io { cli.run }.first }
     assert_match /Usage:/, output
     assert_match /gtd-action add \[TEXT\]/, output
     assert_match /--project, -P NAME/, output
@@ -31,6 +31,10 @@ class GTD::Action::CLITest < Minitest::Test
     cli = GTD::Action::CLI.new(['a', '--help'])
     output = capture_io { cli.run }.first
     assert_match /gtd-action add \[TEXT\]/, output
+  end
+
+  def test_strict_parser_rejects_invalid_arguments_before_api_calls
+    [[['add', '--bogus'], /unknown flag --bogus/], [['add', '--text'], /--text requires a value/], [['list', '--project', 'Work'], /not valid for list/], [['show', '1', '2'], /extra positional/], [['complete', '1', '--id', '2'], /either a positional ID or --id/], [['modify', '--id', '1', '--id', '2'], /duplicate flag/], [['--force', 'add', 'x'], /command must come before flags/]].each { |argv, message| assert_match message, assert_raises(ArgumentError) { GTD::Action::CLI.new(argv) }.message }
   end
 
   def test_unknown_command_raises_error
@@ -93,12 +97,12 @@ class GTD::Action::CLITest < Minitest::Test
 
   def test_add_with_force_skips_label_check
     api_mock = Minitest::Mock.new
-    api_mock.expect :lookup_project_id, '456', ['Work']
+    api_mock.expect :get, [{ 'id' => '456', 'name' => 'Work' }], ['projects']
     api_mock.expect :post, { 'id' => '123' }, ['tasks', Hash]
     api_mock.expect :task_url, 'https://todoist.com/showTask?id=123', ['123']
 
     GTD::Action::ApiClient.stub :new, api_mock do
-      cli = GTD::Action::CLI.new(['add', '--text', 'Test task', '--project', 'Work', '--force'])
+      cli = GTD::Action::CLI.new(['add', '--text', 'Test task', '--project', 'Work', '--labels', 'new-context', '--force'])
       output = capture_io { cli.run }.first
       assert_match /123 Test task/, output
     end
@@ -106,9 +110,19 @@ class GTD::Action::CLITest < Minitest::Test
     api_mock.verify
   end
 
+  def test_add_enforces_context_project_and_deadline_invariants
+    api = Object.new.tap { |object| object.define_singleton_method(:get) { |path| path == 'labels' ? [{ 'name' => 'known' }] : [{ 'id' => '1', 'name' => 'Container' }, { 'id' => '2', 'name' => 'Leaf', 'parent_id' => '1' }] } }
+    GTD::Action::ApiClient.stub :new, api do
+      assert_match(/unknown labels/, assert_raises(ArgumentError) { GTD::Action::CLI.new(['add', 'x', '--project', 'Leaf', '--labels', 'missing']).run }.message)
+      assert_match(/leaf project/, assert_raises(ArgumentError) { GTD::Action::CLI.new(['add', 'x', '--project', 'Container', '--labels', 'known']).run }.message)
+      assert_match(/real YYYY-MM-DD/, assert_raises(ArgumentError) { GTD::Action::CLI.new(['add', 'x', '--project', 'Leaf', '--labels', 'known', '--deadline', '2026-99-99']).run }.message)
+    end
+  end
+
   def test_add_accepts_positional_text
     api_mock = Minitest::Mock.new
-    api_mock.expect :lookup_project_id, '456', ['Work']
+    api_mock.expect :get, [{ 'name' => 'home' }], ['labels']
+    api_mock.expect :get, [{ 'id' => '456', 'name' => 'Work' }], ['projects']
     api_mock.expect :post, { 'id' => '123' }, ['tasks', {
       content: 'Unpack bag',
       priority: 2,
@@ -130,7 +144,8 @@ class GTD::Action::CLITest < Minitest::Test
 
   def test_add_maps_high_priority_to_todoist_p2
     api_mock = Minitest::Mock.new
-    api_mock.expect :lookup_project_id, '456', ['Work']
+    api_mock.expect :get, [{ 'name' => 'office' }], ['labels']
+    api_mock.expect :get, [{ 'id' => '456', 'name' => 'Work' }], ['projects']
     api_mock.expect :post, { 'id' => '123' }, ['tasks', {
       content: 'Test task',
       priority: 3,
@@ -149,7 +164,8 @@ class GTD::Action::CLITest < Minitest::Test
 
   def test_add_maps_waiting_priority_to_todoist_p4
     api_mock = Minitest::Mock.new
-    api_mock.expect :lookup_project_id, '456', ['Work']
+    api_mock.expect :get, [{ 'name' => 'office' }], ['labels']
+    api_mock.expect :get, [{ 'id' => '456', 'name' => 'Work' }], ['projects']
     api_mock.expect :post, { 'id' => '123' }, ['tasks', {
       content: 'Waiting task',
       priority: 1,
@@ -168,7 +184,8 @@ class GTD::Action::CLITest < Minitest::Test
 
   def test_add_defaults_priority_to_normal
     api_mock = Minitest::Mock.new
-    api_mock.expect :lookup_project_id, '456', ['Work']
+    api_mock.expect :get, [{ 'name' => 'office' }], ['labels']
+    api_mock.expect :get, [{ 'id' => '456', 'name' => 'Work' }], ['projects']
     api_mock.expect :post, { 'id' => '123' }, ['tasks', {
       content: 'Test task',
       priority: 2,
@@ -187,7 +204,8 @@ class GTD::Action::CLITest < Minitest::Test
 
   def test_add_accepts_deadline
     api_mock = Minitest::Mock.new
-    api_mock.expect :lookup_project_id, '456', ['Work']
+    api_mock.expect :get, [{ 'name' => 'computer' }], ['labels']
+    api_mock.expect :get, [{ 'id' => '456', 'name' => 'Work' }], ['projects']
     api_mock.expect :post, { 'id' => '123' }, ['tasks', {
       content: 'Renew subscription',
       priority: 2,
@@ -209,7 +227,7 @@ class GTD::Action::CLITest < Minitest::Test
 
   def test_add_unknown_project_suggests_similar_names
     api_mock = Minitest::Mock.new
-    api_mock.expect :lookup_project_id, nil, ['Other Life']
+    api_mock.expect :get, [{ 'name' => 'home' }], ['labels']
     api_mock.expect :get, [
       { 'id' => '1', 'name' => 'Life' },
       { 'id' => '2', 'name' => 'Other Life Actions', 'parent_id' => '1' }
@@ -228,7 +246,7 @@ class GTD::Action::CLITest < Minitest::Test
 
   def test_add_project_that_is_a_section_points_to_owner
     api_mock = Minitest::Mock.new
-    api_mock.expect :lookup_project_id, nil, ['Retainer Productivity']
+    api_mock.expect :get, [{ 'name' => 'computer' }], ['labels']
     api_mock.expect :get, [{ 'id' => '7', 'name' => 'Speedshop Tasks' }], ['projects']
     api_mock.expect :get, [{ 'id' => '99', 'name' => 'Retainer Productivity', 'project_id' => '7' }], ['sections']
 
@@ -602,6 +620,16 @@ class GTD::Action::CLITest < Minitest::Test
     cli = GTD::Action::CLI.new(['project-comments'])
     error = assert_raises(ArgumentError) { cli.run }
     assert_match /--id required/, error.message
+  end
+
+  def test_mutation_receipts_use_created_comment_and_moved_task_ids
+    receipts = []; api = Object.new.tap { |object| object.define_singleton_method(:post) { |*| { 'id' => 'comment-9' } } }
+    GTD::Action::ApiClient.stub(:new, api) { GTD::Mutation.stub(:record, ->(**args) { receipts << args }) do
+      capture_io { GTD::Action::CLI.new(['task-comment-add', '--id', 'task-1', '--text', 'Note']).run }
+      cli = GTD::Action::CLI.new(['section-move', '--id', 'task-7', '--project', 'Work', '--section', 'Next'])
+      cli.stub(:dispatch, 0) { cli.run }
+    end }
+    assert_equal [['comment', 'comment-9'], ['task', 'task-7']], receipts.map { |receipt| receipt.values_at(:resource_type, :resource_id) }
   end
 
   def test_task_comment_add_requires_id

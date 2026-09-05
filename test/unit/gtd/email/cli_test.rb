@@ -69,6 +69,31 @@ class GTD::Email::CLITest < Minitest::Test
     assert_raises(GTD::Email::MissingArgument) { cli_one_arg.run }
   end
 
+  def test_draft_uses_configured_sender_folder_and_saved_id
+    cli = GTD::Email::CLI.new(['draft', 'to@example.com', 'Subject', 'Body'])
+    capture = ->(*args, **) {
+      assert_equal ['himalaya', 'message', 'save', '--folder', 'My Drafts', '--output', 'json'], args[0...-1]
+      assert_includes args.last, 'From: from@example.com'
+      ['{"id":"42"}', '', Object.new.tap { |status| status.define_singleton_method(:success?) { true } }]
+    }
+    calls = []
+    with_env('GTD_EMAIL_FROM', 'from@example.com') do
+      with_env('GTD_EMAIL_DRAFTS_FOLDER', 'My Drafts') do
+        Open3.stub(:capture3, capture) { cli.stub(:system, ->(*args) { calls << args; true }) { assert_equal 0, cli.run } }
+      end
+    end
+    assert_equal ['himalaya', 'flag', 'add', '--folder', 'My Drafts', '42', 'draft'], calls.first
+  end
+
+  def test_draft_rejects_missing_sender_and_header_injection
+    with_env('GTD_EMAIL_FROM', nil) do
+      assert_raises(GTD::Email::MissingArgument) { GTD::Email::CLI.new(['draft', 'a@b.c', 's', 'b']).run }
+    end
+    with_env('GTD_EMAIL_FROM', 'a@b.c') do
+      assert_raises(GTD::Email::Error) { GTD::Email::CLI.new(['draft', 'a@b.c', "bad\nsubject", 'b']).run }
+    end
+  end
+
   def test_search_requires_query
     cli = GTD::Email::CLI.new(['search'])
     assert_raises(GTD::Email::MissingArgument) { cli.run }

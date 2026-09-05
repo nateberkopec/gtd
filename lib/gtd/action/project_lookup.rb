@@ -7,16 +7,18 @@ module GTD
       private
 
       def resolve_project_id!(name)
-        @api.lookup_project_id(name) || raise(ArgumentError, project_not_found_message(name))
+        project = Names.find(@projects_snapshot ||= @api.get('projects'), name)
+        project&.dig('id') || raise(ArgumentError, project_not_found_message(name))
       end
 
       def resolve_section_id!(project_name, section_name)
-        @api.lookup_section_id(project_name, section_name) ||
-          raise(ArgumentError, section_not_found_message(project_name, section_name))
+        project_id = resolve_project_id!(project_name)
+        section = Names.find(@api.get_with_params('sections', project_id: project_id), section_name)
+        section&.dig('id') || raise(ArgumentError, section_not_found_message(project_name, section_name))
       end
 
       def project_not_found_message(name)
-        projects = @api.get('projects')
+        projects = @projects_snapshot ||= @api.get('projects')
         lines = ["project '#{name}' not found."]
 
         owner = section_owner(name, projects)

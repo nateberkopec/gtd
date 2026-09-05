@@ -1,17 +1,20 @@
 require 'test_helper'
+require 'tmpdir'
+require_relative '../../lib/gtd/mindsweep/cli'
 
 class GtdMindsweepIntegrationTest < Minitest::Test
-  def setup
-    @tool_path = File.join(project_root, 'tools', 'gtd-mindsweep', 'gtd-mindsweep')
-  end
-
-  def test_displays_mind_sweep_content
-    output = `timeout 2 ruby #{@tool_path} 2>&1 || true`
-    assert_includes output, '=== Mind Sweep ==='
-    assert_match /Watch the triggers/, output
+  def test_displays_content_without_wall_clock_delay
+    Dir.mktmpdir do |dir|
+      File.write(File.join(dir, 'sweep_triggers.txt'), "Work\nHome\n")
+      cli = GTD::Mindsweep::CLI.new([], script_dir: dir)
+      output = cli.stub(:sleep, nil) { capture_io { assert_equal 0, cli.run }.first }
+      assert_match(/Mind Sweep.*Work.*Home.*Complete/m, output)
+    end
   end
 
   def test_fails_if_triggers_file_missing
-    skip "This test requires moving the triggers file temporarily"
+    Dir.mktmpdir do |dir|
+      assert_raises(GTD::Mindsweep::MissingTriggersFile) { GTD::Mindsweep::CLI.new([], script_dir: dir).run }
+    end
   end
 end

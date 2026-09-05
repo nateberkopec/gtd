@@ -1,3 +1,5 @@
+require 'date'
+
 module GTD
   module Action
     module TaskCommands
@@ -35,6 +37,7 @@ module GTD
         errors << invalid_priority_message(priority) unless valid_priority?(priority)
 
         raise ArgumentError, errors.join("\n\n") unless errors.empty?
+        validate_task_options!(options)
 
         payload = { content: task_text, priority: todoist_priority(priority) }
         payload[:due_string] = options[:date] if options[:date]
@@ -55,6 +58,7 @@ module GTD
         response = @api.post('tasks', payload)
 
         if response && response['id']
+          @mutation_resource_id = response['id']
           puts "#{response['id']} #{task_text}"
           puts @api.task_url(response['id'])
         end
@@ -63,6 +67,7 @@ module GTD
 
       def modify_task(options)
         raise ArgumentError, '--id required for modify command' unless options[:id]
+        validate_task_options!(options)
         raise ArgumentError, invalid_priority_message(options[:priority]) if options[:priority] && !valid_priority?(options[:priority])
 
         update_payload = {}
@@ -135,6 +140,29 @@ module GTD
       end
 
       private
+
+      def validate_task_options!(options)
+        raise ArgumentError, '--section requires --project' if options[:section] && !options[:project]
+        raise ArgumentError, 'use either --date or --clear-date' if options[:date] && options[:clear_date]
+        raise ArgumentError, 'use either --deadline or --clear-deadline' if options[:deadline] && options[:clear_deadline]
+        if options[:deadline]
+          parsed = Date.iso8601(options[:deadline]) rescue nil
+          raise ArgumentError, '--deadline must be a real YYYY-MM-DD date' unless parsed&.iso8601 == options[:deadline]
+        end
+        if options[:labels] && !options[:force]
+          requested = options[:labels].split(',').map { |label| label.strip.sub(/^@/, '') }
+          existing = @api.get('labels').map { |label| label['name'].downcase }
+          missing = requested.reject { |label| existing.include?(label.downcase) }
+          raise ArgumentError, "unknown labels: #{missing.join(', ')}" unless missing.empty?
+        end
+        return unless options[:project]
+
+        @projects_snapshot ||= @api.get('projects')
+        project = Names.find(@projects_snapshot, options[:project])
+        return unless project && @projects_snapshot.any? { |candidate| candidate['parent_id'].to_s == project['id'].to_s }
+
+        raise ArgumentError, "project '#{options[:project]}' is not a leaf project"
+      end
 
       def print_task_line(task)
         parts = ["#{task['id']} [P#{ui_priority(task['priority'])}] #{task['content']}"]

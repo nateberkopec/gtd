@@ -1,3 +1,4 @@
+require 'date'
 require 'json'
 require 'open3'
 
@@ -9,10 +10,12 @@ module GTD
 end
 
 require_relative 'recurrence'
+require_relative '../mutation'
 
 module GTD
   module Reminders
     class CLI
+      MUTATIONS = %w[add new edit update complete c done delete d remove].freeze
       HELP_TEXT = <<~HELP
         gtd-reminders - Reminders.app CLI wrapper (remindctl)
 
@@ -41,15 +44,27 @@ module GTD
 
       DATE_ONLY_PATTERN = /^\d{4}-\d{2}-\d{2}$/
       STABLE_ID_PATTERN = /\A[0-9A-F-]{8,}\z/i
-      OUTPUT_FLAGS = ['--json', '--json-output', '--jsonOutput', '-j', '--plain', '--quiet', '-q'].freeze
+      JSON_FLAGS = %w[--json --json-output --jsonOutput -j].freeze
+      QUIET_FLAGS = %w[--quiet -q].freeze
+      OUTPUT_FLAGS = [*JSON_FLAGS, '--plain', *QUIET_FLAGS].freeze
       REMINDER_TOOL = File.expand_path('../../../tools/_gtd-reminders/reminder-tool.swift', __dir__)
 
       def initialize(argv)
+        argv = argv.dup
+        @receipt_json = !!argv.delete('--receipt-json')
         @command = argv[0]
         @args = argv[1..]
       end
 
       def run
+        result = dispatch
+        GTD::Mutation.record(tool: 'reminders', action: @command, resource_type: 'reminder',
+                             resource_id: @mutation_resource_id || (@args.first unless %w[add new].include?(@command)),
+                             print: @receipt_json) if result.zero? && MUTATIONS.include?(@command)
+        result
+      end
+
+      def dispatch
         case @command
         when 'list', 'l'
           list_reminders
@@ -80,8 +95,11 @@ module GTD
       private
 
       def list_reminders
-        args = @args.empty? ? @args : with_stable_output(@args)
-        system('remindctl', 'list', *args) ? 0 : 1
+        if @args.empty?
+          system('remindctl', 'show', 'all', '--plain') ? 0 : 1
+        else
+          system('remindctl', 'list', *with_stable_output(@args)) ? 0 : 1
+        end
       end
 
       def add_reminder
@@ -89,7 +107,14 @@ module GTD
         raise Error, '--clear-repeat only applies to edit' if clear_repeat
 
         due_value = extract_due_value(args)
+        raise Error, 'add requires a title' if args.empty? || args.first.start_with?('-')
+        raise Error, '--due requires a value' if args.include?('--due') && !due_value
         raise Error, '--repeat requires --due' if repeat_rule && !due_value
+        raise Error, 'choose exactly one output format' if args.count { |arg| OUTPUT_FLAGS.include?(arg) } > 1
+        if due_value&.match?(DATE_ONLY_PATTERN)
+          parsed = Date.iso8601(due_value) rescue nil
+          raise Error, '--due must be a real YYYY-MM-DD date' unless parsed&.iso8601 == due_value
+        end
 
         rrule = repeat_rule && Recurrence.to_rrule(repeat_rule)
         date_only = due_value && date_only?(due_value)
@@ -110,8 +135,14 @@ module GTD
         return 1 unless success
 
         reminder_id = output_format == 'json' ? JSON.parse(raw_output)['id'] : raw_output.strip.split("\t")[0]
-        return 1 if date_only && !set_date_only_due(reminder_id, due_value)
-        return 1 if rrule && !set_recurrence(reminder_id, rrule)
+        raise Error, 'remindctl did not return a stable reminder ID' unless reminder_id&.match?(STABLE_ID_PATTERN)
+        @mutation_resource_id = reminder_id
+        fixed = (!date_only || set_date_only_due(reminder_id, due_value)) && (!rrule || set_recurrence(reminder_id, rrule))
+        unless fixed
+          rolled_back = system('remindctl', 'delete', reminder_id, '--force', '--no-input')
+          detail = rolled_back ? 'created reminder was rolled back' : "rollback failed; manually delete #{reminder_id}"
+          raise Error, "reminder fixup failed; #{detail}"
+        end
 
         print_add_result(raw_output, output_format, due_value, rrule)
         0
@@ -137,6 +168,7 @@ module GTD
         rest, repeat_rule, clear_repeat = extract_repeat(@args[1..])
         raise Error, 'use either --repeat or --clear-repeat, not both' if repeat_rule && clear_repeat
 
+        raise Error, 'repeat changes must be edited separately' if !rest.empty? && (repeat_rule || clear_repeat)
         rrule = repeat_rule && Recurrence.to_rrule(repeat_rule)
         run_remindctl = !rest.empty? || (!rrule && !clear_repeat)
         return 1 if run_remindctl && !system('remindctl', 'edit', reminder_id, *rest)
@@ -224,14 +256,14 @@ module GTD
       end
 
       def detect_output_format(args)
-        return 'json' if args.include?('--json')
+        return 'json' if (args & JSON_FLAGS).any?
         return 'plain' if args.include?('--plain')
-        return 'quiet' if args.include?('--quiet')
+        return 'quiet' if (args & QUIET_FLAGS).any?
         'standard'
       end
 
       def strip_output_flags(args)
-        args.reject { |arg| ['--json', '--plain', '--quiet'].include?(arg) }
+        args.reject { |arg| OUTPUT_FLAGS.include?(arg) }
       end
 
       def capture_remindctl(*args)

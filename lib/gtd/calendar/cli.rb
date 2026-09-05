@@ -1,4 +1,5 @@
 require 'date'
+require_relative '../mutation'
 
 module GTD
   module Calendar
@@ -6,6 +7,7 @@ module GTD
     class UnknownCommand < Error; end
 
     class CLI
+      MUTATIONS = %w[add new edit e delete d].freeze
       HELP_TEXT = <<~HELP
         gtd-calendar - Calendar CLI wrapper (khal + vdirsyncer)
 
@@ -27,13 +29,15 @@ module GTD
       HELP
 
       def initialize(argv)
+        argv = argv.dup
+        @receipt_json = !!argv.delete('--receipt-json')
         @command = argv[0]
         @args = argv[1..]
         ensure_path_includes_local_bin
       end
 
       def run
-        case @command
+        result = case @command
         when 'list', 'l'
           list_events
         when 'past'
@@ -42,7 +46,9 @@ module GTD
           today_events
         when 'tomorrow'
           tomorrow_events
-        when 'add', 'new'
+        when 'add'
+          interactive_add
+        when 'new'
           add_event
         when 'edit', 'e'
           edit_event
@@ -58,6 +64,8 @@ module GTD
         else
           raise UnknownCommand, @command
         end
+        GTD::Mutation.record(tool: 'calendar', action: @command, resource_type: 'event', print: @receipt_json) if result.zero? && MUTATIONS.include?(@command)
+        result
       end
 
       private
@@ -91,13 +99,12 @@ module GTD
         result ? 0 : 1
       end
 
+      def interactive_add
+        system('khal', 'new', '--interactive', *@args) ? 0 : 1
+      end
+
       def add_event
-        result = if @args.empty?
-          system('khal', 'new')
-        else
-          system('khal', 'new', *@args)
-        end
-        result ? 0 : 1
+        system('khal', 'new', *@args) ? 0 : 1
       end
 
       def edit_event
@@ -106,7 +113,7 @@ module GTD
       end
 
       def delete_event
-        result = system('khal', 'edit', '--delete', *@args)
+        result = system('khal', 'edit', *@args)
         result ? 0 : 1
       end
 

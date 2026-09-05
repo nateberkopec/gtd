@@ -1,4 +1,6 @@
+require 'json'
 require 'open3'
+require_relative '../mutation'
 
 module GTD
   module Email
@@ -7,6 +9,7 @@ module GTD
     class UnknownCommand < Error; end
 
     class CLI
+      MUTATIONS = %w[archive a blackhole delete d move m draft].freeze
       BLACKHOLE_FOLDER = '+SaneBlackHole'.freeze
       BRIEF_LINE_LIMIT = 40
       BRIEF_LINE_WIDTH = 200
@@ -30,16 +33,27 @@ module GTD
         for read/archive/blackhole/delete/move. e.g. `archive 12 --folder +SaneNews`
 
         Configuration:
+          GTD_EMAIL_FROM is required for drafts; GTD_EMAIL_DRAFTS_FOLDER defaults to Drafts.
           Run 'himalaya' for interactive setup
           Config: ~/.config/himalaya/config.toml
       HELP
 
       def initialize(argv)
+        argv = argv.dup
+        @receipt_json = !!argv.delete('--receipt-json')
         @command = argv[0]
         @args = argv[1..]
       end
 
       def run
+        result = dispatch
+        GTD::Mutation.record(tool: 'email', action: @command, resource_type: 'message',
+                             resource_id: @mutation_resource_id || @args.first,
+                             print: @receipt_json) if result.zero? && MUTATIONS.include?(@command)
+        result
+      end
+
+      def dispatch
         case @command
         when 'list', 'l'
           list_emails
@@ -163,25 +177,32 @@ module GTD
 
       def search_emails
         raise MissingArgument, 'search requires a query' if @args.empty?
-        system('himalaya', 'envelope', 'list', '--query', @args.join(' '), err: File::NULL)
+        system('himalaya', 'envelope', 'list', *@args, err: File::NULL)
         $?.success? ? 0 : 1
       end
 
       def draft_email
         raise MissingArgument, 'draft requires TO, SUBJECT, and BODY' if @args.size < 3
-        to = @args[0]
-        subject = @args[1]
+        from = ENV['GTD_EMAIL_FROM']
+        raise MissingArgument, 'GTD_EMAIL_FROM is required for drafts' if from.to_s.empty?
+        to, subject = @args.first(2)
+        raise Error, 'email headers cannot contain newlines' if [from, to, subject].any? { |value| value.match?(/[\r\n]/) }
+
+        folder = ENV.fetch('GTD_EMAIL_DRAFTS_FOLDER', 'Drafts')
         body = @args[2..].join(' ')
-        html_body = body.split("\n").map { |line| "<div>#{line.empty? ? '<br>' : escape_html(line)}</div>" }.join
-        message = "From: me@nateberkopec.com\r\nTo: #{to}\r\nSubject: #{subject}\r\nContent-Type: text/html; charset=UTF-8\r\nMIME-Version: 1.0\r\n\r\n#{html_body}\r\n"
-        IO.popen(['himalaya', 'message', 'save', '--folder', 'Drafts'], 'w') { |io| io.write(message) }
-        return 1 unless $?.success?
-        id = `himalaya envelope list --folder Drafts -o json 2>/dev/null`
-        require 'json'
-        drafts = JSON.parse(id)
-        latest = drafts.max_by { |d| d["id"].to_i }
-        system('himalaya', 'flag', 'add', '--folder', 'Drafts', latest["id"].to_s, 'draft', err: File::NULL)
-        $?.success? ? 0 : 1
+        html = body.split("\n").map { |line| "<div>#{line.empty? ? '<br>' : escape_html(line)}</div>" }.join
+        message = "From: #{from}\r\nTo: #{to}\r\nSubject: #{subject}\r\nContent-Type: text/html; charset=UTF-8\r\nMIME-Version: 1.0\r\n\r\n#{html}\r\n"
+        output, error, status = Open3.capture3('himalaya', 'message', 'save', '--folder', folder, '--output', 'json', message)
+        raise Error, "himalaya save failed: #{error.strip}" unless status.success?
+        saved = JSON.parse(output)
+        saved = saved.first if saved.is_a?(Array)
+        id = saved['id'] if saved.is_a?(Hash)
+        raise Error, 'himalaya save did not return a stable draft ID' if id.to_s.empty?
+        @mutation_resource_id = id
+
+        system('himalaya', 'flag', 'add', '--folder', folder, id.to_s, 'draft') ? 0 : 1
+      rescue JSON::ParserError
+        raise Error, 'himalaya save returned invalid JSON'
       end
 
       def escape_html(text)

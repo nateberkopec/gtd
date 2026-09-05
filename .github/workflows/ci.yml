@@ -1,32 +1,26 @@
 name: CI
-
 on:
-  push:
-    branches: [main]
-  pull_request:
-    branches: [main]
+  push: {branches: [main]}
+  pull_request: {branches: [main]}
 
 jobs:
   test:
-    runs-on: ubuntu-latest
-
+    strategy:
+      matrix: {os: [ubuntu-latest, macos-latest]}
+    runs-on: ${{ matrix.os }}
     steps:
-      - uses: actions/checkout@v5
-
-      - name: Set up Ruby
-        uses: ruby/setup-ruby@v1
-        with:
-          ruby-version: ruby
-          bundler-cache: true
-
-      - name: Run Ruby tests
-        run: bundle exec rake test
-
-      - name: Install fish
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with: {fetch-depth: 0}
+      - if: runner.os == 'macOS'
+        uses: jdx/mise-action@5ac50f778e26fac95da98d50503682459e86d566 # v3.2.0
+      - uses: ruby/setup-ruby@95ef2b042f9d7a56d8268cba8559e2842e2ad01b
+        with: {ruby-version: '4.0.6', bundler-cache: true}
+      - run: bundle exec rake test
+      - if: runner.os == 'Linux'
         run: sudo apt-get update && sudo apt-get install -y fish
-
-      - name: Check fish syntax
-        run: fish test/check-fish-syntax.fish
-
-      - name: Check bin script lengths
-        run: fish test/check-bin-lengths.fish
+      - if: runner.os == 'Linux'
+        run: fish test/check-fish-syntax.fish && fish test/check-bin-lengths.fish
+      - if: runner.os == 'macOS'
+        run: |
+          for file in .agents/skills/*/scripts/*.applescript; do osacompile -o /tmp/gtd-check.scpt "$file"; done
+          xcrun swiftc -typecheck tools/_gtd-reminders/reminder-tool.swift
