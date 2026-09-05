@@ -1,7 +1,5 @@
 ---
-description: Continue the current review with no changes to the displayed items
+description: Advance the review without changes
 ---
 
-Continue the current review with no changes.
-
-Treat `/next` exactly as: "continue with no changes; do not mutate the displayed items." Do not complete, delete, edit, move, archive, create from, or otherwise apply dispositions to the items currently displayed. Advance to the next item or batch and preserve review progress.
+Show the next item/batch; preserve progress. `/next` never completes, deletes, edits, moves, archives, creates from, or disposes of displayed items.
