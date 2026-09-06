@@ -29,6 +29,7 @@ Paths are relative to the repo root.
 | `.agents/skills/process-inbox/scripts/append-to-note.applescript` | Append text to an existing note by exact title | `osascript PATH "Title" "Text to add"` |
 | `.agents/skills/weekly-review/scripts/recent-notes.applescript` | Notes modified in the last N days (default 7) | `osascript PATH 7` |
 | `.agents/skills/weekly-review/scripts/somedaymaybe-notes.applescript` | Every `#somedaymaybe` note with a one-line snippet | `osascript PATH` |
+| `.agents/skills/weekly-review/scripts/read-note.applescript` | Read one note's complete plaintext by unique exact title | `osascript PATH "Title"` |
 
 Body text passed to `create-note` and `append-to-note` is plain text; newlines become paragraphs and HTML is escaped.
 
@@ -49,18 +50,6 @@ APPLESCRIPT
 ```
 
 Combine separate native queries when searching titles and bodies; deduplicate their names after Notes returns the matches.
-
-### Read one note's text by exact title
-
-```fish
-osascript - "Note title" <<'APPLESCRIPT'
-on run argv
-  tell application "Notes"
-    return plaintext of (first note whose name is (item 1 of argv))
-  end tell
-end run
-APPLESCRIPT
-```
 
 ### Delete a note by exact title
 

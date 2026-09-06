@@ -4,7 +4,7 @@ module GTD
       VALUE_FLAGS = {
         '--filter' => :filter, '-f' => :filter, '--text' => :text, '-t' => :text,
         '--id' => :id, '-i' => :id, '--name' => :name, '-n' => :name,
-        '--expect-name' => :expect_name, '--parent-id' => :parent_id,
+        '--expect-name' => :expect_name, '--expect-descendants' => :expect_descendants, '--parent-id' => :parent_id,
         '--parent' => :parent_id, '-R' => :parent_id, '--priority' => :priority,
         '-p' => :priority, '--date' => :date, '-d' => :date, '--deadline' => :deadline,
         '--project' => :project, '-P' => :project, '--section' => :section, '-S' => :section,
@@ -17,13 +17,14 @@ module GTD
       GROUPS = {
         list: %i[filter], add: %i[text project priority date deadline section labels description parent_id force],
         modify: %i[id text priority date clear_date deadline clear_deadline project section labels description],
-        id: %i[id], project_add: %i[name parent_id], project_update: %i[id name],
+        id: %i[id], delete: %i[id expect_descendants], project_add: %i[name parent_id], project_update: %i[id name],
         project_delete: %i[id expect_name], project: %i[project], section_add: %i[name project],
         section_move: %i[id project section], name: %i[name], comment_add: %i[id text],
         completed: %i[project limit], limit: %i[limit], none: []
       }.freeze
       COMMAND_GROUP = {
         'list'=>:list, 'l'=>:list, 'add'=>:add, 'a'=>:add, 'modify'=>:modify, 'm'=>:modify,
+        'delete'=>:delete, 'd'=>:delete,
         'project-add'=>:project_add, 'project-create'=>:project_add, 'project-update'=>:project_update,
         'project-rename'=>:project_update, 'project-delete'=>:project_delete, 'project-remove'=>:project_delete,
         'section-list'=>:project, 'section-add'=>:section_add, 'section-create'=>:section_add,
@@ -32,7 +33,7 @@ module GTD
         'task-comment-add'=>:comment_add, 'project-comment-add'=>:comment_add,
         'completed'=>:completed, 'activity'=>:limit
       }.freeze
-      ID_COMMANDS = %w[complete c close reopen uncomplete delete d show project-show section-delete label-delete label-remove task-comments project-comments comment-delete].freeze
+      ID_COMMANDS = %w[complete c close reopen uncomplete show project-show section-delete label-delete label-remove task-comments project-comments comment-delete].freeze
       ZERO_POSITIONALS = %w[projects project-add project-create project-update project-rename project-delete project-remove labels contexts label-add label-create label-update label-rename label-delete label-remove section-list section-add section-create section-move section-delete task-comments project-comments task-comment-add project-comment-add comment-delete completed activity inbox waiting overdue dusty duplicates].freeze
 
       private

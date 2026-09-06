@@ -78,6 +78,15 @@ class GtdActionIntegrationTest < Minitest::Test
     assert_match /--id required/, output
   end
 
+  def test_delete_refuses_active_subtasks
+    output, success = run_tool('delete', '--id', 't1')
+    refute success
+    assert_match /1 active descendants/, output
+    assert_match /t2.*Keep this subtask/, output
+    assert_match /--expect-descendants/, output
+    refute_match /fake_todoist: unexpected DELETE/, output
+  end
+
   def test_modify_without_id_shows_error
     output, success = run_tool('modify', '--text', 'New text')
     refute success

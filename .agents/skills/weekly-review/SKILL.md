@@ -32,11 +32,7 @@ Follow the review authorization and reconfirmation policy in `../../../AGENTS.md
 
 Goal: Empty your head and process all accumulated inputs.
 
-### 1.1 Process Digital Inboxes
-
-Run the `process-inbox` skill to zero everything out.
-
-### 1.2 Mind Sweep
+### 1.1 Mind Sweep
 
 Tell the user:
 > "Run this in a separate terminal to trigger your mind sweep:"
@@ -47,7 +43,7 @@ The script displays triggers one at a time (every 0.5 seconds). User should capt
 When done:
 > "Mind sweep complete? Tell me what you captured, or say 'done' if you captured everything directly."
 
-### 1.3 Review Recent Notes
+### 1.2 Review Recent Notes
 
 List notes modified in the last 7 days with the checked-in script (one line per note: timestamp, tab, title):
 
@@ -63,7 +59,14 @@ Present any recently modified notes to the user:
 If no recent notes:
 > "No notes modified in the last week. Anything else on your mind?"
 
+### 1.3 Process Inboxes
+
+Run the `process-inbox` skill after the mind sweep and recent-notes review so their new captures are processed before Phase 2. When that skill finishes, resume this review here.
+
 **Phase 1 Complete:**
+
+Report inbox zero only when the final refresh confirms it. If items remain unprocessed or a source could not be checked, report those exceptions instead.
+
 > "Phase 1 complete! Your head is empty and inboxes are at zero. Ready for Phase 2?"
 
 ## Phase 2: Get Current
@@ -100,8 +103,8 @@ Present only quality problems in numbered batches: task ID and text, the substan
 
 Also inspect these anomaly queues, one queue at a time. Reuse the quality review's findings and decisions for overlapping tasks:
 
-1. **Overdue** — run `gtd-action overdue` to find legacy overdue Todoist dates. Also check dedicated deadlines in the full task inventory, since this queue filters dates. Propose correction of missed deadlines, conversion of genuine cutoffs to deadlines, or removal of unsupported dates.
-2. **Duplicates** — run `gtd-action duplicates`. It prints groups of tasks whose text matches after normalizing case and punctuation; flag them for user review and add obvious near-duplicates from the quality review. Delete only the user's selected item under the review authorization policy.
+1. **Overdue** — run `gtd-action overdue` to find legacy overdue Todoist dates. Also check dedicated deadlines in the full task inventory, since this queue filters dates. Exclude `deadline_audit_snoozed` tasks from date/deadline recommendations, but not from task-quality review; `priority_audit_snoozed` does not suppress date/deadline checks. Propose correction of missed deadlines, conversion of genuine cutoffs to deadlines, or removal of unsupported dates.
+2. **Duplicates** — follow the Deduplication Audit in `../process-inbox/SKILL.md`, reusing end-of-inbox findings and decisions when the inventory is unchanged. Include near-duplicates from the quality review and all affected descendants in any proposed deletion.
 3. **False waiting items** — use the waiting-for findings from the quality review. Propose corrections when evidence shows no dependency; ask when the communication or blocking state is unknown.
 4. **Stale/dusty** — run `gtd-action dusty` (undated tasks created more than 90 days ago). Propose keeping active, tickling for later, or deleting; ask when commitment is unclear. Staleness alone never justifies P2. A kept task changes priority only if it meets the same criteria as any other task.
 
@@ -113,20 +116,24 @@ Use the Priority and Deadline Audit policy in `../process-inbox/SKILL.md`: hard 
 gtd-action projects
 ```
 
-> "Let's review your projects. For each one: Is it still active? Does it have a next action?"
+Inventory all active projects under **Life**, including empty ones. Keep this project review Life-only; the task-quality review above still covers all tasks.
 
-This is where we go through each other list in Todoist with items in it, one by one.
+Distinguish committed **outcome projects** from organizational containers, general action buckets such as `Other Life Actions`, and reference/choice lists. Scan the latter for classification, but do not count them as outcome projects. An empty project is not evidence that its commitment is finished.
 
-We do _not_ review any projects inside Speedshop, only in the Life category.
+For each outcome project, read its recorded outcome from project comments and relevant support unless already available:
 
-For each project:
-- **Active with next action:** Good, move on
-- **Active without next action:** Define next action now
-- **Completed:** Celebrate and archive
-- **Stalled:** Either define next action or move to someday/maybe
-- **No longer relevant:** Archive or delete
+```fish
+gtd-action project-comments --id PROJECT_ID
+```
 
-Reuse the task-quality findings from section 2.1. Clarify only newly discovered or unresolved issues; do not re-interview the user about tasks already assessed.
+Compare that outcome with the current available next action, reusing section 2.1's findings:
+- **Active with an available next action:** Keep; no repeated clarification needed.
+- **Active without an available next action, including empty projects:** Propose the first action or ask the targeted question needed to define it.
+- **Outcome unclear:** Clarify what completion would mean rather than inventing it.
+- **Completed:** Confirm the outcome is achieved, then propose archiving.
+- **Stalled or no longer committed:** Propose a next action, someday/maybe, archive, or deletion as appropriate; apply only the accepted disposition.
+
+Report outcome projects reviewed separately from containers and lists scanned. Clarify only new or unresolved issues.
 
 ### 2.3 Review Waiting For
 
@@ -190,17 +197,23 @@ Goal: Strategic thinking and possibility review.
 
 ### 3.1 Review Someday/Maybe
 
-List every note whose body contains `#somedaymaybe`, one line per note with a short snippet:
+Inventory every note whose body contains `#somedaymaybe`; use the titles and snippets for navigation:
 
 ```fish
 osascript .agents/skills/weekly-review/scripts/somedaymaybe-notes.applescript
 ```
 
-Read a full note only when the user wants to discuss it (see `../../../docs/apple-notes-applescript.md`).
+Review notes one at a time. Show **note N of TOTAL** and its complete plaintext before asking for a disposition, including every idea in legacy grouped notes:
+
+```fish
+osascript .agents/skills/weekly-review/scripts/read-note.applescript "Exact note title"
+```
+
+Page long notes without omitting content, continuing until the full note has been presented. If the user explicitly chooses overview or skips a note, honor that choice without changing it. Snippets alone are not the default review. See `../../../docs/apple-notes-applescript.md` for other Notes operations.
 
 > "Let's look at your Someday/Maybe list. Any of these ready to become active projects?"
 
-For each item:
+For each note or selected idea within it:
 - **Activate:** Create project, define next action
 - **Keep:** Still interesting, leave it
 - **Delete:** No longer appeals, remove it
@@ -233,7 +246,8 @@ At the end, summarize:
 - Items processed: [N]
 - Actions completed: [N]
 - New actions created: [N]
-- Projects reviewed: [N]
+- Outcome projects reviewed: [N]
+- Containers and lists scanned: [N]
 - Waiting-for items checked: [N]
 
 ## Tools Used
@@ -241,7 +255,7 @@ At the end, summarize:
 - `gtd-action inbox/overdue/duplicates/waiting/dusty/projects` - Todoist queues
 - `gtd-email list` - Email inbox
 - `gtd-calendar past/list` - Calendar review
-- `osascript` with `scripts/recent-notes.applescript` and `scripts/somedaymaybe-notes.applescript` - Notes review
+- `osascript` with `scripts/recent-notes.applescript`, `scripts/somedaymaybe-notes.applescript`, and `scripts/read-note.applescript` - Notes review
 - `process-inbox` skill - For Phase 1
 - `clarify-item` skill - For new captures
 - `assign-context` skill - For new actions

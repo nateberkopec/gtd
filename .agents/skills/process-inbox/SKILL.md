@@ -17,7 +17,7 @@ At kickoff, show this visible reminder:
 2. **Physical inbox** — ask the user to list papers, notes, or objects
 3. **Email** — INBOX, +SaneLater, and +SaneNews
 4. **Todoist inbox** — `gtd-action inbox`
-5. **Priority and Deadline Audit and final refresh**
+5. **Final refresh and audits** — Deduplication Audit, then Priority and Deadline Audit
 6. **YNAB budget** — open the existing budget URL only after every other inbox step is finished
 
 Reminders.app is the tickler backend, not an inbox. Due and overdue reminders surface tickler items for processing but are not a separate capture inbox.
@@ -59,7 +59,7 @@ gtd-action inbox
 
 If the wrapper fails, troubleshoot it rather than bypassing it with direct API calls.
 
-When adding next actions, `gtd-action add` defaults to `--priority normal`, ignores a leading `#` and case in `--project`, and suggests close matches when a project name is wrong. Read its error message before retrying.
+When a capture stays in Todoist, follow Step 7 of `../clarify-item/SKILL.md` to modify it in place and preserve its ID and supporting material. For genuinely new actions, `gtd-action add` defaults to `--priority normal`, ignores a leading `#` and case in `--project`, and suggests close matches when a project name is wrong. Read its error message before retrying.
 
 ### Whisper Items
 
@@ -146,13 +146,13 @@ Open images so the user can see them. Use direct filesystem operations and `tras
 
 ### YNAB Budget
 
-Make this the final operation of the entire inbox workflow, after the final refresh, Priority and Deadline Audit, and completion report. Do not categorize transactions, run a categorization workflow, or wait for categorization. Open the existing budget directly for the user:
+Make this the final operation of the entire inbox workflow, after the final refresh, both audits, and completion report. Do not categorize transactions, run a categorization workflow, or wait for categorization. Open the existing budget directly for the user:
 
 ```fish
 open "https://app.ynab.com/08734e5a-d7e9-4e6f-bf3e-45d209d1213f/budget"
 ```
 
-Say that the budget is open for the user’s review, then end the workflow without waiting for confirmation.
+Say that the budget is open for the user’s review, then finish this inbox-processing invocation without waiting for confirmation. When called from another workflow, such as `weekly-review`, return to its next step; otherwise end the session.
 
 ## Mutation Safety
 
@@ -161,6 +161,28 @@ Follow the review authorization and reconfirmation policy in `../../../AGENTS.md
 ```fish
 gtd-action project-delete --id PROJECT_ID --expect-name "Exact Project Name"
 ```
+
+Task deletion refuses unacknowledged active descendants and lists their IDs, titles, and parents. Include the parent and every descendant in the proposed deletion scope and count all of them against the bulk-deletion threshold. Preserve the parent if its children should survive; never substitute completion or delete/recreate children to bypass the guard. Only after the full cascade is approved, pass its exact descendant IDs:
+
+```fish
+gtd-action delete --id PARENT_ID --expect-descendants "CHILD_ID,GRANDCHILD_ID"
+```
+
+A changed descendant set requires a fresh proposal and confirmation, not an automatic retry with the new IDs.
+
+## Deduplication Audit
+
+Run once at the end of inbox processing, after the final refresh and before the Priority and Deadline Audit. This is an end-of-inbox pass, not a pre-create gate.
+
+```fish
+gtd-action list
+gtd-action duplicates
+```
+
+1. Inspect normalized-text duplicate groups and the full active inventory for near-duplicates with the same entity and outcome, including repeat notifications, ticklers, and superseded versions. Reuse current inventory and prior review decisions when unchanged.
+2. Read candidate tasks' project/parent context, descriptions, comments, labels, and deadlines before treating them as equivalent. Similar wording in different projects or separate occurrences is not enough.
+3. Propose each group with exact IDs: which task to keep, which to remove, and any unique supporting material to preserve in the survivor. Include affected descendants under Mutation Safety above. Ask when these might be separate commitments; never merge or delete automatically.
+4. Apply accepted support changes in place, verify them, then perform only the approved deletions. Re-fetch the survivors and duplicate queue; report resolved groups and any kept or unresolved candidates. Carry decisions into the priority/deadline pass so deleted tasks are not audited.
 
 ## Priority and Deadline Audit
 
@@ -190,7 +212,7 @@ Todoist dates are not part of this GTD system. Leave next actions undated unless
 
 ### Steps
 
-1. Fetch each level, one call per level so the reasoning stays per-queue:
+1. Fetch each level for the **priority check**, one call per level so the reasoning stays per-queue. Priority snoozes apply only to this check:
 
    ```fish
    gtd-action list --filter "p1 & !@priority_audit_snoozed"
@@ -199,21 +221,34 @@ Todoist dates are not part of this GTD system. Leave next actions undated unless
    gtd-action list --filter "p4 & !@priority_audit_snoozed"
    ```
 
-2. Check every action against its priority and deadline:
+2. Independently fetch the **date/deadline check** inventory, including priority-snoozed actions. A deadline snooze applies only to dates/deadlines:
+
+   ```fish
+   gtd-action list --filter "!@deadline_audit_snoozed"
+   ```
+
+3. Apply each check to its own inventory:
    - **P4** — the wording must show a dependency or block ("Waiting: …", "after X ships"). Otherwise propose P3, or P2 if someone is waiting on the user.
    - **P2** — the action must name someone waiting on the user or a cost that grows with delay. Otherwise propose P3.
    - **P3** — propose P2 when someone is waiting on the user or the value decays; propose P4 when it is actually blocked.
    - **P1** — list every item and ask whether it still belongs there; propose P2 unless the user confirms it. Do not propose P1 for anything.
    - **Deadlines** — flag missing hard deadlines, deadlines encoded only in task text, and Todoist dates that should be converted to deadlines or removed.
-3. Present priority and deadline corrections as one numbered batch: ID, action text, current → proposed value, correction type, and a one-line reason. Leave correct items out and report how many were checked. Use the same batch reply protocol as inbox processing.
-4. Rejection leaves the task unchanged. Snooze only when the user requests it or accepts a proposal that explicitly includes exclusion from future audits. In that case, ensure the `priority_audit_snoozed` label exists, then add it while preserving every existing label on that action. Future audits exclude snoozed actions until the user asks to reconsider one; then remove the snooze label and audit it normally. Include snoozing in a batch proposal when useful rather than asking an extra question after every rejection.
+4. Present priority and deadline corrections as one numbered batch: ID, action text, current → proposed value, correction type, and a one-line reason. Leave correct items out and report how many were checked in each dimension. Use the same batch reply protocol as inbox processing.
+5. Rejection leaves the task unchanged. Snooze only when requested or explicitly included in an accepted proposal, specifying the dimension:
+   - `priority_audit_snoozed` suppresses priority recommendations only, including on already-labeled tasks.
+   - `deadline_audit_snoozed` suppresses date/deadline recommendations only.
+   - Apply both only when both exclusions are authorized. Neither label suppresses deduplication or task-quality review.
+
+   Ensure the requested label exists before adding it, preserving every existing label. For example, an accepted priority snooze:
 
    ```fish
    gtd-action label-add --name priority_audit_snoozed
    gtd-action modify --id ID --labels "existing_label,priority_audit_snoozed"
    ```
 
-5. After acceptance, apply each change and re-fetch the affected levels:
+   For a date/deadline snooze, use `deadline_audit_snoozed` instead. Leave the other dimension active. On a request to reconsider, remove only the relevant snooze label and audit that dimension. Include snoozing in the original proposal when useful rather than asking an extra question after every rejection.
+
+6. After acceptance, apply each change and re-fetch the affected priority and date/deadline inventories:
 
    ```fish
    gtd-action modify --id ID --priority high
@@ -221,11 +256,11 @@ Todoist dates are not part of this GTD system. Leave next actions undated unless
 
 ## Completion
 
-Refresh Todoist, email, surfaced reminders, and the filesystem inbox. Process newly arrived items in the same way. When clear, run the Priority and Deadline Audit and report counts and dispositions without implying that accepted next actions were completed. Then open YNAB as the final operation and end the workflow.
+Refresh Todoist, email, surfaced reminders, and the filesystem inbox. Process newly arrived items in the same way. When clear, run the Deduplication Audit, then the Priority and Deadline Audit, and report counts and dispositions without implying that accepted next actions were completed. Finish with the YNAB Budget step above.
 
 ## Tools Used
 
-- `gtd-action inbox/add/modify/complete/delete`
+- `gtd-action inbox/list/duplicates/add/modify/complete/delete`
 - `gtd-email list/read --brief/archive/blackhole/delete/move`
 - `gtd-read-review add`
 - `gtd-reminders due/overdue/complete/edit/delete`

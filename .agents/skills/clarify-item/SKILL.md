@@ -123,11 +123,21 @@ gtd-action labels
 
 Propose the most appropriate exact existing leaf project; projects with children are containers and do not receive actions. Use the assign-context skill to propose available contexts as part of the same disposition.
 
-Add the action with the selected project and context:
+For an existing Todoist capture that remains in Todoist, modify its existing ID rather than deleting/completing it and creating a replacement:
 
+```fish
+gtd-action modify --id TASK_ID --text "Clarified action" --project "PROJECT_NAME"
 ```
+
+Preserve its comments, attachments, links, and every field outside the accepted change. `--labels` and `--description` replace their entire values: read the current values and retain unrelated labels and supporting material when updating them. Add new supporting notes with `gtd-action task-comment-add` when appropriate. Verify the same task ID after the update.
+
+Use `add` only for a new action that is not already a Todoist task:
+
+```fish
 gtd-action add "Action description" --project "PROJECT_NAME" --labels CONTEXT --priority normal
 ```
+
+For an accepted move to another store, verify the destination and preserved supporting material before disposing of the original capture.
 
 ## Output
 
@@ -138,11 +148,11 @@ After clarifying, the item should be routed to one of:
 3. **Someday/Maybe** - Added to Apple Notes via task-specific AppleScript with `#somedaymaybe`
 4. **Project** - Handed off to `convert-to-project` skill
 5. **Calendar** - Time-specific action added via `gtd-calendar`
-6. **Next Action** - Task added via `gtd-action add` with context labels
+6. **Next Action** - Existing Todoist task clarified in place with `modify`, or a new task created with `add`, with context labels
 
 ## Example Proposal
 
-**Input:** "Register for React Summit at reactsummit.com; early-bird registration closes September 25, 2026."
+**New capture, not already in Todoist:** "Register for React Summit at reactsummit.com; early-bird registration closes September 25, 2026."
 
 After checking projects and labels, propose: `Complete the React Summit registration form at reactsummit.com` in `Other Life Actions`, context `computer`, priority P3, deadline `2026-09-25`. The deadline alone does not justify P2. Include this in the inbox batch without asking the user to repeat the supplied details.
 
@@ -154,6 +164,6 @@ gtd-action add "Complete the React Summit registration form at reactsummit.com" 
 
 ## Tools Used
 
-- `gtd-action add` - Add tasks to Todoist
+- `gtd-action add/modify/task-comment-add` - Create new tasks or clarify existing tasks without replacing them
 - `gtd-calendar add` - Add calendar events
 - `osascript` with task-specific AppleScript - Add reference/someday-maybe notes (see `../../../docs/apple-notes-applescript.md`)

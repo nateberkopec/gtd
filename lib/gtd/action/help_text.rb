@@ -25,8 +25,9 @@ module GTD
         reopen [ID]             Reopen a completed task (alias: uncomplete)
           --id, -i ID             Task ID (can also be provided as positional arg)
 
-        delete                  Delete a task
+        delete                  Delete a task (refuses unacknowledged active subtasks)
           --id, -i ID             Task ID (required)
+          --expect-descendants IDS  Exact comma-separated active descendant IDs approved for deletion
 
         modify                  Modify a task
           --id, -i ID             Task ID (required)

@@ -322,6 +322,7 @@ class GTD::Action::CLITest < Minitest::Test
 
   def test_delete_calls_api
     api_mock = Minitest::Mock.new
+    api_mock.expect :get, [{ 'id' => 'other-child', 'parent_id' => 'other-parent' }], ['tasks']
     api_mock.expect :delete, nil, ['tasks/999']
     api_mock.expect :task_url, 'https://todoist.com/showTask?id=999', ['999']
 

@@ -151,6 +151,7 @@ module GTD
       def delete_task
         raise ArgumentError, '--id required for delete command' unless @options[:id]
 
+        verify_task_descendants!(@options[:id], @options[:expect_descendants])
         @api.delete("tasks/#{@options[:id]}")
         puts @api.task_url(@options[:id])
         0

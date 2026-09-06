@@ -42,6 +42,17 @@ Use the returned project ID to record the outcome:
 
 ```fish
 gtd-action project-comment-add --id PROJECT_ID --text "Outcome: [clear outcome]"
+```
+
+If the capture is an existing Todoist task, turn that same task into the accepted first next action. Follow Step 7 of `../clarify-item/SKILL.md` to preserve its ID, comments, and supporting material, changing only accepted fields:
+
+```fish
+gtd-action modify --id CAPTURE_ID --text "First action description" --project "[Project Name]"
+```
+
+For a capture not already in Todoist, create the first action:
+
+```fish
 gtd-action add "First action description" --project "[Project Name]" --labels context --priority normal
 ```
 

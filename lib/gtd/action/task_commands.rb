@@ -141,6 +141,29 @@ module GTD
 
       private
 
+      def verify_task_descendants!(task_id, expected_ids)
+        raise ArgumentError, 'task ID must contain only letters, digits, underscores, or hyphens' unless task_id.match?(/\A[A-Za-z0-9_-]+\z/)
+
+        expected = expected_ids ? expected_ids.split(',', -1).map(&:strip) : []
+        if expected_ids && (expected.empty? || expected.any?(&:empty?) || expected.uniq != expected)
+          raise ArgumentError, '--expect-descendants requires nonempty, unique IDs separated by commas'
+        end
+
+        children_by_parent = @api.get('tasks').group_by { |task| task['parent_id'].to_s }
+        descendants = []
+        pending = [task_id.to_s]
+        until pending.empty?
+          children = children_by_parent.delete(pending.shift) || []
+          descendants.concat(children)
+          pending.concat(children.map { |task| task['id'].to_s })
+        end
+        return if descendants.map { |task| task['id'].to_s }.sort == expected.sort
+
+        details = descendants.map { |task| "  #{task['id']} #{task['content']} (parent: #{task['parent_id']})" }
+        raise Error, (["Task #{task_id} has #{descendants.size} active descendants; deletion refused."] + details +
+          ['Re-fetch and confirm the full scope. Use --expect-descendants ID,ID for all descendants, or omit it if none remain.']).join("\n")
+      end
+
       def validate_task_options!(options)
         raise ArgumentError, '--section requires --project' if options[:section] && !options[:project]
         raise ArgumentError, 'use either --date or --clear-date' if options[:date] && options[:clear_date]
