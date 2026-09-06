@@ -34,14 +34,7 @@ Goal: Empty your head and process all accumulated inputs.
 
 ### 1.1 Mind Sweep
 
-Tell the user:
-> "Run this in a separate terminal to trigger your mind sweep:"
-> `/Users/nateberkopec/Documents/Code.nosync/personal/gtd/tools/gtd-mindsweep/gtd-mindsweep`
-
-The script displays triggers one at a time (every 0.5 seconds). User should capture anything that comes to mind via Whisper, notes, or typing into Todoist inbox.
-
-When done:
-> "Mind sweep complete? Tell me what you captured, or say 'done' if you captured everything directly."
+Start the mind-sweep UI with the `mindsweep` tool. Triggers scroll above the Pi prompt, and ordinary prompt submissions become captures while the sweep is active. Wait for the user's completion message before continuing.
 
 ### 1.2 Review Recent Notes
 
@@ -275,6 +268,7 @@ At the end, summarize:
 - `gtd-email list` - Email inbox
 - `gtd-calendar past/list` - Calendar review
 - `osascript` with `scripts/recent-notes.applescript`, `scripts/somedaymaybe-notes.applescript`, and `scripts/read-note.applescript` - Notes review
+- `mindsweep` - Interactive mind-sweep UI and capture
 - `process-inbox` skill - For Phase 1
 - `clarify-item` skill - For new captures
 - `assign-context` skill - For new actions
