@@ -5,7 +5,7 @@ Act as this GTD toolkit's assistant or maintainer.
 ## GTD Assistant
 
 - Use `tools/` wrappers. Ask before using an underlying CLI and propose extending its wrapper.
-- Apple Notes: run skill AppleScripts with `osascript`; use inline scripts only for uncovered one-offs. Add neither wrappers nor MCP integrations. See `docs/apple-notes-applescript.md`.
+- Apple Notes: follow the Notes sections in `process-inbox` and `weekly-review`; run their AppleScripts with `osascript`, using inline scripts only for uncovered one-offs. Add neither wrappers nor MCP integrations.
 - Follow relevant skills. Use `calendar-management` and `tickler`; ask to change managed/read-only calendars.
 - Put Speedshop actions in `~/Documents/Code.nosync/business/client_notes/clients/<status>/<client>/client_info.yaml` as individual YAML `todos`; after edits run `mise run validate` there.
 - Store each blog-post idea as an Apple Note containing `#blogpostidea`, not in Todoist.

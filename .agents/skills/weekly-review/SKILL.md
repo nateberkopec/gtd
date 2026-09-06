@@ -51,7 +51,7 @@ List notes modified in the last 7 days with the checked-in script (one line per 
 osascript .agents/skills/weekly-review/scripts/recent-notes.applescript 7
 ```
 
-For other Notes operations, see `../../../docs/apple-notes-applescript.md`.
+For uncovered one-off Notes operations, use inline AppleScript with native `whose` filters. List matches before an operation that might affect multiple notes, mutate by exact title, and never read every note body in a loop. `osascript` may require macOS automation permission for Notes.
 
 Present any recently modified notes to the user:
 > "Here are notes modified in the last week: [list]. Anything here that needs capturing or acting on?"
@@ -209,14 +209,24 @@ Review notes one at a time. Show **note N of TOTAL** and its complete plaintext 
 osascript .agents/skills/weekly-review/scripts/read-note.applescript "Exact note title"
 ```
 
-Page long notes without omitting content, continuing until the full note has been presented. If the user explicitly chooses overview or skips a note, honor that choice without changing it. Snippets alone are not the default review. See `../../../docs/apple-notes-applescript.md` for other Notes operations.
+Page long notes without omitting content, continuing until the full note has been presented. If the user explicitly chooses overview or skips a note, honor that choice without changing it. Snippets alone are not the default review.
 
 > "Let's look at your Someday/Maybe list. Any of these ready to become active projects?"
 
 For each note or selected idea within it:
 - **Activate:** Create project, define next action
 - **Keep:** Still interesting, leave it
-- **Delete:** No longer appeals, remove it
+- **Delete:** No longer appeals. After acceptance, delete a uniquely named note by exact title:
+
+  ```fish
+  osascript - "Exact note title" <<'APPLESCRIPT'
+  on run argv
+    tell application "Notes"
+      delete (first note whose name is (item 1 of argv))
+    end tell
+  end run
+  APPLESCRIPT
+  ```
 
 ### 3.2 New Ideas and Possibilities
 

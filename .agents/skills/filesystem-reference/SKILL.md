@@ -97,4 +97,4 @@ After acceptance, move them and report their destinations without asking again.
 - Direct filesystem access (list, read, move, delete via `trash`)
 - `gtd-action add` (if an item becomes actionable)
 - `gtd-read-review add` (for read/review URLs)
-- `osascript` with task-specific AppleScript (if a non-file reference note is needed; see `../../../docs/apple-notes-applescript.md`)
+- `osascript` with the note scripts and policy in `../process-inbox/SKILL.md` (if a non-file reference note is needed)

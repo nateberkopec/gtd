@@ -166,4 +166,4 @@ gtd-action add "Complete the React Summit registration form at reactsummit.com" 
 
 - `gtd-action add/modify/task-comment-add` - Create new tasks or clarify existing tasks without replacing them
 - `gtd-calendar add` - Add calendar events
-- `osascript` with task-specific AppleScript - Add reference/someday-maybe notes (see `../../../docs/apple-notes-applescript.md`)
+- `osascript` with the note scripts and policy in `../process-inbox/SKILL.md` - Add reference/someday-maybe notes

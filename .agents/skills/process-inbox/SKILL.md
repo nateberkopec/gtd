@@ -69,22 +69,26 @@ Whisper captures are processed one at a time.
 2. Show the full transcription and the “Share this memo” URL, then ask only the clarification needed for that item.
 3. Preserve the full-transcription URL in whichever task, project, someday/maybe item, or reference destination receives the capture.
 
-### Someday/Maybe and Blog Post Ideas
+### Apple Notes: Someday/Maybe, Blog Post Ideas, and Reference
 
-Route each someday/maybe item to its own Apple Note with `#somedaymaybe` in the body, and each blog post idea to its own note with `#blogpostidea`. Preserve capture links and supporting material in the note. Do not create a Todoist project or task.
+Route each someday/maybe item to its own Apple Note with `#somedaymaybe` in the body, and each blog post idea to its own note with `#blogpostidea`. Preserve capture links and supporting material in the note. Reference notes contain a title and raw text only. Do not create a Todoist project or task for these notes.
+
+Create a note with the checked-in script:
 
 ```fish
 osascript .agents/skills/process-inbox/scripts/create-note.applescript "Learn watercolor" "Capture link: https://…
 #somedaymaybe"
 ```
 
-To add material to an existing note, append rather than rewriting its body (rewriting renames the note):
+Append material to a uniquely named existing note with the exact title:
 
 ```fish
 osascript .agents/skills/process-inbox/scripts/append-to-note.applescript "Exact note title" "New paragraph"
 ```
 
-See `../../../docs/apple-notes-applescript.md` for the script table and the few inline one-off patterns.
+Both scripts accept plain text, escape HTML, and turn newlines into paragraphs. Append to a note; replacing its whole body renames it because Notes derives the title from the first line.
+
+For an uncovered one-off operation, use inline AppleScript with Notes' native `whose` filters. List matches before an operation that might affect multiple notes, mutate by exact title, and never read every note body in a loop. `osascript` may require macOS automation permission for Notes.
 
 ### Read/Review
 
