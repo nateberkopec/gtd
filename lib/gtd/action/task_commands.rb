@@ -16,27 +16,11 @@ module GTD
 
       def add_task(options)
         task_text = options[:text] || @positional_args.join(' ')
-        task_text = nil if task_text.empty?
+        task_text = nil if task_text.strip.empty?
         raise ArgumentError, '--text required for add command' unless task_text
 
         priority = options[:priority] || DEFAULT_PRIORITY
-        errors = []
-
-        unless options[:project]
-          projects = @api.get('projects')
-          names = projects.map { |p| p['name'] }.sort
-          errors << "--project required for add command. Available projects:\n  #{names.join("\n  ")}"
-        end
-
-        unless options[:labels] || options[:force]
-          labels = @api.get('labels')
-          names = labels.map { |l| l['name'] }.sort
-          errors << "--labels required for add command (or use --force to skip). Available labels:\n  #{names.join("\n  ")}"
-        end
-
-        errors << invalid_priority_message(priority) unless valid_priority?(priority)
-
-        raise ArgumentError, errors.join("\n\n") unless errors.empty?
+        raise ArgumentError, invalid_priority_message(priority) unless valid_priority?(priority)
         validate_task_options!(options)
 
         payload = { content: task_text, priority: todoist_priority(priority) }
@@ -172,19 +156,12 @@ module GTD
           parsed = Date.iso8601(options[:deadline]) rescue nil
           raise ArgumentError, '--deadline must be a real YYYY-MM-DD date' unless parsed&.iso8601 == options[:deadline]
         end
-        if options[:labels] && !options[:force]
+        if options[:labels]
           requested = options[:labels].split(',').map { |label| label.strip.sub(/^@/, '') }
           existing = @api.get('labels').map { |label| label['name'].downcase }
           missing = requested.reject { |label| existing.include?(label.downcase) }
           raise ArgumentError, "unknown labels: #{missing.join(', ')}" unless missing.empty?
         end
-        return unless options[:project]
-
-        @projects_snapshot ||= @api.get('projects')
-        project = Names.find(@projects_snapshot, options[:project])
-        return unless project && @projects_snapshot.any? { |candidate| candidate['parent_id'].to_s == project['id'].to_s }
-
-        raise ArgumentError, "project '#{options[:project]}' is not a leaf project"
       end
 
       # Summary context is shared across the command; never fetch a parent per row.

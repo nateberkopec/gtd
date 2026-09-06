@@ -11,7 +11,7 @@ Use the capture and existing context to propose:
 
 - **Name:** A concise outcome or verb phrase.
 - **Outcome:** A specific, verifiable end state.
-- **Parent:** The appropriate existing parent from `gtd-action projects`; reuse current results when available. A parent is required, and the top-level Speedshop project cannot be the parent. Follow `../../../AGENTS.md` for Speedshop action storage.
+- **Parent:** The appropriate existing parent from `gtd-action projects`; reuse current results when available. For this GTD workflow, choose a parent; the top-level Speedshop project cannot be the parent. Follow `../../../AGENTS.md` for Speedshop action storage.
 - **First next action:** An available, concrete action meeting the Next-Action Quality standard in `../clarify-item/SKILL.md`.
 - **Context and priority:** Use `assign-context` and the Priority and Deadline Audit policy in `../process-inbox/SKILL.md`.
 - **Supporting material:** Preserve supplied links and relevant notes.

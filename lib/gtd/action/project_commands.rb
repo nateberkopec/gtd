@@ -31,15 +31,16 @@ module GTD
       end
 
       def add_project(options)
-        raise ArgumentError, '--name required for project-add command' unless options[:name]
-        raise ArgumentError, '--parent-id required for project-add command' unless options[:parent_id]
+        raise ArgumentError, '--name required for project-add command' if options[:name].to_s.strip.empty?
 
-        parent = @api.get("projects/#{options[:parent_id]}")
-        if speedshop_root?(parent)
-          raise Error, 'Projects cannot be added directly under Speedshop'
+        payload = { name: options[:name] }
+        if options[:parent_id]
+          unless options[:parent_id].match?(/\A[A-Za-z0-9_-]+\z/)
+            raise ArgumentError, 'parent project ID must contain only letters, digits, underscores, or hyphens'
+          end
+          @api.get("projects/#{options[:parent_id]}")
+          payload[:parent_id] = options[:parent_id]
         end
-
-        payload = { name: options[:name], parent_id: options[:parent_id] }
         response = @api.post('projects', payload)
 
         if response && response['id']
@@ -73,10 +74,6 @@ module GTD
       end
 
       private
-
-      def speedshop_root?(project)
-        project['name'] == 'Speedshop' && !project['parent_id']
-      end
 
       def print_project_tree(projects, parent_id, depth)
         parent_str = parent_id.nil? ? 'null' : parent_id.to_s

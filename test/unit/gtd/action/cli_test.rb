@@ -34,7 +34,7 @@ class GTD::Action::CLITest < Minitest::Test
   end
 
   def test_strict_parser_rejects_invalid_arguments_before_api_calls
-    [[['add', '--bogus'], /unknown flag --bogus/], [['add', '--text'], /--text requires a value/], [['list', '--project', 'Work'], /not valid for list/], [['show', '1', '2'], /extra positional/], [['complete', '1', '--id', '2'], /either a positional ID or --id/], [['modify', '--id', '1', '--id', '2'], /duplicate flag/], [['--force', 'add', 'x'], /command must come before flags/]].each { |argv, message| assert_match message, assert_raises(ArgumentError) { GTD::Action::CLI.new(argv) }.message }
+    [[['add', '--bogus'], /unknown flag --bogus/], [['add', '--text'], /--text requires a value/], [['list', '--project', 'Work'], /not valid for list/], [['show', '1', '2'], /extra positional/], [['complete', '1', '--id', '2'], /either a positional ID or --id/], [['modify', '--id', '1', '--id', '2'], /duplicate flag/], [['--text', 'add', 'x'], /command must come before flags/]].each { |argv, message| assert_match message, assert_raises(ArgumentError) { GTD::Action::CLI.new(argv) }.message }
   end
 
   def test_unknown_command_raises_error
@@ -49,73 +49,48 @@ class GTD::Action::CLITest < Minitest::Test
     assert_match /--text required/, error.message
   end
 
-  def test_add_requires_project
-    api_mock = Minitest::Mock.new
-    api_mock.expect :get, [{ 'name' => 'Work' }, { 'name' => 'Personal' }], ['projects']
-    api_mock.expect :get, [{ 'name' => 'office' }, { 'name' => 'computer' }], ['labels']
-
-    GTD::Action::ApiClient.stub :new, api_mock do
-      cli = GTD::Action::CLI.new(['add', '--text', 'Test task', '--priority', 'normal'])
-      error = assert_raises(ArgumentError) { cli.run }
-      assert_match /--project required/, error.message
-      assert_match /Personal/, error.message
-      assert_match /Work/, error.message
+  def test_add_captures_in_inbox_without_project_or_labels
+    @api_mock.expect :post, { 'id' => '123' }, ['tasks', { content: 'Capture', priority: 2 }]
+    @api_mock.expect :task_url, 'https://todoist.com/showTask?id=123', ['123']
+    GTD::Action::ApiClient.stub :new, @api_mock do
+      output = capture_io { GTD::Action::CLI.new(['add', 'Capture']).run }.first
+      assert_includes output, '123 Capture'
     end
-
-    api_mock.verify
+    @api_mock.verify
   end
 
-  def test_add_requires_labels_unless_forced
-    api_mock = Minitest::Mock.new
-    api_mock.expect :get, [{ 'name' => 'office' }, { 'name' => 'computer' }], ['labels']
-
-    GTD::Action::ApiClient.stub :new, api_mock do
-      cli = GTD::Action::CLI.new(['add', '--text', 'Test task', '--project', 'Work', '--priority', 'normal'])
-      error = assert_raises(ArgumentError) { cli.run }
-      assert_match /--labels required/, error.message
-      assert_match /computer/, error.message
-      assert_match /office/, error.message
+  def test_add_accepts_unlabeled_tasks_in_projects_with_children
+    @api_mock.expect :get, [{ 'id' => '1', 'name' => 'Container' }, { 'id' => '2', 'name' => 'Leaf', 'parent_id' => '1' }], ['projects']
+    @api_mock.expect :post, { 'id' => '123' }, ['tasks', { content: 'Capture', priority: 2, project_id: '1' }]
+    @api_mock.expect :task_url, 'https://todoist.com/showTask?id=123', ['123']
+    GTD::Action::ApiClient.stub :new, @api_mock do
+      capture_io { GTD::Action::CLI.new(['add', 'Capture', '--project', 'Container']).run }
     end
-
-    api_mock.verify
+    @api_mock.verify
   end
 
-  def test_add_missing_both_project_and_labels_shows_both_errors
-    api_mock = Minitest::Mock.new
-    api_mock.expect :get, [{ 'name' => 'Work' }], ['projects']
-    api_mock.expect :get, [{ 'name' => 'office' }], ['labels']
-
-    GTD::Action::ApiClient.stub :new, api_mock do
-      cli = GTD::Action::CLI.new(['add', '--text', 'Test task'])
-      error = assert_raises(ArgumentError) { cli.run }
-      assert_match /--project required/, error.message
-      assert_match /--labels required/, error.message
+  def test_modify_can_move_to_a_project_with_children
+    @api_mock.expect :get, [{ 'id' => '1', 'name' => 'Container' }, { 'id' => '2', 'name' => 'Leaf', 'parent_id' => '1' }], ['projects']
+    @api_mock.expect :post, nil, ['tasks/123/move', { project_id: '1' }]
+    @api_mock.expect :task_url, 'https://todoist.com/showTask?id=123', ['123']
+    GTD::Action::ApiClient.stub :new, @api_mock do
+      capture_io { GTD::Action::CLI.new(['modify', '--id', '123', '--project', 'Container']).run }
     end
-
-    api_mock.verify
+    @api_mock.verify
   end
 
-  def test_add_with_force_skips_label_check
-    api_mock = Minitest::Mock.new
-    api_mock.expect :get, [{ 'id' => '456', 'name' => 'Work' }], ['projects']
-    api_mock.expect :post, { 'id' => '123' }, ['tasks', Hash]
-    api_mock.expect :task_url, 'https://todoist.com/showTask?id=123', ['123']
-
-    GTD::Action::ApiClient.stub :new, api_mock do
-      cli = GTD::Action::CLI.new(['add', '--text', 'Test task', '--project', 'Work', '--labels', 'new-context', '--force'])
-      output = capture_io { cli.run }.first
-      assert_match /123 Test task/, output
-    end
-
-    api_mock.verify
-  end
-
-  def test_add_enforces_context_project_and_deadline_invariants
-    api = Object.new.tap { |object| object.define_singleton_method(:get) { |path| path == 'labels' ? [{ 'name' => 'known' }] : [{ 'id' => '1', 'name' => 'Container' }, { 'id' => '2', 'name' => 'Leaf', 'parent_id' => '1' }] } }
-    GTD::Action::ApiClient.stub :new, api do
-      assert_match(/unknown labels/, assert_raises(ArgumentError) { GTD::Action::CLI.new(['add', 'x', '--project', 'Leaf', '--labels', 'missing']).run }.message)
-      assert_match(/leaf project/, assert_raises(ArgumentError) { GTD::Action::CLI.new(['add', 'x', '--project', 'Container', '--labels', 'known']).run }.message)
-      assert_match(/real YYYY-MM-DD/, assert_raises(ArgumentError) { GTD::Action::CLI.new(['add', 'x', '--project', 'Leaf', '--labels', 'known', '--deadline', '2026-99-99']).run }.message)
+  def test_supplied_labels_and_deadlines_remain_validated
+    [%w[add Capture], %w[modify --id 123]].each do |command|
+      api = Minitest::Mock.new
+      api.expect :get, [{ 'name' => 'known' }], ['labels']
+      GTD::Action::ApiClient.stub :new, api do
+        GTD::Mutation.stub :record, ->(**) { flunk 'Invalid mutation recorded success' } do
+          assert_match(/unknown labels/, assert_raises(ArgumentError) { GTD::Action::CLI.new([*command, '--labels', 'missing']).run }.message)
+          assert_match(/real YYYY-MM-DD/, assert_raises(ArgumentError) { GTD::Action::CLI.new([*command, '--deadline', '2026-99-99']).run }.message)
+          assert_match(/--section requires --project/, assert_raises(ArgumentError) { GTD::Action::CLI.new([*command, '--section', 'Active']).run }.message)
+        end
+      end
+      api.verify
     end
   end
 
@@ -353,46 +328,39 @@ class GTD::Action::CLITest < Minitest::Test
     assert_match /--name required/, error.message
   end
 
-  def test_project_add_requires_parent_id
-    cli = GTD::Action::CLI.new(['project-add', '--name', 'New project'])
-    error = assert_raises(ArgumentError) { cli.run }
-    assert_match /--parent-id required/, error.message
+  def test_project_add_without_parent_creates_root_project
+    @api_mock.expect :post, { 'id' => '789' }, ['projects', { name: 'New project' }]
+    @api_mock.expect :project_url, 'https://todoist.com/showProject?id=789', ['789']
+    GTD::Action::ApiClient.stub :new, @api_mock do
+      assert_includes capture_io { GTD::Action::CLI.new(['project-add', '--name', 'New project']).run }.first, 'showProject?id=789'
+    end
+    @api_mock.verify
   end
 
-  def test_project_add_refuses_direct_child_of_speedshop
-    api_mock = Minitest::Mock.new
-    api_mock.expect :get, { 'id' => '123', 'name' => 'Speedshop', 'parent_id' => nil }, ['projects/123']
-
-    GTD::Action::ApiClient.stub :new, api_mock do
-      cli = GTD::Action::CLI.new([
-        'project-add', '--name', 'New project', '--parent-id', '123'
-      ])
-      error = assert_raises(GTD::Action::Error) { cli.run }
-      assert_match /cannot be added directly under Speedshop/, error.message
+  def test_project_add_accepts_any_existing_parent_regardless_of_name_or_ancestry
+    [nil, 'ancestor'].each do |parent_id|
+      api = Minitest::Mock.new
+      api.expect :get, { 'id' => '456', 'name' => 'Speedshop', 'parent_id' => parent_id }, ['projects/456']
+      api.expect :post, { 'id' => '789' }, ['projects', { name: 'Launch campaign', parent_id: '456' }]
+      api.expect :project_url, 'https://todoist.com/showProject?id=789', ['789']
+      GTD::Action::ApiClient.stub :new, api do
+        capture_io { GTD::Action::CLI.new(['project-add', '--name', 'Launch campaign', '--parent-id', '456']).run }
+      end
+      api.verify
     end
-
-    api_mock.verify
   end
 
-  def test_project_add_allows_nested_parent_named_speedshop
-    api_mock = Minitest::Mock.new
-    api_mock.expect :get,
-      { 'id' => '456', 'name' => 'Speedshop', 'parent_id' => '123' },
-      ['projects/456']
-    api_mock.expect :post,
-      { 'id' => '789' },
-      ['projects', { name: 'Launch campaign', parent_id: '456' }]
-    api_mock.expect :project_url, 'https://todoist.com/showProject?id=789', ['789']
-
-    GTD::Action::ApiClient.stub :new, api_mock do
-      cli = GTD::Action::CLI.new([
-        'project-add', '--name', 'Launch campaign', '--parent-id', '456'
-      ])
-      output = capture_io { cli.run }.first
-      assert_match %r{https://todoist.com/showProject\?id=789}, output
+  def test_project_add_rejects_invalid_or_unavailable_parent_before_creation
+    api = Object.new
+    def api.get(*) = raise(GTD::Action::ApiClient::ApiError, 'Parent unavailable')
+    GTD::Action::ApiClient.stub :new, api do
+      GTD::Mutation.stub :record, ->(**) { flunk 'Invalid mutation recorded success' } do
+        assert_raises(ArgumentError) { GTD::Action::CLI.new(['project-add', '--name', 'Project', '--parent-id', '../bad']).run }
+        assert_raises(GTD::Action::ApiClient::ApiError) { GTD::Action::CLI.new(['project-add', '--name', 'Project', '--parent-id', 'missing']).run }
+        assert_raises(ArgumentError) { GTD::Action::CLI.new(['project-add', '--name', ' ']).run }
+        assert_raises(ArgumentError) { GTD::Action::CLI.new(['add', '--text', ' ']).run }
+      end
     end
-
-    api_mock.verify
   end
 
   def test_project_delete_requires_expected_name
@@ -452,8 +420,7 @@ class GTD::Action::CLITest < Minitest::Test
       '--date', 'tomorrow',
       '--project', 'Work',
       '--section', 'Active',
-      '--labels', 'office,computer',
-      '--force'
+      '--labels', 'office,computer'
     ])
 
     assert_equal 'add', cli.instance_variable_get(:@command)
@@ -464,7 +431,6 @@ class GTD::Action::CLITest < Minitest::Test
     assert_equal 'Work', options[:project]
     assert_equal 'Active', options[:section]
     assert_equal 'office,computer', options[:labels]
-    assert_equal true, options[:force]
   end
 
   def test_short_flags_work

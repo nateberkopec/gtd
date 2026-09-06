@@ -34,8 +34,10 @@ gtd-action add "Email Maria to ask her to prepare the expense report" --project 
 After communication, create the waiting-for entry, or update the existing delegation action when that transition is requested or accepted:
 
 ```fish
-gtd-action add "Waiting: Maria to prepare the expense report" --project "PROJECT_NAME" --priority waiting --force
+gtd-action add "Waiting: Maria to prepare the expense report" --project "PROJECT_NAME" --priority waiting
 ```
+
+A waiting-for entry tracks a dependency rather than an executable action, so it can be created without context labels.
 
 For an existing task, preserve supporting material and unrelated labels rather than creating a duplicate.
 
@@ -44,7 +46,7 @@ For an existing task, preserve supporting material and unrelated labels rather t
 Follow the Priority and Deadline Audit policy in `../process-inbox/SKILL.md`: a hard external cutoff uses the dedicated Todoist deadline field; otherwise leave the task undated. For example, after a request with an agreed September 25, 2026 cutoff has been communicated:
 
 ```fish
-gtd-action add "Waiting: Maria to prepare the expense report" --project "PROJECT_NAME" --priority waiting --deadline 2026-09-25 --force
+gtd-action add "Waiting: Maria to prepare the expense report" --project "PROJECT_NAME" --priority waiting --deadline 2026-09-25
 ```
 
 If the user wants a future follow-up, use `../tickler/SKILL.md` to propose a separate Reminders tickler. Use an already supplied follow-up date; ask only if a requested tickler is missing its date. Do not require a follow-up date for every delegation.

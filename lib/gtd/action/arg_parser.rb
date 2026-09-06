@@ -12,10 +12,10 @@ module GTD
         '-D' => :description, '--limit' => :limit, '-L' => :limit
       }.freeze
       BOOL_FLAGS = {'--help' => :help, '-h' => :help, '--clear-date' => :clear_date,
-                    '--clear-deadline' => :clear_deadline, '--force' => :force,
+                    '--clear-deadline' => :clear_deadline,
                     '--receipt-json' => :receipt_json}.freeze
       GROUPS = {
-        list: %i[filter], add: %i[text project priority date deadline section labels description parent_id force],
+        list: %i[filter], add: %i[text project priority date deadline section labels description parent_id],
         modify: %i[id text priority date clear_date deadline clear_deadline project section labels description],
         id: %i[id], delete: %i[id expect_descendants], project_add: %i[name parent_id], project_update: %i[id name],
         project_delete: %i[id expect_name], project: %i[project], section_add: %i[name project],

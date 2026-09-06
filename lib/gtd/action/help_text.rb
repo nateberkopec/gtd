@@ -9,15 +9,14 @@ module GTD
 
         add [TEXT]              Add a new task
           --text, -t TEXT         Task text (can also be provided as positional arg)
-          --project, -P NAME      Project name (required; leading # and case are ignored)
+          --project, -P NAME      Project name (optional; defaults to Inbox; leading # and case are ignored)
           --priority, -p LEVEL    Priority: urgent, high, normal, waiting (default: normal)
           --date, -d DATE         Due date
           --deadline DATE         Hard cutoff (YYYY-MM-DD)
           --section, -S NAME      Section name
-          --labels, -l LABELS     Label names (comma-separated)
+          --labels, -l LABELS     Label names (optional, comma-separated; must exist)
           --description, -D TEXT  Task description/notes
           --parent, -R ID         Parent task ID (creates subtask)
-          --force                 Skip label validation
 
         complete [ID]           Mark task complete
           --id, -i ID             Task ID (can also be provided as positional arg)
@@ -56,9 +55,9 @@ module GTD
         project-unarchive [ID]  Restore an archived project
           --id, -i ID             Project ID (can also be provided as positional arg)
 
-        project-add             Create a project under an existing project
+        project-add             Create a project
           --name, -n NAME         Project name (required)
-          --parent-id ID          Parent project ID (required; cannot be top-level Speedshop)
+          --parent-id ID          Parent project ID (optional; omit for a root project)
 
         project-update          Update a project name
           --id, -i ID             Project ID (required)

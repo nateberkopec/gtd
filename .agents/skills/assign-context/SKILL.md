@@ -21,7 +21,7 @@ Infer the context from the action and supplied information: required location, t
 
 Ask only when missing information materially changes the choice. For example, if drafting a proposal requires office-only templates, propose the available office context rather than a generic computer context. Do not ask the user to repeat that restriction.
 
-If multiple existing contexts genuinely apply, propose them together. If none fits, propose leaving the action unlabeled (using `--force` when creating it) or creating a suitable label; label creation must be part of the authorized change.
+If multiple existing contexts genuinely apply, propose them together. If none fits, propose leaving the action unlabeled (omit `--labels` when creating it) or creating a suitable label; label creation must be part of the authorized change.
 
 ## 3. Apply Authorized Labels
 

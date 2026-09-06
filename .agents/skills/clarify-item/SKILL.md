@@ -121,6 +121,8 @@ gtd-action projects
 gtd-action labels
 ```
 
+The wrapper can capture an unclarified item in Inbox without a project or labels. For a clarified next action, choose its project and propose contexts before creating it; tool defaults do not replace these decisions.
+
 Propose the most appropriate exact existing leaf project; projects with children are containers and do not receive actions. Use the assign-context skill to propose available contexts as part of the same disposition.
 
 For an existing Todoist capture that remains in Todoist, modify its existing ID rather than deleting/completing it and creating a replacement:

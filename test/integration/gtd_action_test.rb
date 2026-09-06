@@ -42,22 +42,17 @@ class GtdActionIntegrationTest < Minitest::Test
     assert_match /--text required/, output
   end
 
-  def test_add_without_project_shows_error
-    output, success = run_tool('add', '--text', 'Test task')
-    refute success
-    assert_match /--project required/, output
-    assert_match /Available projects/, output
-    assert_match /Personal/, output
-    assert_match /Work/, output
+  def test_add_without_project_or_labels_captures_in_inbox
+    output, success = run_tool('add', '--text', 'Test task', '--receipt-json')
+    assert success, output
+    assert_includes output, 'created-task Test task'
+    assert_equal 'created-task', JSON.parse(output.lines.last)['resource_id']
   end
 
-  def test_add_without_labels_shows_error
+  def test_add_without_labels_in_named_project
     output, success = run_tool('add', '--text', 'Test task', '--project', 'Work')
-    refute success
-    assert_match /--labels required/, output
-    assert_match /Available labels/, output
-    assert_match /computer/, output
-    refute_match /--priority/, output
+    assert success, output
+    assert_includes output, 'created-task Test task'
   end
 
   def test_list_prints_tasks_from_api
@@ -107,10 +102,10 @@ class GtdActionIntegrationTest < Minitest::Test
     assert_match /--name required/, output
   end
 
-  def test_project_add_without_parent_shows_error
+  def test_project_add_without_parent_creates_root_project
     output, success = run_tool('project-add', '--name', 'New project')
-    refute success
-    assert_match /--parent-id required/, output
+    assert success, output
+    assert_includes output, 'showProject?id=created-project'
   end
 
   def test_section_list_without_project_shows_error
