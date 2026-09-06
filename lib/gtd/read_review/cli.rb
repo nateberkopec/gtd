@@ -1,6 +1,6 @@
 require 'date'
 require 'json'
-require 'open3'
+require 'tempfile'
 require 'optparse'
 require 'uri'
 require_relative '../mutation'
@@ -194,9 +194,17 @@ module GTD
       end
 
       def call_matter(*args)
-        output, error, status = Open3.capture3('matter', 'items', *args)
-        raise Error, "Matter failed: #{error.strip}" unless status.success?
-        JSON.parse(output)
+        # Matter's compiled CLI can truncate large stdout writes to a pipe.
+        Tempfile.create('gtd-matter-output') do |output|
+          Tempfile.create('gtd-matter-error') do |error|
+            pid = Process.spawn('matter', 'items', *args, out: output, err: error)
+            _, status = Process.wait2(pid)
+            error.rewind
+            raise Error, "Matter failed: #{error.read.strip}" unless status.success?
+            output.rewind
+            JSON.parse(output.read)
+          end
+        end
       rescue JSON::ParserError
         raise Error, 'Matter returned invalid JSON; verify the item before retrying a mutation'
       rescue Errno::ENOENT

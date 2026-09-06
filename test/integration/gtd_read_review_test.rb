@@ -63,6 +63,19 @@ class GtdReadReviewIntegrationTest < Minitest::Test
     refute File.read(@env['GTD_AUDIT_LOG']).include?('Full body')
   end
 
+  def test_large_response_survives_backend_pipe_truncation
+    File.write(File.join(@dir, 'matter'), <<~RUBY)
+      #!#{RbConfig.ruby}
+      require 'json'
+      payload = JSON.generate({'results' => [{'id' => 'itm_large', 'title' => 'x' * 100_000}], 'has_more' => false})
+      STDOUT.write(STDOUT.stat.pipe? ? payload.byteslice(0, 65_536) : payload)
+    RUBY
+
+    result = success_json('list', '--status', 'all', '--all')
+    assert_equal 'x' * 100_000, result['results'].first['title']
+    refute File.exist?(@env['GTD_AUDIT_LOG'])
+  end
+
   def test_invalid_and_help_invocations_cannot_reach_backend
     [%w[update itm_existing --status inbox], %w[delete itm_existing other], %w[add /tmp/a.pdf]].each do |args|
       output, error, status = run_tool(*args)

@@ -7,9 +7,24 @@ class GTD::ReadReview::CLITest < Minitest::Test
      'processing_status' => 'completed', 'markdown' => '# Full article', 'reading_progress' => 0.25}.merge(changes.transform_keys(&:to_s))
   end
 
+  def stub_matter(response)
+    status = nil
+    spawn = lambda do |*args, out:, err:|
+      output, error, status = response.respond_to?(:call) ? response.call(*args) : response
+      out.write(output)
+      err.write(error)
+      123
+    end
+    Process.stub :spawn, spawn do
+      Process.stub :wait2, ->(pid) { [pid, status] } do
+        yield
+      end
+    end
+  end
+
   def run_backend(argv, expected, response = item)
     receipts = []
-    Open3.stub :capture3, ->(*args) {
+    stub_matter ->(*args) {
       assert_equal ['matter', 'items', *expected], args
       [JSON.generate(response), '', Struct.new(:success?).new(true)]
     } do
@@ -22,7 +37,7 @@ class GTD::ReadReview::CLITest < Minitest::Test
 
   def test_help_and_aliases_do_not_invoke_backend_or_record_mutations
     [[], ['help'], ['--help'], ['-h'], *%w[add list read update archive delete a save s].map { |command| [command, '--help'] }].each do |argv|
-      Open3.stub :capture3, ->(*) { flunk 'Help contacted Matter' } do
+      stub_matter ->(*) { flunk 'Help contacted Matter' } do
         GTD::Mutation.stub :record, ->(**) { flunk 'Help recorded mutation' } do
           output = capture_io { assert_equal 0, GTD::ReadReview::CLI.new(argv).run }.first
           assert_includes output, 'gtd-read-review - Save read/review material'
@@ -103,7 +118,7 @@ class GTD::ReadReview::CLITest < Minitest::Test
                %w[update itm_1 --status queue --status archive], %w[update itm_1 --stat archive],
                %w[archive itm_1 --progress 1], %w[delete], %w[delete itm_1 itm_2], %w[delete itm_1 --all],
                %w[delete itm_1 --unknown], %w[update itm_1 --favorite]]
-    Open3.stub :capture3, ->(*) { flunk 'Invalid arguments contacted Matter' } do
+    stub_matter ->(*) { flunk 'Invalid arguments contacted Matter' } do
       GTD::Mutation.stub :record, ->(**) { flunk 'Invalid arguments recorded success' } do
         invalid.each do |argv|
           assert_raises(GTD::ReadReview::Error, argv.inspect) { GTD::ReadReview::CLI.new(argv).run }
@@ -115,13 +130,13 @@ class GTD::ReadReview::CLITest < Minitest::Test
   def test_backend_failures_and_unexpected_results_do_not_record_success
     [['', 'authentication failed', false], ['not json', '', true], ['{}', '', true],
      [JSON.generate(item(id: 'different')), '', true], ['null', '', true]].each do |output, error, success|
-      Open3.stub :capture3, [output, error, Struct.new(:success?).new(success)] do
+      stub_matter [output, error, Struct.new(:success?).new(success)] do
         GTD::Mutation.stub :record, ->(**) { flunk 'Failure recorded mutation' } do
           assert_raises(GTD::ReadReview::Error) { GTD::ReadReview::CLI.new(%w[update itm_1 --status archive]).run }
         end
       end
     end
-    Open3.stub :capture3, ->(*) { raise Errno::ENOENT } do
+    stub_matter ->(*) { raise Errno::ENOENT } do
       assert_match /mise install/, assert_raises(GTD::ReadReview::Error) { GTD::ReadReview::CLI.new(['list']).run }.message
     end
   end
@@ -130,7 +145,7 @@ class GTD::ReadReview::CLITest < Minitest::Test
     [[['list'], {'results' => [item], 'has_more' => true}],
      [['list'], {'results' => [{'title' => 'No ID'}], 'has_more' => false}],
      [%w[delete itm_1], {'ok' => false}]].each do |argv, response|
-      Open3.stub :capture3, [JSON.generate(response), '', Struct.new(:success?).new(true)] do
+      stub_matter [JSON.generate(response), '', Struct.new(:success?).new(true)] do
         GTD::Mutation.stub :record, ->(**) { flunk 'Invalid result recorded success' } do
           assert_raises(GTD::ReadReview::Error) { GTD::ReadReview::CLI.new(argv).run }
         end
