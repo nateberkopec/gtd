@@ -1,14 +1,16 @@
 module GTD
   module Action
-    # Named GTD review queues. Each is a single read; the agent decides what to do with the results.
+    # Named read-only GTD queues; the agent decides what to do with the results.
     module QueueCommands
       DUSTY_FILTER = 'created before: -90 days & no date & no deadline'.freeze
 
       def list_inbox
-        inbox_id = @api.lookup_project_id('Inbox')
+        @projects_snapshot ||= @api.get('projects')
+        inbox_id = Names.find(@projects_snapshot, 'Inbox')&.dig('id')
         raise Error, 'Inbox project not found' unless inbox_id
 
         tasks = @api.get_with_params('tasks', { project_id: inbox_id })
+        prepare_task_summaries(tasks)
         tasks.each_with_index do |task, index|
           puts unless index.zero?
           print_inbox_item(task)
@@ -29,8 +31,8 @@ module GTD
       end
 
       def list_duplicates
-        groups = @api.get('tasks')
-                     .group_by { |task| normalize_content(task['content']) }
+        tasks = @api.get('tasks')
+        groups = tasks.group_by { |task| normalize_content(task['content']) }
                      .values
                      .select { |group| group.size > 1 }
 
@@ -39,6 +41,7 @@ module GTD
           return 0
         end
 
+        prepare_task_summaries(tasks, complete_inventory: true)
         groups.each_with_index do |group, index|
           puts unless index.zero?
           group.each { |task| print_task_line(task) }
@@ -50,6 +53,7 @@ module GTD
 
       def print_filter_results(query)
         tasks = @api.get_with_params('tasks/filter', { query: query })
+        prepare_task_summaries(tasks)
         tasks.each { |task| print_task_line(task) }
         0
       end

@@ -873,7 +873,7 @@ class GTD::Action::CLITest < Minitest::Test
     ]
 
     api_mock = Minitest::Mock.new
-    api_mock.expect :lookup_project_id, 'inbox_123', ['Inbox']
+    api_mock.expect :get, [{ 'id' => 'inbox_123', 'name' => 'Inbox' }], ['projects']
     api_mock.expect :get_with_params, tasks, ['tasks', { project_id: 'inbox_123' }]
     api_mock.expect :get, [], ['comments?task_id=10']
 
@@ -894,7 +894,7 @@ class GTD::Action::CLITest < Minitest::Test
     comments = [{ 'id' => 'c1', 'posted_at' => '2025-01-01T00:00:00Z', 'content' => 'See link https://example.com' }]
 
     api_mock = Minitest::Mock.new
-    api_mock.expect :lookup_project_id, 'inbox_123', ['Inbox']
+    api_mock.expect :get, [{ 'id' => 'inbox_123', 'name' => 'Inbox' }], ['projects']
     api_mock.expect :get_with_params, tasks, ['tasks', { project_id: 'inbox_123' }]
     api_mock.expect :get, comments, ['comments?task_id=10']
     api_mock.expect :get, [], ['comments?task_id=11']
@@ -902,7 +902,7 @@ class GTD::Action::CLITest < Minitest::Test
     GTD::Action::ApiClient.stub :new, api_mock do
       cli = GTD::Action::CLI.new(['inbox'])
       output = capture_io { cli.run }.first
-      assert_match "10 [P4] Inbox item\n  Description: Line one\n  Line two\n  c1 [2025-01-01T00:00:00Z] See link https://example.com\n\n11 [P4] Second item\n", output
+      assert_match "10 [P4] Inbox item\n  Project: (unavailable); Parent: none\n  Description: Line one\n  Line two\n  c1 [2025-01-01T00:00:00Z] See link https://example.com\n\n11 [P4] Second item\n", output
     end
 
     api_mock.verify

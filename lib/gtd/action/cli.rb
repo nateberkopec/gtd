@@ -137,7 +137,8 @@ module GTD
           @api.get('tasks')
         end
 
-        tasks.each { |t| print_task_line(t) }
+        prepare_task_summaries(tasks, complete_inventory: !@options[:filter])
+        tasks.each { |task| print_task_line(task) }
         0
       end
 

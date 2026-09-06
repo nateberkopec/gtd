@@ -187,12 +187,40 @@ module GTD
         raise ArgumentError, "project '#{options[:project]}' is not a leaf project"
       end
 
+      # Summary context is shared across the command; never fetch a parent per row.
+      def prepare_task_summaries(tasks, complete_inventory: false)
+        @summary_tasks = tasks.to_h { |task| [task['id'].to_s, task] }
+        missing_parent = tasks.any? do |task|
+          task['parent_id'] && !@summary_tasks.key?(task['parent_id'].to_s)
+        end
+        if missing_parent && !complete_inventory
+          inventory = @api.get('tasks').to_h { |task| [task['id'].to_s, task] }
+          @summary_tasks = inventory.merge(@summary_tasks)
+        end
+
+        @summary_projects = {}
+        if tasks.any? { |task| task['project_id'] }
+          projects = @projects_snapshot ||= @api.get('projects')
+          @summary_projects = projects.to_h { |project| [project['id'].to_s, project] }
+        end
+      end
+
+      def summary_reference(id, record, field, absent:)
+        return absent unless id
+
+        text = record&.dig(field)
+        "#{id} #{text.to_s.empty? ? '(unavailable)' : text.inspect}"
+      end
+
       def print_task_line(task)
         parts = ["#{task['id']} [P#{ui_priority(task['priority'])}] #{task['content']}"]
         parts << "  (due: #{task.dig('due', 'string')})" if task['due']
         parts << "  (deadline: #{task.dig('deadline', 'date')})" if task['deadline']
         parts << "  [#{task['labels'].join(', ')}]" if task['labels'] && !task['labels'].empty?
         puts parts.join
+        project = summary_reference(task['project_id'], @summary_projects[task['project_id'].to_s], 'name', absent: '(unavailable)')
+        parent = summary_reference(task['parent_id'], @summary_tasks[task['parent_id'].to_s], 'content', absent: 'none')
+        puts "  Project: #{project}; Parent: #{parent}"
       end
 
       def print_task_detail(task)

@@ -15,8 +15,8 @@ module FakeTodoist
       { 'id' => 'l2', 'name' => 'computer' }
     ],
     '/api/v1/tasks' => [
-      { 'id' => 't1', 'content' => 'Fake task', 'priority' => 2, 'labels' => [] },
-      { 'id' => 't2', 'parent_id' => 't1', 'content' => 'Keep this subtask', 'priority' => 2, 'labels' => [] }
+      { 'id' => 't1', 'project_id' => '1', 'content' => 'Fake task', 'priority' => 2, 'labels' => [] },
+      { 'id' => 't2', 'project_id' => '1', 'parent_id' => 't1', 'content' => 'Keep this subtask', 'priority' => 2, 'labels' => [] }
     ]
   }.freeze
 

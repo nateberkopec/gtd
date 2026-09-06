@@ -64,6 +64,8 @@ class GtdActionIntegrationTest < Minitest::Test
     output, success = run_tool('list')
     assert success
     assert_match /t1 \[P3\] Fake task/, output
+    assert_includes output, 'Project: 1 "Work"; Parent: none'
+    assert_includes output, 'Project: 1 "Work"; Parent: t1 "Fake task"'
   end
 
   def test_complete_without_id_shows_error

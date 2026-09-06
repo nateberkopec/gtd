@@ -4,7 +4,7 @@ module GTD
       gtd-action - Todoist CLI wrapper for GTD actions/tasks
 
       Commands:
-        list                    List tasks
+        list                    List tasks with project and parent context
           --filter, -f FILTER     Todoist filter syntax
 
         add [TEXT]              Add a new task
