@@ -146,11 +146,26 @@ module GTD
                         .find { |path| File.file?(path) && File.executable?(path) }
         raise Error, 'khal is missing; run mise install' unless executable
 
-        first_line = File.open(File.realpath(executable), &:readline).strip
+        interpreter = python_shebang(executable)
+        return interpreter if interpreter
+
+        # mise-action can put binary shims on PATH rather than Python entrypoints.
+        output, _error, status = Open3.capture3('mise', 'which', 'khal')
+        interpreter = python_shebang(output.strip) if status.success?
+        return interpreter if interpreter
+
+        raise Error, 'Cannot locate pinned khal Python; run mise install, then mise exec -- tools/gtd-calendar COMMAND'
+      rescue SystemCallError, IOError
+        raise Error, 'Cannot locate pinned khal Python; run mise install, then mise exec -- tools/gtd-calendar COMMAND'
+      end
+
+      def python_shebang(executable)
+        return unless File.file?(executable) && File.executable?(executable)
+
+        first_line = File.open(executable, 'rb') { |file| file.gets(4096) }.to_s.strip
         interpreter = first_line.delete_prefix('#!')
-        unless first_line.start_with?('#!/') && File.basename(interpreter).match?(/\Apython[\d.]*\z/) && File.executable?(interpreter)
-          raise Error, 'Use the pinned khal environment: mise exec -- tools/gtd-calendar COMMAND'
-        end
+        return unless first_line.start_with?('#!/') && File.basename(interpreter).match?(/\Apython[\d.]*\z/) && File.executable?(interpreter)
+
         interpreter
       end
 

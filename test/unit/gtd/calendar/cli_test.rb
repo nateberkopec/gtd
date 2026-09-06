@@ -1,4 +1,5 @@
 require 'test_helper'
+require 'tmpdir'
 require_relative '../../../../lib/gtd/calendar/cli'
 
 class GTD::Calendar::CLITest < Minitest::Test
@@ -126,6 +127,45 @@ class GTD::Calendar::CLITest < Minitest::Test
       Open3.stub :capture3, ['', 'missing target', Struct.new(:success?).new(false)] do
         GTD::Mutation.stub :record, ->(**) { flunk 'recorded failed mutation' } do
           assert_match /missing target/, assert_raises(GTD::Calendar::Error) { cli.run }.message
+        end
+      end
+    end
+  end
+
+  def test_khal_python_resolves_binary_shims_without_running_khal
+    Dir.mktmpdir('gtd-khal-shim') do |dir|
+      shim = File.join(dir, 'khal')
+      python = File.join(dir, 'python3')
+      entrypoint = File.join(dir, 'real-khal')
+      File.binwrite(shim, "\xCF\xFA\xED\xFE")
+      File.write(python, '')
+      File.write(entrypoint, "#!#{python}\n")
+      File.chmod(0700, shim, python, entrypoint)
+      ENV.stub :fetch, dir do
+        Open3.stub :capture3, ->(*args) {
+          assert_equal %w[mise which khal], args
+          ["#{entrypoint}\n", '', Struct.new(:success?).new(true)]
+        } do
+          assert_equal python, GTD::Calendar::CLI.new([]).send(:khal_python)
+        end
+      end
+    end
+  end
+
+  def test_khal_python_reports_unresolvable_shims_as_calendar_errors
+    Dir.mktmpdir('gtd-khal-shim') do |dir|
+      shim = File.join(dir, 'khal')
+      File.binwrite(shim, "\xCF\xFA\xED\xFE")
+      File.chmod(0700, shim)
+      ENV.stub :fetch, dir do
+        [false, true].each do |success|
+          Open3.stub :capture3, [shim, '', Struct.new(:success?).new(success)] do
+            error = assert_raises(GTD::Calendar::Error) { GTD::Calendar::CLI.new([]).send(:khal_python) }
+            assert_match /run mise install/, error.message
+          end
+        end
+        Open3.stub :capture3, ->(*) { raise Errno::ENOENT, 'mise' } do
+          assert_raises(GTD::Calendar::Error) { GTD::Calendar::CLI.new([]).send(:khal_python) }
         end
       end
     end
