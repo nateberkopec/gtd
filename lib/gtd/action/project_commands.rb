@@ -16,6 +16,20 @@ module GTD
         0
       end
 
+      def set_project_archived(archived)
+        project_id = @positional_args[0] || @options[:id]
+        raise ArgumentError, 'project ID required' unless project_id
+        unless project_id.match?(/\A[A-Za-z0-9_-]+\z/)
+          raise ArgumentError, 'project ID must contain only letters, digits, underscores, or hyphens'
+        end
+
+        action = archived ? 'archive' : 'unarchive'
+        @api.post("projects/#{project_id}/#{action}")
+        @mutation_resource_id = project_id
+        puts @api.project_url(project_id)
+        0
+      end
+
       def add_project(options)
         raise ArgumentError, '--name required for project-add command' unless options[:name]
         raise ArgumentError, '--parent-id required for project-add command' unless options[:parent_id]
@@ -79,6 +93,7 @@ module GTD
       def print_project_detail(project)
         puts "ID:     #{project['id']}"
         puts "Name:   #{project['name']}"
+        puts "Archived: #{project['is_archived']}" if project.key?('is_archived')
         puts "Parent: #{project['parent_id']}" if project['parent_id']
         puts "Color:  #{project['color']}" if project['color']
         puts "URL:    #{project['url']}"

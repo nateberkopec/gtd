@@ -133,6 +133,15 @@ Compare that outcome with the current available next action, reusing section 2.1
 - **Completed:** Confirm the outcome is achieved, then propose archiving.
 - **Stalled or no longer committed:** Propose a next action, someday/maybe, archive, or deletion as appropriate; apply only the accepted disposition.
 
+After an archive proposal is accepted, archive that exact project and read it back:
+
+```fish
+gtd-action project-archive --id PROJECT_ID
+gtd-action project-show --id PROJECT_ID
+```
+
+Verify `Archived: true` before reporting the project archived. If the write or verification fails, report the result without repeating the mutation. For an explicitly requested restoration, use `project-unarchive` and verify `Archived: false`.
+
 Report outcome projects reviewed separately from containers and lists scanned. Clarify only new or unresolved issues.
 
 ### 2.3 Review Waiting For

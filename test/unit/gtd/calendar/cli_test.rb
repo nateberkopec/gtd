@@ -102,27 +102,32 @@ class GTD::Calendar::CLITest < Minitest::Test
     end
   end
 
-  def test_edit_event
-    cli = GTD::Calendar::CLI.new(['edit', '12345'])
-
-    system_calls = []
-    cli.stub :system, ->(*args) { system_calls << args; true } do
-      cli.run
-
-      assert_equal 1, system_calls.size
-      assert_equal ['khal', 'edit', '12345'], system_calls[0]
+  def test_edit_and_delete_use_noninteractive_adapter_and_return_uid_receipts
+    %w[edit delete e d].each do |command|
+      cli = GTD::Calendar::CLI.new([command, '--calendar', 'Calendar', '--href', 'test.ics', '--receipt-json'])
+      status = Struct.new(:success?).new(true)
+      cli.stub :khal_python, '/test/python' do
+        Open3.stub :capture3, ->(*args) {
+          assert_equal '/test/python', args[0]
+          assert_equal({'e' => 'edit', 'd' => 'delete'}.fetch(command, command), args[2])
+          assert_equal %w[--calendar Calendar --href test.ics], args[3..]
+          ['{"uid":"event-uid"}', '', status]
+        } do
+          output = capture_io { assert_equal 0, cli.run }.first
+          assert_equal 'event-uid', JSON.parse(output.lines.last)['resource_id']
+        end
+      end
     end
   end
 
-  def test_delete_event
-    cli = GTD::Calendar::CLI.new(['delete', '12345'])
-
-    system_calls = []
-    cli.stub :system, ->(*args) { system_calls << args; true } do
-      cli.run
-
-      assert_equal 1, system_calls.size
-      assert_equal ['khal', 'edit', '12345'], system_calls[0]
+  def test_adapter_failure_does_not_record_success
+    cli = GTD::Calendar::CLI.new(%w[delete])
+    cli.stub :khal_python, '/test/python' do
+      Open3.stub :capture3, ['', 'missing target', Struct.new(:success?).new(false)] do
+        GTD::Mutation.stub :record, ->(**) { flunk 'recorded failed mutation' } do
+          assert_match /missing target/, assert_raises(GTD::Calendar::Error) { cli.run }.message
+        end
+      end
     end
   end
 

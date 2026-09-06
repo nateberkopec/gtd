@@ -1,4 +1,6 @@
 require 'date'
+require 'json'
+require 'open3'
 require_relative '../mutation'
 
 module GTD
@@ -18,8 +20,23 @@ module GTD
           tomorrow          List tomorrow's events
           add               Add an event interactively
           new SUMMARY       Quick add event
-          edit              Edit events interactively
-          delete            Delete an event
+          calendars         Discover exact calendar names and write restrictions (JSON)
+          events            List event targets (JSON): --calendar NAME --from DATE --to DATE
+                            --to is exclusive; dates use the configured local timezone
+          show              Read master event (JSON): --calendar NAME --href HREF
+          edit              Edit exact event without prompts
+          delete            Delete exact event without prompts
+            --calendar NAME --href HREF --uid UID --expect-etag ETAG --scope single|series
+            --allow-managed   Only after user approval for Schedule or Nate (Speedshop)
+            edit fields: --summary TEXT --description TEXT --location TEXT
+                         --start ISO --end ISO [--timezone IANA]
+            Timed edits require --timezone; offsets must match it.
+            Ambiguous/nonexistent local times are rejected, even with explicit offsets.
+            All-day YYYY-MM-DD
+            end dates are inclusive. Both start and end are required for time changes.
+            Recurring mutations require series scope; occurrence-only changes are unsupported.
+            Series edits change the master; existing exception overrides remain unchanged.
+            calendars/events/show/edit/delete accept --config PATH (existing khal format).
           sync              Sync calendars with server (vdirsyncer)
           interactive       Open interactive calendar (ikhal)
 
@@ -37,6 +54,10 @@ module GTD
       end
 
       def run
+        if @args&.any? { |arg| %w[--help -h].include?(arg) }
+          puts HELP_TEXT
+          return 0
+        end
         result = case @command
         when 'list', 'l'
           list_events
@@ -50,10 +71,8 @@ module GTD
           interactive_add
         when 'new'
           add_event
-        when 'edit', 'e'
-          edit_event
-        when 'delete', 'd'
-          delete_event
+        when 'calendars', 'events', 'show', 'edit', 'e', 'delete', 'd'
+          adapter_command
         when 'sync', 's'
           sync_calendars
         when 'interactive', 'i', 'ikhal'
@@ -64,7 +83,7 @@ module GTD
         else
           raise UnknownCommand, @command
         end
-        GTD::Mutation.record(tool: 'calendar', action: @command, resource_type: 'event', print: @receipt_json) if result.zero? && MUTATIONS.include?(@command)
+        GTD::Mutation.record(tool: 'calendar', action: @command, resource_type: 'event', resource_id: @mutation_resource_id, print: @receipt_json) if result.zero? && MUTATIONS.include?(@command)
         result
       end
 
@@ -107,14 +126,32 @@ module GTD
         system('khal', 'new', *@args) ? 0 : 1
       end
 
-      def edit_event
-        result = system('khal', 'edit', *@args)
-        result ? 0 : 1
+      def adapter_command
+        command = {'e' => 'edit', 'd' => 'delete'}.fetch(@command, @command)
+        helper = File.expand_path('adapter.py', __dir__)
+        output, error, status = Open3.capture3(khal_python, helper, command, *@args)
+        raise Error, error.strip unless status.success?
+
+        result = JSON.parse(output)
+        @mutation_resource_id = result['uid'] if result.is_a?(Hash)
+        puts output
+        0
+      rescue JSON::ParserError
+        raise Error, 'Calendar adapter returned invalid JSON; verify the event before retrying'
       end
 
-      def delete_event
-        result = system('khal', 'edit', *@args)
-        result ? 0 : 1
+      # mise's pinned khal entrypoint identifies the environment that owns its libraries.
+      def khal_python
+        executable = ENV.fetch('PATH').split(File::PATH_SEPARATOR).map { |dir| File.join(dir, 'khal') }
+                        .find { |path| File.file?(path) && File.executable?(path) }
+        raise Error, 'khal is missing; run mise install' unless executable
+
+        first_line = File.open(File.realpath(executable), &:readline).strip
+        interpreter = first_line.delete_prefix('#!')
+        unless first_line.start_with?('#!/') && File.basename(interpreter).match?(/\Apython[\d.]*\z/) && File.executable?(interpreter)
+          raise Error, 'Use the pinned khal environment: mise exec -- tools/gtd-calendar COMMAND'
+        end
+        interpreter
       end
 
       def sync_calendars

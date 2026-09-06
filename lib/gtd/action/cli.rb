@@ -17,7 +17,7 @@ module GTD
     class UnknownCommand < Error; end
 
     class CLI
-      MUTATIONS = %w[add a complete c close reopen uncomplete delete d modify m project-add project-create project-update project-rename project-delete project-remove label-add label-create label-update label-rename label-delete label-remove section-add section-create section-move section-delete task-comment-add project-comment-add comment-delete].freeze
+      MUTATIONS = %w[add a complete c close reopen uncomplete delete d modify m project-archive project-unarchive project-add project-create project-update project-rename project-delete project-remove label-add label-create label-update label-rename label-delete label-remove section-add section-create section-move section-delete task-comment-add project-comment-add comment-delete].freeze
       include ArgParser
       include ProjectLookup
       include TaskCommands
@@ -72,6 +72,8 @@ module GTD
           list_projects
         when 'project-show'
           show_project
+        when 'project-archive', 'project-unarchive'
+          set_project_archived(@command == 'project-archive')
         when 'project-add', 'project-create'
           add_project(@options)
         when 'project-update', 'project-rename'

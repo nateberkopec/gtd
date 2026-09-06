@@ -37,23 +37,41 @@ gtd-calendar past 14
 
 `list DAYS` is future/upcoming; `past DAYS` is historical. Do not use `list` for a past-calendar review.
 
-## Create, Edit, and Delete
+## Create Events
 
-Use the interactive wrapper when calendar selection or precise timing matters:
+Use `gtd-calendar add` for interactive creation, or `gtd-calendar new` with khal's explicit date, time, and calendar arguments. Confirm the proposed calendar and timing before creation.
 
-```fish
-gtd-calendar add
-gtd-calendar edit
-gtd-calendar delete
-```
+## Edit and Delete Exact Events
 
-For a quick event whose summary is already known:
+Discover calendars and event targets before proposing a change:
 
 ```fish
-gtd-calendar new "Event summary"
+gtd-calendar calendars
+gtd-calendar events --calendar "Calendar" --from 2026-09-06 --to 2026-09-13
+gtd-calendar show --calendar "Calendar" --href EVENT_HREF
 ```
 
-After mutations, verify by listing the relevant day or range. Do not write or remove calendar storage files directly.
+These commands return JSON. `events` uses an exclusive `--to` date and the configured local timezone. Its results can include individual occurrences; `show` reads the master event. Include the exact calendar, href, UID, summary, timing, and scope in the proposal. Use `show`'s ETag for the accepted operation.
+
+After acceptance, edit only the approved fields:
+
+```fish
+gtd-calendar edit --calendar "Calendar" --href EVENT_HREF --uid EVENT_UID --expect-etag ETAG --scope single --summary "New summary"
+```
+
+For timing changes, supply both `--start` and `--end`. Use ISO timestamps and an IANA `--timezone`, such as `Asia/Tokyo`. An explicit offset must match that timezone. Ambiguous or nonexistent local times fail, including offset-qualified times. khal cannot preserve the selected daylight-saving fold; report this limit rather than substitute another time. All-day dates use `YYYY-MM-DD` with an **inclusive** end date and no timezone.
+
+Delete an accepted exact target with:
+
+```fish
+gtd-calendar delete --calendar "Calendar" --href EVENT_HREF --uid EVENT_UID --expect-etag ETAG --scope single
+```
+
+Use `--scope single` for nonrecurring events. Recurring events require explicit approval of `--scope series`. Series edits change the master and retain recurrence rules and exception overrides; existing overrides keep their own values. A series must retain its timed or all-day type. Series deletion removes every occurrence and override. Occurrence-only changes are not supported: report that limit instead of substituting a series change.
+
+For `Schedule` or `Nate (Speedshop)`, obtain the required user approval before passing `--allow-managed`. Read-only calendars remain blocked with that flag. If the UID or ETag changed, fetch the event again and obtain approval for the revised proposal rather than retrying with new values.
+
+After editing, use `show` to verify the same target and approved fields. After deletion, use `events` for the relevant range to verify absence. Report local changes separately from server sync: run `gtd-calendar sync`, then repeat verification before claiming the server is current. If sync or verification fails, report the partial result without repeating the mutation. Calendar storage access stays inside the wrapper and khal's storage operations.
 
 ## Timezone
 
