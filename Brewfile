@@ -1,2 +1,1 @@
 brew "gum"
-brew "vdirsyncer"

@@ -60,6 +60,20 @@ class GtdCalendarAdapterIntegrationTest < Minitest::Test
     error
   end
 
+  def test_edit_recurrence_rule_in_place
+    File.write(File.join(@dir, 'calendar0/event.ics'), event_ics(extra: "RRULE:FREQ=WEEKLY\n"))
+    event = read_event
+    assert_failure('edit', *target(event, scope: 'series'), '--rrule', 'INVALID')
+    output, error, status = command('edit', *target(event, scope: 'series'), '--rrule', 'FREQ=MONTHLY;BYDAY=1MO')
+    assert status.success?, error
+    updated = read_event
+    assert_equal 'FREQ=MONTHLY;BYDAY=1MO', updated['recurrence_rule']
+    %w[uid href start end location description].each { |field| assert_equal event[field], updated[field] }
+    output, error, status = command('events', '--calendar', 'Calendar', '--from', '2026-10-01', '--to', '2026-12-01')
+    assert status.success?, error
+    assert_equal %w[2026-10-05 2026-11-02], JSON.parse(output).map { |item| item['start'][0, 10] }.sort
+  end
+
   def test_discover_edit_readback_and_delete_real_khal_storage
     output, error, status = command('calendars')
     assert status.success?, error

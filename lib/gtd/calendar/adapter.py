@@ -6,6 +6,7 @@ import sys
 
 import icalendar
 import pytz
+from dateutil.rrule import rrulestr
 from khal.cli_utils import build_collection
 from khal.settings import get_config
 
@@ -31,7 +32,7 @@ def parser():
         sub.add_argument("--scope", choices=("single", "series"), required=True)
         sub.add_argument("--allow-managed", action="store_true")
         if command == "edit":
-            for field in ("summary", "description", "location", "start", "end", "timezone"):
+            for field in ("summary", "description", "location", "start", "end", "timezone", "rrule"):
                 sub.add_argument("--" + field)
     return root
 
@@ -110,7 +111,7 @@ def run(args):
     times = None
     if args.command == "edit":
         times = parse_times(args)
-        if times is None and all(getattr(args, field) is None for field in ("summary", "description", "location")):
+        if times is None and all(getattr(args, field) is None for field in ("summary", "description", "location", "rrule")):
             raise ValueError("Specify at least one edit")
     conf = get_config(args.config)
     if args.command == "calendars":
@@ -152,6 +153,16 @@ def run(args):
         return {"deleted": True, "calendar": event.calendar, "href": event.href, "uid": event.uid}
     if times and event.recurring and event.allday != (type(times[0]) is dt.date):
         raise ValueError("Recurring series must retain their timed or all-day type")
+    if args.rrule is not None:
+        if not event.recurpattern or args.scope != "series":
+            raise ValueError("--rrule requires an existing RRULE series")
+        if not args.rrule or any(char in args.rrule for char in "\r\n:"):
+            raise ValueError("Supply one nonempty RRULE value")
+        rrulestr(args.rrule)
+        rule = icalendar.vRecur.from_ical(args.rrule)
+        if "FREQ" not in rule:
+            raise ValueError("RRULE requires FREQ")
+        event.update_rrule(rule)
     for field in ("summary", "description", "location"):
         value = getattr(args, field)
         if value is not None:

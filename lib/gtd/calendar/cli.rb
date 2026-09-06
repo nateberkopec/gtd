@@ -30,12 +30,14 @@ module GTD
             --allow-managed   Only after user approval for Schedule or Nate (Speedshop)
             edit fields: --summary TEXT --description TEXT --location TEXT
                          --start ISO --end ISO [--timezone IANA]
+                         --rrule RULE (replace an existing series recurrence rule)
             Timed edits require --timezone; offsets must match it.
             Ambiguous/nonexistent local times are rejected, even with explicit offsets.
             All-day YYYY-MM-DD
             end dates are inclusive. Both start and end are required for time changes.
             Recurring mutations require series scope; occurrence-only changes are unsupported.
             Series edits change the master; existing exception overrides remain unchanged.
+            Recurrence rules are preserved unless --rrule is supplied.
             calendars/events/show/edit/delete accept --config PATH (existing khal format).
           sync              Sync calendars with server (vdirsyncer)
           interactive       Open interactive calendar (ikhal)
