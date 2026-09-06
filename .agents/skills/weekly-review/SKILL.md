@@ -147,12 +147,16 @@ gtd-action waiting
 
 Review progress and follow-up needs, reusing the waiting-for quality assessment from section 2.1. Ask about new or unresolved status information rather than re-clarifying every entry.
 
-Then, review +SaneNoReplies to check if any emails you sent are still waiting on a reply:
+Then inspect the user's **Sent folder for the last 7 days** yourself:
 
-> "Now check your +SaneNoReplies inbox on Fastmail for emails you're waiting for replies to:"
-> https://app.fastmail.com/mail/%2BSaneNoReplies/?u=14514019
+```fish
+gtd-email list --folder Sent --page 1 --page-size 100 "order by date desc"
+gtd-email read MESSAGE_ID --folder Sent --brief
+```
 
-Ask if anything needs follow-up or capturing as waiting-for items.
+Page through Sent until the full seven-day window is covered, using the user's timezone. Read messages to identify requests, delegated work, unanswered questions, and commitments that may need follow-up. Read beyond `--brief` when truncated context matters. For candidates, check relevant replies in INBOX and Archive with `gtd-email search --folder FOLDER QUERY`, and reuse existing actions and waiting-for entries.
+
+Present only likely follow-up or waiting-for gaps, with the sent date, recipient, subject/message ID, reason, and proposed next action or dependency. Ask the user whether follow-up is needed or the matter was resolved elsewhere; apply only accepted changes. Report how many sent messages were checked and any coverage or reply-search limitations.
 
 ### 2.4 Review Past Calendar
 
