@@ -37,4 +37,4 @@ When creating a next action, include the proposed contexts in the same creation 
 gtd-action add "Task description" --project "PROJECT_NAME" --labels context --priority normal
 ```
 
-Use the Priority and Deadline Audit policy in `../process-inbox/SKILL.md` for task priority. A context label does not replace the waiting priority or determine the task's destination.
+Before assigning task priority, read [Priority and Deadline Policy](../process-inbox/references/priority-and-deadline-policy.md). A context label does not replace the waiting priority or determine the task's destination.

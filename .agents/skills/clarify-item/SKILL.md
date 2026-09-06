@@ -101,12 +101,7 @@ Good examples (specific and physical):
 
 > "Does this need to happen at a specific time or by a specific date?"
 
-Follow the Priority and Deadline Audit policy in `../process-inbox/SKILL.md` for priorities and date semantics:
-
-- **Scheduled commitment:** Propose a calendar entry using `calendar-management`.
-- **Hard external cutoff:** Use the dedicated deadline field (`gtd-action add "Action" --project "PROJECT_NAME" --deadline YYYY-MM-DD --labels CONTEXT --priority normal`).
-- **Future resurfacing or follow-up:** Propose a Reminders tickler using `tickler`.
-- **Otherwise:** Leave the next action undated.
+Before assigning priority or routing time-sensitive items, read [Priority and Deadline Policy](../process-inbox/references/priority-and-deadline-policy.md). Use its distinctions between scheduled commitments, hard external cutoffs, future resurfacing and undated next actions. Include the proposed destination and timing in the disposition.
 
 #### The Two-Minute Rule
 

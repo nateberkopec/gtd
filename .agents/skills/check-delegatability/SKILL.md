@@ -43,7 +43,7 @@ For an existing task, preserve supporting material and unrelated labels rather t
 
 ## 4. Handle Timing
 
-Follow the Priority and Deadline Audit policy in `../process-inbox/SKILL.md`: a hard external cutoff uses the dedicated Todoist deadline field; otherwise leave the task undated. For example, after a request with an agreed September 25, 2026 cutoff has been communicated:
+Before assigning priority or timing to a delegation action or waiting-for entry, read [Priority and Deadline Policy](../process-inbox/references/priority-and-deadline-policy.md). For example, after a request with an agreed September 25, 2026 cutoff has been communicated:
 
 ```fish
 gtd-action add "Waiting: Maria to prepare the expense report" --project "PROJECT_NAME" --priority waiting --deadline 2026-09-25

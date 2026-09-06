@@ -38,7 +38,7 @@ Reminders.app is the tickler backend, not an inbox. Due and overdue reminders su
 6. Clear acceptance authorizes every displayed disposition in that batch; `accept batch` is an example, not a required phrase. Apply the accepted changes under the review authorization policy in `../../../AGENTS.md`. A correction alone revises the proposal; apply it when the user also clearly requests the change or accepts the revised proposal.
 7. Refresh the source, report the remaining count, and continue with the next batch.
 
-Use `clarify-item`, `assign-context`, and `check-delegatability` internally to form proposals. Do not turn their prompts into an interview when the answer is already present.
+Use `clarify-item`, `assign-context`, and `check-delegatability` internally to form proposals. Before assigning priority or time sensitivity, read [Priority and Deadline Policy](references/priority-and-deadline-policy.md). Do not turn helper prompts into an interview when the answer is already present.
 
 ## Decision-Only and the Two-Minute Rule
 
@@ -212,71 +212,7 @@ gtd-action duplicates
 
 Run this once every inbox is at zero, before the completion report. It checks that every next action in Todoist carries the right priority and records every hard cutoff as a deadline. It is decision-only like the rest of inbox processing.
 
-### Priority is independent of deadlines
-
-Priorities below are as they appear in the Todoist app. `gtd-action` prints `[P1]`–`[P4]` in those same app terms and takes `--priority` levels, and Todoist filter queries such as `p2` also use app numbers. The raw API runs the other way (API 4 = app P1, API 1 = app P4); the wrapper hides that, so never reason about raw API numbers.
-
-| App | Meaning | `--priority` |
-| --- | --- | --- |
-| P1 | Absolute highest priority. Only when the user explicitly says so; never propose moving something here. | `urgent` |
-| P2 | Someone is waiting on me to finish it, or it loses value the longer it sits undone (teeth cleaning: my teeth are dirty in the meantime). | `high` |
-| P3 | Normal next action. The default. | `normal` |
-| P4 | Blocked or waiting on someone else. Nothing else belongs here. | `waiting` |
-
-A deadline alone never justifies P2. Use P2 only when each day of delay has a cost or loses value. Keep an action P3 when completing it early is no more valuable than completing it at the cutoff.
-
-### Deadlines
-
-Todoist dates are not part of this GTD system. Leave next actions undated unless they have a hard external cutoff, then record that cutoff as a Todoist deadline. Calendar commitments belong on the calendar, and deferred items belong in the tickler.
-
-- **Deadline** — the last acceptable completion date imposed by a hard external cutoff. Record it independently of priority; a task can have both a deadline and a cost of delay.
-- When an action names a future cutoff in its text, verify that Todoist records it as a deadline rather than a date.
-- Flag every dated next action for conversion to a deadline or removal of the date.
-- Use `gtd-action modify --id ID --deadline YYYY-MM-DD --clear-date` to convert a Todoist date into a deadline, or `--clear-deadline` to remove one.
-
-### Steps
-
-1. Fetch each level for the **priority check**, one call per level so the reasoning stays per-queue. Priority snoozes apply only to this check:
-
-   ```fish
-   gtd-action list --filter "p1 & !@priority_audit_snoozed"
-   gtd-action list --filter "p2 & !@priority_audit_snoozed"
-   gtd-action list --filter "p3 & !@priority_audit_snoozed"
-   gtd-action list --filter "p4 & !@priority_audit_snoozed"
-   ```
-
-2. Independently fetch the **date/deadline check** inventory, including priority-snoozed actions. A deadline snooze applies only to dates/deadlines:
-
-   ```fish
-   gtd-action list --filter "!@deadline_audit_snoozed"
-   ```
-
-3. Apply each check to its own inventory:
-   - **P4** — the wording must show a dependency or block ("Waiting: …", "after X ships"). Otherwise propose P3, or P2 if someone is waiting on the user.
-   - **P2** — the action must name someone waiting on the user or a cost that grows with delay. Otherwise propose P3.
-   - **P3** — propose P2 when someone is waiting on the user or the value decays; propose P4 when it is actually blocked.
-   - **P1** — list every item and ask whether it still belongs there; propose P2 unless the user confirms it. Do not propose P1 for anything.
-   - **Deadlines** — flag missing hard deadlines, deadlines encoded only in task text, and Todoist dates that should be converted to deadlines or removed.
-4. Present priority and deadline corrections as one numbered batch: ID, action text, current → proposed value, correction type, and a one-line reason. Leave correct items out and report how many were checked in each dimension. Use the same batch reply protocol as inbox processing.
-5. Rejection leaves the task unchanged. Snooze only when requested or explicitly included in an accepted proposal, specifying the dimension:
-   - `priority_audit_snoozed` suppresses priority recommendations only, including on already-labeled tasks.
-   - `deadline_audit_snoozed` suppresses date/deadline recommendations only.
-   - Apply both only when both exclusions are authorized. Neither label suppresses deduplication or task-quality review.
-
-   Ensure the requested label exists before adding it, preserving every existing label. For example, an accepted priority snooze:
-
-   ```fish
-   gtd-action label-add --name priority_audit_snoozed
-   gtd-action modify --id ID --labels "existing_label,priority_audit_snoozed"
-   ```
-
-   For a date/deadline snooze, use `deadline_audit_snoozed` instead. Leave the other dimension active. On a request to reconsider, remove only the relevant snooze label and audit that dimension. Include snoozing in the original proposal when useful rather than asking an extra question after every rejection.
-
-6. After acceptance, apply each change and re-fetch the affected priority and date/deadline inventories:
-
-   ```fish
-   gtd-action modify --id ID --priority high
-   ```
+Read and follow [Priority and Deadline Audit](references/priority-and-deadline-audit.md) for the two inventories, checks, batch proposals, authorized snoozes, and verification. Report the number checked in each dimension, verified changes, and unresolved exceptions before the completion report.
 
 ## Completion
 
