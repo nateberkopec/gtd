@@ -44,7 +44,7 @@ on replaceText(someText, target, replacement)
   set AppleScript's text item delimiters to target
   set parts to text items of someText
   set AppleScript's text item delimiters to replacement
-  set result to parts as text
+  set joinedText to parts as text
   set AppleScript's text item delimiters to ""
-  return result
+  return joinedText
 end replaceText
