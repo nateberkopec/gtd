@@ -75,4 +75,4 @@ After editing, use `show` to verify the same target and approved fields. After d
 
 ## Timezone
 
-The user lives in Tokyo (`Asia/Tokyo`, UTC+9). Confirm converted times when an event originates in another timezone, and include the original local time in the event details when useful.
+Read the home timezone in [USER_CONTEXT.md](../../../USER_CONTEXT.md#preferences-and-home-location) when interpreting or converting event times. An explicit event timezone takes precedence. Confirm converted times when an event originates in another timezone, and include the original local time in the event details when useful. Changing the home timezone does not change existing events or khal's configured local timezone.

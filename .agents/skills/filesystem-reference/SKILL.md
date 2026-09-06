@@ -1,11 +1,11 @@
 ---
 name: filesystem-reference
-description: File reference material into the filesystem (default ~/Documents/Reference). Use when routing non-actionable items to reference, cleaning up a filesystem inbox, or migrating reference material from another sync service.
+description: File reference material into the filesystem. Use when routing non-actionable items to reference, cleaning up a filesystem inbox, or migrating reference material from another sync service.
 ---
 
 # Filesystem Reference
 
-This skill files non-actionable reference material into a trusted filesystem reference library. It is separate from the filesystem inbox (`~/Documents/Inbox`) and keeps reference easy to retrieve later.
+This skill files non-actionable reference material into a trusted filesystem reference library. It is separate from the filesystem inbox and keeps reference easy to retrieve later.
 
 ## When to Use
 
@@ -16,8 +16,7 @@ This skill files non-actionable reference material into a trusted filesystem ref
 
 ## Default Roots
 
-- **Reference root (default):** `~/Documents/Reference`
-- **Inbox (not reference):** `~/Documents/Inbox`
+Read the filesystem reference root and inbox in [USER_CONTEXT.md](../../../USER_CONTEXT.md#important-locations) before choosing or inspecting a destination.
 
 Honor an explicitly requested destination. Otherwise, route existing files to the reference root above, non-file reference notes to Apple Notes via task-specific AppleScript, and read/review URLs to Matter. Inspect and use the default without asking the user to reconfirm it; do not convert existing files into Apple Notes automatically.
 
@@ -27,7 +26,7 @@ Honor an explicitly requested destination. Otherwise, route existing files to th
 - **Read/Review lives in Matter.** Send it through `gtd-read-review`; keep only reference material in this library.
 - **Keep filing lightweight.** Prefer existing folders, shallow hierarchies, and consistent naming.
 - **Authorized changes only.** Follow the review authorization policy in `../../../AGENTS.md`; use `trash` for accepted deletions.
-- **Inbox is temporary.** Empty `~/Documents/Inbox` during processing; don’t store reference there.
+- **Inbox is temporary.** Empty the filesystem inbox during processing; don’t store reference there.
 
 ## Workflow
 
@@ -39,16 +38,16 @@ Use the requested destination or the defaults above. If a migration source is mi
 
 Sources can include:
 - Files explicitly provided by the user
-- `~/Documents/Inbox`
+- The filesystem inbox from `USER_CONTEXT.md`
 - Legacy reference roots (Dropbox, old sync)
 
 ### 3) Decide the Destination
 
 For each item, determine one of:
 
-- **Reference** → file under `~/Documents/Reference/...`
+- **Reference** → file under the reference root
 - **Read/Review** → send its public article or document URL through `gtd-read-review add URL`
-- **Archive** → move to `~/Documents/Reference/Archive/YYYY`
+- **Archive** → move to `Archive/YYYY` under the reference root
 - **Actionable** → create task/project first, then file supporting material
 
 For a downloaded read/review document, prefer its original public HTTP(S) URL. Matter's CLI cannot import local-only files; when no public URL is available, ask whether to keep the file as reference or supply a hosted URL. Do not create a filesystem Read/Review folder.
@@ -71,7 +70,7 @@ When the user is migrating reference material:
 
 1. **Inventory the legacy root** (e.g., `~/Library/CloudStorage/Dropbox/Documents/Reference`)
 2. **Map top-level folders** to the new reference root (reuse names when possible)
-3. **Create a staging folder** (optional): `~/Documents/Reference/_Staging`
+3. **Create a staging folder** (optional): `_Staging` under the reference root
 4. **Move in batches** with confirmation before large moves
 5. **Defer deep cleanup** unless explicitly requested
 
@@ -88,7 +87,9 @@ When the user is migrating reference material:
 
 After inspecting the files and existing folders, if all four are clearly health records:
 
-**Agent:** “Proposed: move these four health records to `~/Documents/Reference/Health`, keeping their filenames. Accept this filing plan or give corrections.”
+**Agent:** “Proposed: move these four health records to the reference root’s `Health` folder, keeping their filenames. Accept this filing plan or give corrections.”
+
+Show the resolved destination path from the current context in the actual proposal.
 
 After acceptance, move them and report their destinations without asking again.
 

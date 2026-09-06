@@ -57,7 +57,7 @@ Ask yourself (or confirm with user):
 
 **If NO (not actionable):**
 - **Trash**: No longer needed or relevant → Delete it
-- **Reference**: Might be useful later → Follow `../filesystem-reference/SKILL.md` for destination selection: existing files default to `~/Documents/Reference`, non-file reference notes to Apple Notes, and read/review URLs to Matter. Honor an explicitly requested destination.
+- **Reference**: Might be useful later → Follow `../filesystem-reference/SKILL.md` for destination selection: existing files default to the reference root in `USER_CONTEXT.md`, non-file reference notes to Apple Notes, and read/review URLs to Matter. Honor an explicitly requested destination.
 - **Someday/Maybe**: Interesting but not committed → Add to Apple Notes with `#somedaymaybe` via task-specific AppleScript
 
 Routing questions:

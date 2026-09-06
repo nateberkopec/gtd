@@ -13,7 +13,7 @@ At kickoff, show this visible reminder:
 
 ## Sources and Order
 
-1. **Filesystem inbox** — `ls -la ~/Documents/Inbox`
+1. **Filesystem inbox** — list the inbox from [USER_CONTEXT.md](../../../USER_CONTEXT.md#important-locations), including hidden entries
 2. **Physical inbox** — ask the user to list papers, notes, or objects
 3. **Email** — INBOX, +SaneLater, and +SaneNews
 4. **Todoist inbox** — `gtd-action inbox`
@@ -161,9 +161,7 @@ Ask once for a complete list, then include those entries in normal numbered batc
 
 ### Filesystem Inbox
 
-```fish
-ls -la ~/Documents/Inbox
-```
+Read the filesystem inbox path in [USER_CONTEXT.md](../../../USER_CONTEXT.md#important-locations), then list that directory with `ls -la`.
 
 Include hidden files and directories as ordinary inbox items, inspecting them under their existing names. Include any useful rename in the proposed disposition and rename only when authorized. If the destination name exists, show the collision and ask for a new name instead of overwriting. The extra-confirmation threshold for deleting more than three items does not apply to renames.
 
@@ -291,4 +289,4 @@ Refresh Todoist, email, surfaced reminders, and the filesystem inbox. Process ne
 - `gtd-read-review add`
 - `gtd-reminders due/overdue/complete/edit/delete`
 - `osascript` with the checked-in `scripts/create-note.applescript` and `scripts/append-to-note.applescript`
-- Direct filesystem access for `~/Documents/Inbox`
+- Direct filesystem access for the inbox in `USER_CONTEXT.md`
