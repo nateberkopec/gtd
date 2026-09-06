@@ -183,10 +183,11 @@ gtd-action list
 gtd-action duplicates
 ```
 
-1. Inspect normalized-text duplicate groups and the full active inventory for near-duplicates with the same entity and outcome, including repeat notifications, ticklers, and superseded versions. Reuse current inventory and prior review decisions when unchanged.
-2. Read candidate tasks' project/parent context, descriptions, comments, labels, and deadlines before treating them as equivalent. Similar wording in different projects or separate occurrences is not enough.
-3. Propose each group with exact IDs: which task to keep, which to remove, and any unique supporting material to preserve in the survivor. Include affected descendants under Mutation Safety above. Ask when these might be separate commitments; never merge or delete automatically.
-4. Apply accepted support changes in place, verify them, then perform only the approved deletions. Re-fetch the survivors and duplicate queue; report resolved groups and any kept or unresolved candidates. Carry decisions into the priority/deadline pass so deleted tasks are not audited.
+1. Inspect normalized-text duplicate groups and the full active inventory for near-duplicates with the same entity and outcome, including repeat notifications, ticklers, and superseded versions. Reuse current inventory when unchanged.
+2. Before proposing a duplicate correction or recording/reconsidering a separate-commitments decision, read [Review Decisions in Todoist](references/review-decisions.md). Fetch candidate and related task comments to discover earlier decisions, including in fresh sessions. Reuse only valid records under that reference; keep all persistent decision state in Todoist comments.
+3. Read candidate tasks' project/parent context, descriptions, comments, labels, and deadlines before treating them as equivalent. Similar wording in different projects or separate occurrences is not enough.
+4. Propose each unresolved group with exact IDs: which task to keep, which to remove, and any unique supporting material to preserve in the survivor. Include affected descendants under Mutation Safety above. Ask when these might be separate commitments; never merge or delete automatically.
+5. Apply accepted support changes in place, verify them, then perform only the approved deletions. Re-fetch the survivors and duplicate queue; report resolved groups and any kept or unresolved candidates. Carry decisions into the priority/deadline pass so deleted tasks are not audited.
 
 ## Priority and Deadline Audit
 
