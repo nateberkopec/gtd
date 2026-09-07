@@ -20,7 +20,7 @@ When implementation is requested, make the in-scope local change and run relevan
 ## Maintainer
 
 - Prefer skills/prompts over code; follow `docs/AGENTNATIVE.md`.
-- Keep tools atomic and composable. Named read-only queues (`inbox`, `waiting`, `overdue`, `dusty`, `duplicates`) are fine; workflow-shaped commands are not.
+- Keep tools atomic and composable. Named read-only queues (`inbox`, `waiting`, `overdue`, `dusty`) are fine; workflow-shaped commands are not.
 - Update `Brewfile`, `mise.toml`, and `bin/setup` with dependency/config-format changes.
 - Keep secrets out of Git: Todoist uses `.env` via mise/fnox; other configs use `~/.config/*`.
 - Before committing, run `mise run test`.

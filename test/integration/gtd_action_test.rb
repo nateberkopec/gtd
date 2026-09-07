@@ -207,7 +207,6 @@ class GtdActionIntegrationTest < Minitest::Test
     assert_match /activity/, output
     assert_match /overdue/, output
     assert_match /dusty/, output
-    assert_match /duplicates/, output
     assert_match /--description/, output
     assert_match /--parent/, output
     assert_match /--limit/, output

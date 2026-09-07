@@ -897,37 +897,6 @@ class GTD::Action::CLITest < Minitest::Test
     api_mock.verify
   end
 
-  def test_duplicates_groups_normalized_content
-    tasks = [
-      { 'id' => '1', 'content' => 'Call the dentist', 'priority' => 2, 'labels' => [] },
-      { 'id' => '2', 'content' => 'Unique task', 'priority' => 2, 'labels' => [] },
-      { 'id' => '3', 'content' => 'call the Dentist!', 'priority' => 2, 'labels' => [] }
-    ]
-    api_mock = Minitest::Mock.new
-    api_mock.expect :get, tasks, ['tasks']
-
-    GTD::Action::ApiClient.stub :new, api_mock do
-      output = capture_io { GTD::Action::CLI.new(['duplicates']).run }.first
-      assert_match /1 \[P3\] Call the dentist/, output
-      assert_match /3 \[P3\] call the Dentist!/, output
-      refute_match /Unique task/, output
-    end
-
-    api_mock.verify
-  end
-
-  def test_duplicates_reports_none
-    api_mock = Minitest::Mock.new
-    api_mock.expect :get, [{ 'id' => '1', 'content' => 'Only', 'priority' => 2, 'labels' => [] }], ['tasks']
-
-    GTD::Action::ApiClient.stub :new, api_mock do
-      output = capture_io { GTD::Action::CLI.new(['duplicates']).run }.first
-      assert_match /No duplicate tasks found/, output
-    end
-
-    api_mock.verify
-  end
-
   def test_list_waiting_calls_api
     tasks = [
       { 'id' => '20', 'content' => 'Waiting item', 'priority' => 1, 'labels' => [] }

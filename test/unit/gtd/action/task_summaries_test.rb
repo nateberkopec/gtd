@@ -126,18 +126,6 @@ class GTD::Action::TaskSummariesTest < Minitest::Test
     end
   end
 
-  def test_duplicate_groups_reuse_complete_inventory_for_unprinted_parents
-    tasks = [task('parent', 'Book trip'), task('a', 'Call hotel', parent: 'parent'),
-             task('b', 'call Hotel!', project: 'p2')]
-    api = InventoryAPI.new(tasks: tasks, projects: projects)
-    output = run_summary(['duplicates'], api)
-
-    assert_includes output, 'Project: p1 "Trip"; Parent: parent "Book trip"'
-    assert_includes output, 'Project: p2 "Trip"; Parent: none'
-    refute_includes output, 'parent [P3] Book trip'
-    assert_equal %w[tasks projects], api.calls
-  end
-
   def test_inbox_reuses_projects_and_keeps_description_comments_and_attachments
     parent = task('parent', 'Book trip', project: 'inbox')
     child = task('child', 'Call hotel', project: 'inbox', parent: 'parent').merge('description' => "Keep link\nhttps://example.com")
@@ -156,7 +144,7 @@ class GTD::Action::TaskSummariesTest < Minitest::Test
   end
 
   def test_empty_queues_do_not_fetch_context
-    [['list'], %w[list --filter p3], ['waiting'], ['overdue'], ['dusty'], ['duplicates']].each do |argv|
+    [['list'], %w[list --filter p3], ['waiting'], ['overdue'], ['dusty']].each do |argv|
       api = InventoryAPI.new(tasks: [], projects: projects)
       run_summary(argv, api)
       assert_equal 1, api.calls.size, argv.inspect

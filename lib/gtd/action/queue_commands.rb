@@ -30,25 +30,6 @@ module GTD
         print_filter_results(DUSTY_FILTER)
       end
 
-      def list_duplicates
-        tasks = @api.get('tasks')
-        groups = tasks.group_by { |task| normalize_content(task['content']) }
-                     .values
-                     .select { |group| group.size > 1 }
-
-        if groups.empty?
-          puts 'No duplicate tasks found.'
-          return 0
-        end
-
-        prepare_task_summaries(tasks, complete_inventory: true)
-        groups.each_with_index do |group, index|
-          puts unless index.zero?
-          group.each { |task| print_task_line(task) }
-        end
-        0
-      end
-
       private
 
       def print_filter_results(query)
@@ -72,9 +53,6 @@ module GTD
         text.lines.map { |line| "#{indent}#{line}" }.join
       end
 
-      def normalize_content(content)
-        content.to_s.downcase.gsub(/[^\p{Alnum}\s]/, '').squeeze(' ').strip
-      end
     end
   end
 end

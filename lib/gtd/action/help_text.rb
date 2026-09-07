@@ -122,7 +122,6 @@ module GTD
         waiting                 List waiting-for items (P4)
         overdue                 List tasks past their due date
         dusty                   List undated tasks created more than 90 days ago
-        duplicates              List groups of tasks with identical normalized text
 
       Priority mapping (Todoist app view; output and filters use these UI numbers):
         urgent  = P1  absolute highest; only when the user explicitly asks

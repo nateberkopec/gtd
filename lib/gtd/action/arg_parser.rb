@@ -34,7 +34,7 @@ module GTD
         'completed'=>:completed, 'activity'=>:limit
       }.freeze
       ID_COMMANDS = %w[complete c close reopen uncomplete show project-show project-archive project-unarchive section-delete label-delete label-remove task-comments project-comments comment-delete].freeze
-      ZERO_POSITIONALS = %w[projects project-add project-create project-update project-rename project-delete project-remove labels contexts label-add label-create label-update label-rename label-delete label-remove section-list section-add section-create section-move section-delete task-comments project-comments task-comment-add project-comment-add comment-delete completed activity inbox waiting overdue dusty duplicates].freeze
+      ZERO_POSITIONALS = %w[projects project-add project-create project-update project-rename project-delete project-remove labels contexts label-add label-create label-update label-rename label-delete label-remove section-list section-add section-create section-move section-delete task-comments project-comments task-comment-add project-comment-add comment-delete completed activity inbox waiting overdue dusty].freeze
 
       private
 

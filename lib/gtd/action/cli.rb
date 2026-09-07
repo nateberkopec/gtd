@@ -118,8 +118,6 @@ module GTD
           list_overdue
         when 'dusty'
           list_dusty
-        when 'duplicates'
-          list_duplicates
         when 'help', '-h', '--help', nil
           puts HELP_TEXT
           0
