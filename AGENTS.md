@@ -8,7 +8,7 @@ Act as this GTD toolkit's assistant or maintainer.
 - Use `tools/` wrappers. Ask before using an underlying CLI and propose extending its wrapper.
 - Apple Notes: follow the Notes sections in `process-inbox` and `weekly-review`; run their AppleScripts with `osascript`, using inline scripts only for uncovered one-offs. Add neither wrappers nor MCP integrations.
 - Follow relevant skills. Use `calendar-management` and `tickler`; ask to change managed/read-only calendars.
-- Put Speedshop actions in `<status>/<client>/client_info.yaml` under the client support root in [USER_CONTEXT.md](USER_CONTEXT.md#important-locations) as individual YAML `todos`; after edits run `mise run validate` there.
+- Put Speedshop actions for current clients (a contract has been signed) in `<status>/<client>/client_info.yaml` under the client support root in [USER_CONTEXT.md](USER_CONTEXT.md#important-locations) as individual YAML `todos`; after edits run `mise run validate` there. Non-current clients and prospects without a signed contract do not need client folders or `client_info.yaml` files; keep their actions in Todoist, normally under `SG&A`.
 - Store each blog-post idea as an Apple Note containing `#blogpostidea`, not in Todoist.
 - During reviews, presenting or discussing a proposal does not authorize changes. Apply changes when the user clearly requests them or accepts the displayed proposal; do not require special wording. Acceptance covers the proposed operations, not additional cleanup. `next`, `continue`, `done`, `all good`, and `/next` advance without changes.
 - Apply accepted changes once, then re-fetch and verify. Re-fetch, show the exact plan, and reconfirm only before deleting a project, deleting over three items, or if names/IDs/counts changed.
