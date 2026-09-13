@@ -209,7 +209,7 @@ Inventory every note whose body contains `#somedaymaybe`; use the titles and sni
 osascript .agents/skills/weekly-review/scripts/somedaymaybe-notes.applescript
 ```
 
-Review notes one at a time. Show **note N of TOTAL** and its complete plaintext before asking for a disposition, including every idea in legacy grouped notes:
+Review notes in batches of about five. Show **note N of TOTAL** and each note's complete plaintext before asking for dispositions, including every idea in legacy grouped notes:
 
 ```fish
 osascript .agents/skills/weekly-review/scripts/read-note.applescript "Exact note title"
