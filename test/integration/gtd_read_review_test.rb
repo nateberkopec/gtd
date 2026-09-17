@@ -63,6 +63,21 @@ class GtdReadReviewIntegrationTest < Minitest::Test
     refute File.read(@env['GTD_AUDIT_LOG']).include?('Full body')
   end
 
+  def test_add_verifies_and_returns_the_canonical_item_after_a_transient_id
+    @env['FAKE_MATTER_TRANSIENT_ID'] = 'itm_provisional'
+
+    output, error, status = run_tool('add', 'https://example.com/article', '--receipt-json')
+
+    assert status.success?, error
+    assert_equal 'Saved: itm_saved  Saved fixture', output.lines.first.strip
+    receipt = JSON.parse(output.lines.last)
+    assert_equal 'itm_saved', receipt['resource_id']
+    calls = File.readlines(@env['FAKE_MATTER_CALLS']).map { |line| JSON.parse(line) }
+    assert_equal ['items', 'save', '--url', 'https://example.com/article', '--status', 'queue'], calls[0]
+    assert_equal ['items', 'get', 'itm_provisional'], calls[1]
+    assert_equal ['items', 'list', '--status', 'queue', '--order', 'updated', '--limit', '100'], calls[2]
+  end
+
   def test_large_response_survives_backend_pipe_truncation
     File.write(File.join(@dir, 'matter'), <<~RUBY)
       #!#{RbConfig.ruby}

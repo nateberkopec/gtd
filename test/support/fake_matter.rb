@@ -25,7 +25,7 @@ when 'save'
   item = {'id' => 'itm_saved', 'title' => 'Saved fixture', 'url' => options.fetch('--url'), 'status' => 'queue',
           'is_favorite' => false, 'reading_progress' => 0.25, 'processing_status' => 'completed', 'markdown' => "# Article\nFull body"}
   items << item
-  item
+  ENV['FAKE_MATTER_TRANSIENT_ID'] ? item.merge('id' => ENV['FAKE_MATTER_TRANSIENT_ID']) : item
 when 'list'
   status = options.fetch('--status')
   selected = items.select { |item| status == 'all' || item['status'] == status }
@@ -42,8 +42,8 @@ when 'get', 'update', 'delete'
   end
   case command
   when 'get'
-    raise 'Full markdown was not requested' unless options == {'--include' => 'markdown'}
-    item
+    raise 'Unexpected get options' unless options.empty? || options == {'--include' => 'markdown'}
+    options.empty? ? item.reject { |key, _| key == 'markdown' } : item
   when 'update'
     options.each do |key, value|
       case key

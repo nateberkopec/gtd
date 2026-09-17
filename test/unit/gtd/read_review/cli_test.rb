@@ -47,15 +47,121 @@ class GTD::ReadReview::CLITest < Minitest::Test
     end
   end
 
-  def test_add_aliases_save_queue_and_use_returned_id_for_canonical_receipt
+  def test_add_aliases_save_queue_and_use_verified_id_for_canonical_receipt
     %w[add a save s].each do |command|
-      output, _, receipts = run_backend([command, 'https://example.com/a?b=1&c=2', '--receipt-json'],
-                                       ['save', '--url', 'https://example.com/a?b=1&c=2', '--status', 'queue'])
-      assert_equal "Saved: itm_1  An article\n", output
-      assert_equal [{tool: 'read-review', action: 'add', resource_type: 'item', resource_id: 'itm_1', print: true}], receipts
+      calls = []
+      response = lambda do |*args|
+        calls << args
+        expected = calls.one? ? ['matter', 'items', 'save', '--url', 'https://example.com/a?b=1&c=2', '--status', 'queue'] :
+                                ['matter', 'items', 'get', 'itm_1']
+        assert_equal expected, args
+        [JSON.generate(item(url: 'https://example.com/a?b=1&c=2')), '', Struct.new(:success?).new(true)]
+      end
+      receipts = []
+      stub_matter(response) do
+        GTD::Mutation.stub :record, ->(**receipt) { receipts << receipt } do
+          output, = capture_io do
+            assert_equal 0, GTD::ReadReview::CLI.new([command, 'https://example.com/a?b=1&c=2', '--receipt-json']).run
+          end
+          assert_equal "Saved: itm_1  An article\n", output
+        end
+      end
+      assert_equal 'itm_1', receipts.first[:resource_id]
+      assert_equal 2, calls.size
     end
-    output, = run_backend(%w[add https://example.com --json], %w[save --url https://example.com --status queue])
-    assert_equal item, JSON.parse(output)
+
+    response = lambda do |*args|
+      expected = args[2] == 'save' ? %w[matter items save --url https://example.com --status queue] :
+                                    %w[matter items get itm_1]
+      assert_equal expected, args
+      [JSON.generate(item(url: 'https://example.com')), '', Struct.new(:success?).new(true)]
+    end
+    stub_matter(response) do
+      GTD::Mutation.stub :record, ->(**) {} do
+        output = capture_io { GTD::ReadReview::CLI.new(%w[add https://example.com --json]).run }.first
+        assert_equal item(url: 'https://example.com'), JSON.parse(output)
+      end
+    end
+  end
+
+  def test_add_returns_the_durable_canonical_item_when_matter_changes_the_id
+    provisional = item(id: 'itm_provisional', url: 'https://x.com/person/status/123', processing_status: 'processing')
+    canonical = item(id: 'itm_canonical', url: 'https://x.com/i/web/status/123')
+    calls = []
+    response = lambda do |*args|
+      calls << args
+      case args.drop(2)
+      when ['save', '--url', 'https://x.com/person/status/123', '--status', 'queue']
+        [JSON.generate(provisional), '', Struct.new(:success?).new(true)]
+      when ['get', 'itm_provisional']
+        ['', 'The requested resource was not found.', Struct.new(:success?).new(false)]
+      when ['list', '--status', 'queue', '--order', 'updated', '--limit', '100']
+        [JSON.generate({'results' => [canonical], 'has_more' => false}), '', Struct.new(:success?).new(true)]
+      else
+        flunk "Unexpected Matter call: #{args.inspect}"
+      end
+    end
+
+    receipts = []
+    stub_matter(response) do
+      GTD::Mutation.stub :record, ->(**receipt) { receipts << receipt } do
+        output, error = capture_io do
+          assert_equal 0, GTD::ReadReview::CLI.new(%w[add https://x.com/person/status/123]).run
+        end
+        assert_equal "Saved: itm_canonical  An article\n", output
+        assert_empty error
+      end
+    end
+
+    assert_equal 'itm_canonical', receipts.first[:resource_id]
+    assert_equal 3, calls.size
+  end
+
+  def test_add_does_not_report_or_record_success_when_the_item_never_appears
+    provisional = item(id: 'itm_lost', url: 'https://example.com/lost', processing_status: 'processing')
+    response = lambda do |*args|
+      case args[2]
+      when 'save'
+        [JSON.generate(provisional), '', Struct.new(:success?).new(true)]
+      when 'get'
+        ['', 'The requested resource was not found.', Struct.new(:success?).new(false)]
+      when 'list'
+        [JSON.generate({'results' => [], 'has_more' => false}), '', Struct.new(:success?).new(true)]
+      else
+        flunk "Unexpected Matter call: #{args.inspect}"
+      end
+    end
+
+    receipts = []
+    cli = GTD::ReadReview::CLI.new(%w[add https://example.com/lost])
+    stub_matter(response) do
+      cli.stub :sleep, nil do
+        GTD::Mutation.stub :record, ->(**receipt) { receipts << receipt } do
+          error = assert_raises(GTD::ReadReview::Error) { capture_io { cli.run } }
+          assert_includes error.message, 'write is uncertain'
+        end
+      end
+    end
+    assert_empty receipts
+  end
+
+  def test_add_propagates_verification_errors_other_than_not_found
+    response = lambda do |*args|
+      if args[2] == 'save'
+        [JSON.generate(item(url: 'https://example.com')), '', Struct.new(:success?).new(true)]
+      else
+        ['', 'token expired', Struct.new(:success?).new(false)]
+      end
+    end
+
+    stub_matter(response) do
+      GTD::Mutation.stub :record, ->(**) { flunk 'Failure recorded mutation' } do
+        error = assert_raises(GTD::ReadReview::Error) do
+          GTD::ReadReview::CLI.new(%w[add https://example.com]).run
+        end
+        assert_includes error.message, 'token expired'
+      end
+    end
   end
 
   def test_list_defaults_to_queue_order_and_preserves_pagination

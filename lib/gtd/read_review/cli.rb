@@ -8,6 +8,7 @@ require_relative '../mutation'
 module GTD
   module ReadReview
     class Error < StandardError; end
+    class ItemNotFound < Error; end
     class MissingURL < Error; end
     class UnknownCommand < Error; end
 
@@ -16,6 +17,8 @@ module GTD
       MUTATIONS = %w[add update archive delete].freeze
       COMMANDS = %w[list read add update archive delete].freeze
       ID_PATTERN = /\A[A-Za-z0-9_-]+\z/
+      VERIFICATION_DELAYS = [0, 1, 2, 4, 8, 15, 30].freeze
+      TRACKING_QUERY_KEYS = %w[fbclid gclid ref_src].freeze
       HELP_TEXT = <<~HELP
         gtd-read-review - Save read/review material to Matter and manage its queue
 
@@ -40,7 +43,8 @@ module GTD
           delete ID         Delete exactly one item
 
         list/read/update/archive/delete return JSON, including IDs and pagination.
-        add prints the saved ID/title; --json returns the complete saved item.
+        add verifies durable queue presence for up to 60 seconds, then prints the
+        canonical saved ID/title; --json returns the complete verified item.
         All commands accept --json and --help. Mutations accept --receipt-json
         to append a JSON receipt after their output. Reads never write receipts.
         Restore an archived item with: update ID --status queue
@@ -70,6 +74,7 @@ module GTD
         backend_args = arguments
         result = call_matter(*backend_args)
         validate_result!(result)
+        result = verify_added_item!(result) if @command == 'add'
         if @command == 'read' && (result['processing_status'] != 'completed' || result['markdown'].nil?)
           warn "Matter content unavailable or not ready (processing_status: #{result['processing_status'].inspect}); inspect metadata before retrying"
         end
@@ -193,6 +198,60 @@ module GTD
         ['update', @args.first, *keys.flat_map { |key| ["--#{key}", @options[key]] }]
       end
 
+      def verify_added_item!(accepted)
+        target_identities = [@args.first, accepted['url']].compact.map { |url| url_identity(url) }.uniq
+        VERIFICATION_DELAYS.each do |delay|
+          sleep(delay) if delay.positive?
+          durable = durable_item_by_id(accepted['id'])
+          return durable if durable
+          canonical = recent_queue_items.find do |item|
+            item['url'] && target_identities.include?(url_identity(item['url']))
+          end
+          return canonical if canonical
+        end
+        raise Error, "Matter accepted the request as #{accepted['id']}, but the URL was not found in the library after 60 seconds; the write is uncertain and must not be retried without approval"
+      end
+
+      def durable_item_by_id(id)
+        result = call_matter('get', id)
+        valid_item!(result)
+        result
+      rescue ItemNotFound
+        nil
+      end
+
+      def recent_queue_items
+        result = call_matter('list', '--status', 'queue', '--order', 'updated', '--limit', '100')
+        valid = result.is_a?(Hash) && result['results'].is_a?(Array) && [true, false].include?(result['has_more'])
+        valid &&= result['results'].all? { |item| valid_item?(item) }
+        raise Error, 'Matter returned an unexpected result while verifying the save' unless valid
+        result['results']
+      end
+
+      def url_identity(value)
+        uri = URI.parse(value)
+        host = uri.host.to_s.downcase.sub(/\Awww\./, '')
+        if %w[x.com twitter.com].include?(host) && (match = uri.path.match(%r{/status/(\d+)}))
+          return "x-status:#{match[1]}"
+        end
+        query = URI.decode_www_form(uri.query.to_s).reject do |key, _|
+          key.start_with?('utm_') || TRACKING_QUERY_KEYS.include?(key)
+        end.sort
+        path = uri.path.empty? ? '/' : uri.path
+        path = path.delete_suffix('/') unless path == '/'
+        [host, path, URI.encode_www_form(query)].join('|')
+      rescue URI::InvalidURIError
+        value
+      end
+
+      def valid_item?(result)
+        result.is_a?(Hash) && result['id'].is_a?(String) && result['id'].match?(ID_PATTERN)
+      end
+
+      def valid_item!(result)
+        raise Error, 'Matter returned an unexpected item while verifying the save' unless valid_item?(result)
+      end
+
       def call_matter(*args)
         # Matter's compiled CLI can truncate large stdout writes to a pipe.
         Tempfile.create('gtd-matter-output') do |output|
@@ -200,7 +259,11 @@ module GTD
             pid = Process.spawn('matter', 'items', *args, out: output, err: error)
             _, status = Process.wait2(pid)
             error.rewind
-            raise Error, "Matter failed: #{error.read.strip}" unless status.success?
+            unless status.success?
+              message = error.read.strip
+              raise ItemNotFound, "Matter failed: #{message}" if message.match?(/(?:resource was|item) not found/i)
+              raise Error, "Matter failed: #{message}"
+            end
             output.rewind
             JSON.parse(output.read)
           end

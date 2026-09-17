@@ -98,6 +98,8 @@ After the user accepts a read/review disposition, send the article or hosted doc
 gtd-read-review add URL
 ```
 
+`add` waits for durable queue presence and returns Matter's canonical item ID, which may differ from the initial API response. Complete or delete the originating capture only after `add` exits successfully. Do not immediately re-read the returned ID to verify an addition; `add` already performs that verification. If it reports an uncertain write, leave the capture in place and do not retry without user approval.
+
 For a downloaded document, prefer its original public HTTP(S) URL, then remove the local duplicate only when deletion was explicitly accepted. Matter's CLI cannot import a local-only file; when no public URL is available, report that limitation and ask whether to keep the file as reference or supply a hosted URL. Matter is the sole Read/Review store; do not create or use a filesystem `Read Review` folder.
 
 When asked to inspect or review saved reading material, use these primitives; this adds no mandatory inbox or weekly-review step:
