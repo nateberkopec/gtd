@@ -28,6 +28,15 @@ Go straight to the item. Read whatever you need to understand it: the email body
 
 Do not change anything in Todoist, email, files, Notes, Matter, or the calendar while proposing.
 
+### Calibration examples
+
+Use these as decision boundaries, not templates:
+
+- A recurring promotional email with no present or future value: **Blackhole** first because the sender should stop surfacing; **Archive** is sensible only when future messages may matter.
+- An appointment confirmation for a specific time: **Calendar** first when the event is absent, with archiving in the same operation; **Already done** when the event is already recorded. It is not a next action merely because it contains a date.
+- An account warning that data will be deleted unless the user signs in by a stated cutoff: **Next action** first, naming the sign-in action and preserving the hard deadline; **Archive** means consciously allowing the data to expire.
+- "Plan the family trip" when planning and booking are both required: **Project** first, naming the successful outcome and the first physical next action. Treat the multi-step outcome as a project rather than one next action.
+
 ## Acting
 
 The next prompt tells you what the user chose and any note they typed. Carry out exactly that decision:

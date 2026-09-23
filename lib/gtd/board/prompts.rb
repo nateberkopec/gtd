@@ -28,14 +28,20 @@ module GTD
         'Begin. Read every done card with card_list, write the completion report, open the YNAB budget, then call board_wipe.'
       end
 
+      PROPOSAL_TASK = <<~TEXT.freeze
+        Task: Clarify the capture and hand the card back with a proposal.
+        Decision labels: Trash, Reference, Someday/Maybe, Read/Review, Next action, Project, Calendar, Waiting-for, Tickler, or Already done. Email may instead use Archive or Blackhole; Todoist may use Complete. Choose only labels that fit, put the recommendation first, and describe the exact operation in each button prompt.
+      TEXT
+
       def propose(card, snapshot, others = [])
         <<~PROMPT
-          Clarify this capture and hand the card back with a proposal.
-
-          Card:
+          #{PROPOSAL_TASK}
+          Capture to analyze:
           #{JSON.pretty_generate(card.to_h)}
 
           #{board_context(card, others)}#{snapshot.empty? ? '' : "Current Todoist projects and labels:\n\n#{snapshot}\n"}
+          I'm repeating the task and decision labels for clarity:
+          #{PROPOSAL_TASK}
           Read anything you need (the source email, the file, the task's comments) but change nothing. Then call card_update with a summary, buttons (the suggested action first), awaiting_answer when you need an answer before proposing, and state "needs_me".
         PROMPT
       end
