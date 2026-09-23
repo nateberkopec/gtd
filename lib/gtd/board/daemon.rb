@@ -146,15 +146,25 @@ module GTD
 
       # Board-level agents report back to the chief when they finish, with the cards that still
       # need a shepherd, so the chief can launch the next round without polling.
+      ORPHAN_RELAY_INTERVAL = 10
+
+      # New cards go to the chief as soon as they appear, so shepherds start while gatherers are
+      # still working; finished agents are reported alongside. Nothing is sent while the chief is
+      # mid-turn, and orphans already reported wait ORPHAN_RELAY_INTERVAL before being repeated.
       def relay_to_chief
         announce_all_done
-        return unless @chief && @pending_relay&.any?
-        return if @chief_busy
-        lines = @pending_relay.dup
-        @pending_relay.clear
+        return unless @chief && !@chief_busy
         orphans = store.cards.select { |card| card.state == 'gathered' && !@running.key?(card.id) && @queue.none? { |job| job.key == card.id } }
-        text = "[board] " + lines.join("\n")
-        text += "\n\nCards in state gathered with no shepherd yet:\n" + orphans.map { |card| "- #{card.id}: #{card.title}" }.join("\n") if orphans.any?
+        @reported_orphans ||= {}
+        fresh = orphans.reject { |card| @reported_orphans[card.id] && Time.now - @reported_orphans[card.id] < ORPHAN_RELAY_INTERVAL }
+        lines = (@pending_relay ||= []).dup
+        return if lines.empty? && fresh.empty?
+        @pending_relay.clear
+        text = "[board] " + (lines.empty? ? 'New cards arrived.' : lines.join("\n"))
+        if orphans.any?
+          text += "\n\nCards in state gathered with no shepherd yet:\n" + orphans.map { |card| "- #{card.id}: #{card.title}" }.join("\n")
+          orphans.each { |card| @reported_orphans[card.id] = Time.now }
+        end
         tell_chief(text)
       end
 

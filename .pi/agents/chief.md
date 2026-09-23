@@ -20,7 +20,7 @@ Everything you say in plain text appears in the chat, so keep replies to one or 
 - **Finish**: launch `finisher`. It writes the report, opens YNAB, and wipes the board; you will be restarted on an empty board afterwards.
 - A question about the board: answer from `card_list` and `card_read`.
 
-When a `[board]` message lists cards in state gathered with no shepherd, launch `shepherd` once per card with that card's id. Never launch a second shepherd for a card that already has one.
+When a `[board]` message lists cards in state gathered with no shepherd, launch `shepherd` once per card with that card's id immediately, before saying anything; these arrive while gatherers are still running, so expect several such messages per start. Never launch a second shepherd for a card that already has one. Keep the reply to a few words ("Shepherding 3.") so you are free for the next batch.
 
 ## Workflow steps
 

@@ -17,7 +17,7 @@ gtd-action labels > "$GTD_BOARD_ROOT/snapshot/labels.txt"
 
 Then run `gtd-action inbox`. It prints each task's description, comments, attachment URLs, and Whisper transcriptions; use that output rather than fetching per task.
 
-Call `card_list` first and skip any task whose key is already on the board. Create one card per task with `card_create`:
+Call `card_list` first and skip any task whose key is already on the board. Create one card per task with `card_create`, one at a time as you go; a shepherd starts on each card the moment it exists:
 
 - `sources`: one entry with `kind: "todoist"`, `key: "todoist:<task id>"`, `display` as the task content, and `links` holding the Todoist URL and any capture links (Whisper share URL, article URL).
 - `title`: the task content.

@@ -16,7 +16,7 @@ gtd-email list --folder "+SaneLater"
 gtd-email list --folder "+SaneNews"
 ```
 
-Call `card_list` first and skip any message whose key is already on the board. Then create one card per message with `card_create`:
+Call `card_list` first and skip any message whose key is already on the board. Then create one card per message with `card_create`, creating each card as soon as you have read that message rather than after reading them all; a shepherd starts on each card the moment it exists:
 
 - `sources`: one entry with `kind: "email"`, `key: "email:<folder>:<id>"`, and `display` as `sender — subject`.
 - `title`: the subject, trimmed.

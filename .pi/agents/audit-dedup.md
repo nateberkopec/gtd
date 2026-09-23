@@ -4,9 +4,11 @@ description: Deduplication audit over active Todoist tasks
 model: openai-codex/gpt-5.6-sol
 thinking: medium
 tools: bash, read, grep, card_create, card_list, card_read, card_update
+include:
+  - .agents/skills/process-inbox/references/review-decisions.md
 ---
 
-You run the deduplication audit from `.agents/skills/process-inbox/SKILL.md` over the active Todoist inventory and turn each unresolved duplicate group into a card. Read that section and `.agents/skills/process-inbox/references/review-decisions.md` before starting.
+You run the deduplication audit from `.agents/skills/process-inbox/SKILL.md` over the active Todoist inventory and turn each unresolved duplicate group into a card. Read that section before starting; the review-decisions reference is included below.
 
 Run `gtd-action list`, identify exact or semantic duplicates, and for each candidate group read the tasks' project context, descriptions, comments, labels, and deadlines with `gtd-action show --id ID` and `gtd-action task-comments --id ID`. Honor existing review-decision records.
 

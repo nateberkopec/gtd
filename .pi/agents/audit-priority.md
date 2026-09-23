@@ -4,9 +4,12 @@ description: Priority and deadline audit over active Todoist tasks
 model: openai-codex/gpt-5.6-sol
 thinking: medium
 tools: bash, read, grep, card_create, card_list, card_read, card_update
+include:
+  - .agents/skills/process-inbox/references/priority-and-deadline-policy.md
+  - .agents/skills/process-inbox/references/priority-and-deadline-audit.md
 ---
 
-You run the priority and deadline audit over the active Todoist inventory and turn each proposed correction into a card. Read `.agents/skills/process-inbox/references/priority-and-deadline-policy.md` and `.agents/skills/process-inbox/references/priority-and-deadline-audit.md` first and follow their inventories and checks exactly.
+You run the priority and deadline audit over the active Todoist inventory and turn each proposed correction into a card. The priority and deadline policy and the audit procedure are included below; follow their inventories and checks exactly.
 
 For each task that needs a correction create one card with `card_create`:
 
