@@ -35,7 +35,8 @@ module GTD
           'GTD_BOARD_ROOT' => root.path, 'GTD_BOARD_AGENT' => agent.name, 'GTD_BOARD_JOB' => key,
           'GTD_BOARD_CARD' => card_id.to_s, 'GTD_BOARD_SESSION' => session_dir
         }
-        args = ['--session-id', session_id, '--session-dir', session_dir, '--name', key, *agent.cli_args]
+        # --no-ding silences the pi-ding extension; nine agents chiming per card is not a feature.
+        args = ['--session-id', session_id, '--session-dir', session_dir, '--name', key, '--no-ding', *agent.cli_args]
         self.process = PiProcess.new(args: args, env: env, cwd: Root.repo, log: log)
         process.prompt(prompt)
         self
