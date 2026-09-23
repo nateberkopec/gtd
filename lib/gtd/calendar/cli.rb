@@ -9,7 +9,7 @@ module GTD
     class UnknownCommand < Error; end
 
     class CLI
-      MUTATIONS = %w[add new edit e delete d].freeze
+      MUTATIONS = %w[add new create edit e delete d].freeze
       HELP_TEXT = <<~HELP
         gtd-calendar - Calendar CLI wrapper (khal + vdirsyncer)
 
@@ -19,7 +19,12 @@ module GTD
           today             List today's events
           tomorrow          List tomorrow's events
           add               Add an event interactively
-          new SUMMARY       Quick add event
+          new SUMMARY       Quick add event (khal's locale date syntax; prefer create)
+          create            Create an exact event without prompts (JSON)
+            --calendar NAME --summary TEXT --start ISO --end ISO [--timezone IANA]
+            [--description TEXT] [--location TEXT] [--allow-managed]
+            Timed: --start 2026-09-30T14:50 --end 2026-09-30T15:30 --timezone Asia/Tokyo
+            All-day: --start 2026-09-30 --end 2026-09-30 (end inclusive)
           calendars         Discover exact calendar names and write restrictions (JSON)
           events            List event targets (JSON): --calendar NAME --from DATE --to DATE
                             --to is exclusive; dates use the configured local timezone
@@ -73,7 +78,7 @@ module GTD
           interactive_add
         when 'new'
           add_event
-        when 'calendars', 'events', 'show', 'edit', 'e', 'delete', 'd'
+        when 'calendars', 'events', 'show', 'create', 'edit', 'e', 'delete', 'd'
           adapter_command
         when 'sync', 's'
           sync_calendars

@@ -9,6 +9,7 @@ _.file = '.env'
 "uv" = "0.12.1"
 "pipx:khal" = "0.14.0"
 "pipx:vdirsyncer" = "0.20.0"
+"pipx:playwright" = "1.62.0"
 "ruby" = "4.0.6"
 
 [tasks.doctor]
@@ -21,3 +22,19 @@ run = [
   "fish test/check-fish-syntax.fish",
   "fish test/check-bin-lengths.fish",
 ]
+
+[tasks.board]
+description = "Run the GTD board (daemon + web) against real Pi and real inboxes"
+run = "bin/board"
+
+[tasks."board:demo"]
+description = "Run the GTD board with the fake scripted backend"
+run = "bin/board --demo"
+
+[tasks."board:e2e"]
+description = "Run the board end-to-end tests (Playwright, fake pi)"
+run = "bin/board-e2e"
+
+[tasks."board:smoke"]
+description = "One real gatherer-todoist pass and the first shepherd proposal (costs model calls)"
+run = "bundle exec tools/gtd-board smoke"

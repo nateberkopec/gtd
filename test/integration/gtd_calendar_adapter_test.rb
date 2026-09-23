@@ -74,6 +74,38 @@ class GtdCalendarAdapterIntegrationTest < Minitest::Test
     assert_equal %w[2026-10-05 2026-11-02], JSON.parse(output).map { |item| item['start'][0, 10] }.sort
   end
 
+  def test_create_timed_and_all_day_events_without_prompts
+    output, error, status = command('create', '--calendar', 'Calendar', '--summary', 'Toyota inspection', '--start', '2026-09-30T14:50', '--end', '2026-09-30T15:30', '--timezone', 'Asia/Tokyo', '--description', 'Arrive ten minutes early')
+    assert status.success?, error
+    created = JSON.parse(output)
+    assert_equal 'Toyota inspection', created['summary']
+    assert_equal '2026-09-30T14:50:00+09:00', created['start']
+    assert_equal '2026-09-30T15:30:00+09:00', created['end']
+    assert_equal 'Arrive ten minutes early', created['description']
+    assert_equal created, read_event.merge(created) { |_key, _old, new| new } if created['href'] == 'event.ics'
+    output, error, status = command('show', '--calendar', 'Calendar', '--href', created['href'])
+    assert status.success?, error
+    assert_equal created['uid'], JSON.parse(output)['uid']
+    assert_equal 2, Dir.glob("#{@dir}/calendar0/*.ics").size
+    receipt = JSON.parse(File.readlines("#{@dir}/audit.jsonl").last)
+    assert_equal ['calendar', 'create', created['uid']], receipt.values_at('tool', 'action', 'resource_id')
+
+    output, error, status = command('create', '--calendar', 'Calendar', '--summary', 'Silver Week', '--start', '2026-09-19', '--end', '2026-09-21')
+    assert status.success?, error
+    allday = JSON.parse(output)
+    assert_equal '2026-09-19', allday['start']
+    assert_equal '2026-09-21', allday['end']
+    assert allday['end_inclusive']
+  end
+
+  def test_create_rejects_bad_times_managed_and_read_only_calendars
+    assert_match(/IANA --timezone/, assert_failure('create', '--calendar', 'Calendar', '--summary', 'X', '--start', '2026-09-30T14:50', '--end', '2026-09-30T15:30'))
+    assert_match(/after --start/, assert_failure('create', '--calendar', 'Calendar', '--summary', 'X', '--start', '2026-09-30T15:30', '--end', '2026-09-30T14:50', '--timezone', 'Asia/Tokyo'))
+    assert_match(/explicit user approval/, assert_failure('create', '--calendar', 'Schedule', '--summary', 'X', '--start', '2026-09-30', '--end', '2026-09-30'))
+    assert_match(/read-only/, assert_failure('create', '--calendar', 'ReadOnly', '--summary', 'X', '--start', '2026-09-30', '--end', '2026-09-30'))
+    assert_match(/must not be empty/, assert_failure('create', '--calendar', 'Calendar', '--summary', ' ', '--start', '2026-09-30', '--end', '2026-09-30'))
+  end
+
   def test_discover_edit_readback_and_delete_real_khal_storage
     output, error, status = command('calendars')
     assert status.success?, error

@@ -1,0 +1,39 @@
+#!/usr/bin/env fish
+# Start the GTD board: the agent daemon plus the Puma web app. --demo swaps Pi for the fake
+# scripted backend so the whole flow can be walked through without touching real inboxes.
+set repo_dir (cd (dirname (status --current-filename))/..; pwd)
+cd $repo_dir
+
+set port 4680
+set mode real
+for arg in $argv
+    switch $arg
+        case --demo
+            set mode demo
+        case '--port=*'
+            set port (string replace -- '--port=' '' $arg)
+    end
+end
+
+set -x GTD_BOARD_PORT $port
+if test $mode = demo
+    set -x GTD_BOARD_ROOT "$repo_dir/tmp/board-demo"
+    set -x GTD_BOARD_PI "$repo_dir/test/support/fake_pi"
+    set -x FAKE_PI_SCENARIO "$repo_dir/test/support/scenarios/demo.rb"
+    set -q FAKE_PI_SPEED; or set -x FAKE_PI_SPEED 1
+end
+
+gum style --border normal --padding "0 1" --border-foreground 4 "GTD Board ($mode)" "http://127.0.0.1:$port"
+
+bundle exec tools/gtd-board daemon 2>&1 | sed -u 's/^/[daemon] /' &
+set daemon_job $last_pid
+
+function stop_all --on-signal INT --on-signal TERM
+    gum style --foreground 3 "Stopping the board..."
+    kill $daemon_job 2>/dev/null
+    pkill -TERM -f "tools/gtd-board daemon" 2>/dev/null
+    exit 0
+end
+
+bundle exec puma -C config/puma.rb config.ru
+stop_all

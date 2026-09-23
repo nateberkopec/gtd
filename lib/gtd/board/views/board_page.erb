@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>GTD Board</title>
+  <link rel="stylesheet" href="/board.css">
+</head>
+<body>
+  <main id="board" data-events-offset="<%= store.events_size %>">
+    <%= erb :board, layout: false %>
+  </main>
+  <dialog id="log-modal">
+    <div class="modal-head">
+      <strong id="log-title"></strong>
+      <button id="log-close" type="button">Close</button>
+    </div>
+    <div id="log-body"></div>
+  </dialog>
+  <script src="/idiomorph.min.js"></script>
+  <script src="/board.js"></script>
+</body>
+</html>

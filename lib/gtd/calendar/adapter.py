@@ -14,7 +14,7 @@ from khal.settings import get_config
 def parser():
     root = argparse.ArgumentParser(allow_abbrev=False)
     commands = root.add_subparsers(dest="command", required=True)
-    for command in ("calendars", "events", "show", "edit", "delete"):
+    for command in ("calendars", "events", "show", "create", "edit", "delete"):
         sub = commands.add_parser(command, allow_abbrev=False)
         sub.add_argument("--config")
         if command == "calendars":
@@ -23,6 +23,14 @@ def parser():
         if command == "events":
             sub.add_argument("--from", dest="start", required=True)
             sub.add_argument("--to", dest="end", required=True)
+            continue
+        if command == "create":
+            sub.add_argument("--summary", required=True)
+            sub.add_argument("--start", required=True)
+            sub.add_argument("--end", required=True)
+            for field in ("timezone", "description", "location"):
+                sub.add_argument("--" + field)
+            sub.add_argument("--allow-managed", action="store_true")
             continue
         sub.add_argument("--href", required=True)
         if command == "show":
@@ -113,6 +121,10 @@ def run(args):
         times = parse_times(args)
         if times is None and all(getattr(args, field) is None for field in ("summary", "description", "location", "rrule")):
             raise ValueError("Specify at least one edit")
+    if args.command == "create":
+        times = parse_times(args)
+        if not args.summary.strip():
+            raise ValueError("--summary must not be empty")
     conf = get_config(args.config)
     if args.command == "calendars":
         return [{"calendar": name, "readonly": cal["readonly"] or name == "lillianrusing@gmail.com",
@@ -120,7 +132,7 @@ def run(args):
                 for name, cal in conf["calendars"].items()]
     if args.calendar not in conf["calendars"]:
         raise ValueError("Unknown calendar; use calendars to discover exact names")
-    if args.command in ("edit", "delete"):
+    if args.command in ("create", "edit", "delete"):
         if conf["calendars"][args.calendar]["readonly"] or args.calendar == "lillianrusing@gmail.com":
             raise ValueError("Calendar is read-only")
         if args.calendar in ("Schedule", "Nate (Speedshop)") and not args.allow_managed:
@@ -138,6 +150,18 @@ def run(args):
         events += [event for event in collection.get_localized(local_start, local_end)
                    if overlaps_range(event, local_start, local_end)]
         return [event_data(event) for event in events]
+    if args.command == "create":
+        allday = type(times[0]) is dt.date
+        # new_vevent localizes wall times itself, so timed values are handed over naive; an
+        # all-day DTEND is exclusive on disk, while --end is inclusive like edit and show.
+        start, end = (times[0], times[1] + dt.timedelta(days=1)) if allday else [value.replace(tzinfo=None) for value in times]
+        event = collection.create_event_from_dict({
+            "dtstart": start, "dtend": end, "summary": args.summary.strip(), "allday": allday,
+            "timezone": None if allday else pytz.timezone(args.timezone),
+            "description": args.description, "location": args.location,
+        }, calendar_name=args.calendar)
+        collection.insert(event, args.calendar)
+        return event_data(collection.get_event(event.href, args.calendar))
     if not args.href or "/" in args.href or "\\" in args.href or args.href in (".", ".."):
         raise ValueError("--href must be an exact event filename from events, not a path")
     event = collection.get_event(args.href, args.calendar)

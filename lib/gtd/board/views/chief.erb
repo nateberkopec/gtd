@@ -1,0 +1,20 @@
+<div class="chat-log">
+  <% if rows.empty? %>
+    <p class="empty">Starting the chief of staff…</p>
+  <% end %>
+  <% rows.each do |row| %>
+    <% board = row[:role] == 'user' && row[:text].start_with?('[board]') %>
+    <% text = board ? row[:text].delete_prefix('[board] ').lines.first.to_s.strip + (row[:text].scan(/^- /).size.positive? ? " #{row[:text].scan(/^- /).size} card(s) to shepherd." : '') : row[:text] %>
+    <% role = board ? 'board' : row[:role] %>
+    <div class="msg role-<%= role %>">
+      <span class="who"><%= {'board' => 'board', 'user' => 'you', 'assistant' => 'chief', 'tool' => 'tool', 'custom' => 'note'}.fetch(role, role) %></span>
+      <% if role == 'tool' %>
+        <% args = (JSON.parse(row[:text]) rescue {}) %>
+        <% detail = args.is_a?(Hash) ? (args['agent'] || args['title'] || args['state'] || args['id'] || args.values.first).to_s : '' %>
+        <code><%= h row[:name] %> <%= h detail[0, 80] %></code>
+      <% else %>
+        <pre><%= h text %></pre>
+      <% end %>
+    </div>
+  <% end %>
+</div>

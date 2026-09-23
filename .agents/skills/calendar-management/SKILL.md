@@ -39,7 +39,7 @@ gtd-calendar past 14
 
 ## Create Events
 
-Use `gtd-calendar add` for interactive creation, or `gtd-calendar new` with khal's explicit date, time, and calendar arguments. Confirm the proposed calendar and timing before creation.
+Create events with `gtd-calendar create --calendar NAME --summary TEXT --start ISO --end ISO --timezone IANA` (timed) or `--start YYYY-MM-DD --end YYYY-MM-DD` (all-day, end inclusive), plus optional `--description` and `--location`. It prints the created event as JSON with its `href`, `uid`, and `etag`; verify with `show` and then `sync`. Do not use `gtd-calendar new`; its khal date syntax depends on the locale and has produced malformed all-day events. `gtd-calendar add` is interactive and only for the user. Confirm the proposed calendar and timing before creation.
 
 ## Edit and Delete Exact Events
 

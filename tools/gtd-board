@@ -1,0 +1,12 @@
+#!/usr/bin/env ruby
+
+$LOAD_PATH.unshift File.expand_path('../lib', __dir__)
+require 'gtd/board/cli'
+
+begin
+  exit(GTD::Board::CLI.new(ARGV).run || 0)
+rescue GTD::Board::Error => e
+  warn "Error: #{e.message}"
+  warn "Run 'gtd-board help' for usage"
+  exit 1
+end

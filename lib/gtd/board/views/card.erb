@@ -1,0 +1,60 @@
+<% pool_row = pool['running'].find { |row| row['card'] == card.id } %>
+<% running = !pool_row.nil? %>
+<% mini = local_variables.include?(:mini) && mini %>
+<article id="card-<%= card.id %><%= mini ? '-mini' : '' %>" class="card state-<%= card.state %><%= ' running' if running %><%= ' mini' if mini %>" data-card="<%= card.id %>" data-state="<%= card.state %>">
+  <header>
+    <h3><%= h card.title %></h3>
+    <% if card.state == 'stuck' %><span class="badge stuck">stuck</span><% end %>
+    <% if running %><span class="badge running">agent working</span><% end %>
+    <% if card.awaiting_answer? %><span class="badge question">needs answer</span><% end %>
+  </header>
+  <% if mini %>
+    <% if running && pool_row['last_tool'] %>
+      <p class="last-action"><code><%= h pool_row['last_tool'] %></code> <span class="ago" data-ts="<%= h pool_row['last_tool_at'] %>"></span></p>
+    <% end %>
+    <% if card.error %><p class="error"><%= h card.error %></p><% end %>
+    <% if card.outcomes.any? %>
+      <ul class="outcomes">
+        <% card.outcomes.each do |outcome| %>
+          <li><%= h outcome['result'] %><%= outcome['detail'].to_s.empty? ? '' : ": #{h outcome['detail']}" %></li>
+        <% end %>
+      </ul>
+    <% end %>
+  <% else %>
+    <ul class="sources">
+      <% card.sources.each do |source| %>
+        <li>
+          <span class="kind"><%= h source['kind'] %></span>
+          <span class="display"><%= h source['display'] %></span>
+          <% Array(source['links']).each do |link| %>
+            <a href="<%= h link['url'] %>" target="_blank" rel="noopener"><%= h(link['label'] || link['url']) %></a>
+          <% end %>
+          <% Array(source['attachments']).each do |name| %>
+            <a class="thumb" href="/cards/<%= card.id %>/attachments/<%= h name %>" target="_blank"><img src="/cards/<%= card.id %>/attachments/<%= h name %>" alt="<%= h name %>"></a>
+          <% end %>
+        </li>
+      <% end %>
+    </ul>
+    <% if card.capture['transcription'] %>
+      <blockquote class="transcription"><%= h card.capture['transcription'] %></blockquote>
+    <% elsif card.capture['text'] && card.capture['text'] != card.title %>
+      <blockquote class="capture"><%= h card.capture['text'] %></blockquote>
+    <% end %>
+    <% unless card.summary.empty? %><p class="summary"><%= h card.summary %></p><% end %>
+    <% if card.error %><p class="error"><%= h card.error %></p><% end %>
+    <div class="buttons">
+      <% card.buttons.each_with_index do |button, index| %>
+        <button type="button" class="act<%= index.zero? ? ' suggested' : '' %>" data-button="<%= h button['label'] %>" title="<%= h button['prompt'] %>"><%= h button['label'] %></button>
+      <% end %>
+    </div>
+    <form class="reply" id="reply-<%= card.id %>" data-card="<%= card.id %>">
+      <textarea id="reply-text-<%= card.id %>" name="text" rows="4" placeholder="Tell the agent something, or add a note to a button click"></textarea>
+      <button type="submit" class="send">Send</button>
+    </form>
+  <% end %>
+  <footer>
+    <button type="button" class="log" data-card="<%= card.id %>">Log</button>
+    <% if running || card.state == 'working' %><button type="button" class="abort" data-card="<%= card.id %>">Abort</button><% end %>
+    <span class="meta"><%= h card.owner['agent'] %><%= mini ? '' : " · #{h card.id}" %></span>
+  </footer>
+</article>
