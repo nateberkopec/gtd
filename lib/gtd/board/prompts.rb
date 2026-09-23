@@ -28,16 +28,26 @@ module GTD
         'Begin. Read every done card with card_list, write the completion report, open the YNAB budget, then call board_wipe.'
       end
 
-      def propose(card, snapshot)
+      def propose(card, snapshot, others = [])
         <<~PROMPT
           Clarify this capture and hand the card back with a proposal.
 
           Card:
           #{JSON.pretty_generate(card.to_h)}
 
-          #{snapshot.empty? ? '' : "Current Todoist projects and labels:\n\n#{snapshot}\n"}
+          #{board_context(card, others)}#{snapshot.empty? ? '' : "Current Todoist projects and labels:\n\n#{snapshot}\n"}
           Read anything you need (the source email, the file, the task's comments) but change nothing. Then call card_update with a summary, buttons (the suggested action first), awaiting_answer when you need an answer before proposing, and state "needs_me".
         PROMPT
+      end
+
+      # One line per other card so a shepherd can spot duplicates and related items across the
+      # board without reading them.
+      def board_context(card, others)
+        rows = others.reject { |other| other.id == card.id }.map do |other|
+          "- #{other.state}: #{other.title} (#{other.sources.map { |source| source['key'] }.join(', ')})"
+        end
+        return '' if rows.empty?
+        "Other cards on the board right now (mention one in your summary if this item duplicates or relates to it):\n#{rows.join("\n")}\n\n"
       end
 
       def act(card, button, text)

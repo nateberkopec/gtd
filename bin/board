@@ -25,7 +25,15 @@ end
 
 gum style --border normal --padding "0 1" --border-foreground 4 "GTD Board ($mode)" "http://127.0.0.1:$port"
 
-bundle exec tools/gtd-board daemon 2>&1 | sed -u 's/^/[daemon] /' &
+# The daemon is restarted whenever it exits, so a crash never leaves the board without one.
+# It resumes the board on boot rather than wiping it.
+fish -c '
+    while true
+        bundle exec tools/gtd-board daemon 2>&1 | sed -u "s/^/[daemon] /"
+        gum style --foreground 3 "[daemon] exited; restarting in 2s"
+        sleep 2
+    end
+' &
 set daemon_job $last_pid
 
 function stop_all --on-signal INT --on-signal TERM

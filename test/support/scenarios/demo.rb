@@ -73,11 +73,11 @@ FakePi.scenario do |run|
           run.step('Clarify', 'done') if run.steps['Clarify'] == 'in_progress'
           run.say('Every card is done. Say "run the audits" when you are ready.')
         end
-      elsif ids.any?
-        ids.each { |id| run.launch('shepherd', card: id) }
+      elsif p.include?('Shepherd launched for new card')
+        launched = p.scan(/Shepherd launched for new card/).size
         run.step('Clarify', 'in_progress') unless run.steps['Clarify'] == 'in_progress'
         run.step('Gather', 'done') if gathered.size >= 4 && run.steps['Gather'] != 'done'
-        run.say("Shepherding #{ids.size} new card#{'s' unless ids.size == 1}. They will land in Needs me as proposals come back.")
+        run.say("Shepherding #{launched} new card#{'s' unless launched == 1}. They will land in Needs me as proposals come back.")
       elsif p =~ /Agent (audit-\S+) finished/
         run.say("#{Regexp.last_match(1)} finished. Its cards are in Needs me.")
       else
@@ -96,8 +96,7 @@ FakePi.scenario do |run|
       created = lines.map do |line|
         run.card_create(title: line, capture: {text: line}, sources: [{kind: 'freeform', key: "freeform:#{GTD::Board::Ids.generate}", display: line}])
       end
-      created.each { |c| run.launch('shepherd', card: c.id) }
-      run.say("Captured #{created.size} item#{'s' unless created.size == 1} and sent #{created.size == 1 ? 'it' : 'them'} to shepherds.")
+      run.say("Captured #{created.size} item#{'s' unless created.size == 1}; shepherds will pick #{created.size == 1 ? 'it' : 'them'} up.")
     elsif p =~ /\Aaccept (all|everything)/i
       run.accept_all
       run.say('Accepting every suggested proposal that is not waiting on an answer from you.')

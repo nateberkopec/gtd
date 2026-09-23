@@ -44,7 +44,7 @@
     <% if card.error %><p class="error"><%= h card.error %></p><% end %>
     <div class="buttons">
       <% card.buttons.each_with_index do |button, index| %>
-        <button type="button" class="act<%= index.zero? ? ' suggested' : '' %>" data-button="<%= h button['label'] %>" title="<%= h button['prompt'] %>"><%= h button['label'] %></button>
+        <button type="button" class="act<%= index.zero? ? ' suggested' : '' %>" data-button="<%= h button['label'] %>" title="<%= h button['prompt'] %>"><span class="label"><%= h button['label'] %></span><span class="rationale"><%= h button['prompt'].to_s[0, 110] %></span></button>
       <% end %>
     </div>
     <form class="reply" id="reply-<%= card.id %>" data-card="<%= card.id %>">

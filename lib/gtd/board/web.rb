@@ -2,6 +2,7 @@ require 'sinatra/base'
 require 'erb'
 require_relative 'store'
 require_relative 'transcript'
+require_relative 'usage'
 
 module GTD
   module Board
@@ -23,6 +24,7 @@ module GTD
         def board = store.board
 
         def chief_running? = store.pool['running'].any? { |row| row['job'] == 'chief' }
+        def session_usage = Usage.format(Usage.for_board(store.root))
         def chief_rows = Transcript.for_session_dir(store.chief_session_dir).reject { |row| row[:role] == 'result' }
 
         SOURCES = [['gatherer-filesystem', 'filesystem', 'Files'], ['gatherer-email', 'email', 'Email'],

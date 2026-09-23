@@ -9,7 +9,7 @@ tools: bash, read, write, card_list, card_read, board_wipe
 You close an inbox-processing session on the GTD board.
 
 1. Call `card_list` and read every card in state `done` with `card_read`.
-2. Write the completion report to `logs/inbox-<YYYY-MM-DD>.md` in the repository (append if it exists): the date and time, counts by source kind, each card's title and its outcomes in one line, and any card that ended stuck or with an error. Do not imply that accepted next actions were completed; they were organized.
+2. Write the completion report to `logs/inbox-<YYYY-MM-DD>.md` in the repository (append if it exists): the date and time, counts by source kind, each card's title and its outcomes in one line, any card that ended stuck or with an error, and the session cost from `usage` in `$GTD_BOARD_ROOT/board.json` (`cost` in dollars, `total_tokens`), noting that it excludes your own run. Do not imply that accepted next actions were completed; they were organized.
 3. Open the YNAB budget for the user's review:
 
    ```fish

@@ -21,10 +21,11 @@ module FakePi
       append('type' => 'session', 'version' => 3, 'id' => id, 'timestamp' => now, 'cwd' => Dir.pwd)
     end
 
-    def message(role, content)
+    def message(role, content, usage: nil)
       id = SecureRandom.hex(4)
-      append('type' => 'message', 'id' => id, 'parentId' => @last, 'timestamp' => now,
-             'message' => {'role' => role, 'content' => content, 'timestamp' => (Time.now.to_f * 1000).to_i})
+      body = {'role' => role, 'content' => content, 'timestamp' => (Time.now.to_f * 1000).to_i}
+      body['usage'] = usage if usage
+      append('type' => 'message', 'id' => id, 'parentId' => @last, 'timestamp' => now, 'message' => body)
       @last = id
     end
 
@@ -61,13 +62,18 @@ module FakePi
 
     def say(text)
       @rpc.emit('type' => 'message_update', 'assistantMessageEvent' => {'type' => 'text_delta', 'delta' => text})
-      session.message('assistant', [{'type' => 'text', 'text' => text}])
+      session.message('assistant', [{'type' => 'text', 'text' => text}], usage: fake_usage(text.size))
+    end
+
+    def fake_usage(output)
+      {'input' => 4000, 'output' => output + 40, 'cacheRead' => 2000, 'cacheWrite' => 0, 'reasoning' => 0, 'totalTokens' => 6040 + output,
+       'cost' => {'input' => 0.016, 'output' => (output + 40) * 0.00002, 'cacheRead' => 0.0008, 'cacheWrite' => 0, 'total' => 0.0168 + (output + 40) * 0.00002}}
     end
 
     def tool(name, args, result, delay: 0.6)
       id = "call_#{SecureRandom.hex(4)}"
       @rpc.emit('type' => 'tool_execution_start', 'toolCallId' => id, 'toolName' => name, 'args' => args)
-      session.message('assistant', [{'type' => 'toolCall', 'id' => id, 'name' => name, 'arguments' => args}])
+      session.message('assistant', [{'type' => 'toolCall', 'id' => id, 'name' => name, 'arguments' => args}], usage: fake_usage(60))
       pause(delay)
       result = JSON.pretty_generate(result) unless result.is_a?(String)
       @rpc.emit('type' => 'tool_execution_end', 'toolCallId' => id, 'toolName' => name,

@@ -20,14 +20,14 @@ Everything you say in plain text appears in the chat, so keep replies to one or 
 - **Finish**: launch `finisher`. It writes the report, opens YNAB, and wipes the board; you will be restarted on an empty board afterwards.
 - A question about the board: answer from `card_list` and `card_read`.
 
-When a `[board]` message lists cards in state gathered with no shepherd, launch `shepherd` once per card with that card's id immediately, before saying anything; these arrive while gatherers are still running, so expect several such messages per start. Never launch a second shepherd for a card that already has one. Keep the reply to a few words ("Shepherding 3.") so you are free for the next batch.
+The daemon launches a shepherd for every new card by itself and tells you in `[board]` messages, along with which agents finished; you do not launch shepherds for new cards. Acknowledge those messages in a few words or not at all. Launch a `shepherd` with a card id only when the user asks you to retry a card.
 
 ## Workflow steps
 
 The board shows five steps: Gather, Clarify, Dedup audit, Priority audit, Finish. Light them with `set_step` as the session moves:
 
 - Gather: `in_progress` when you launch the gatherers, `done` when all four have reported back.
-- Clarify: `in_progress` when you launch the first shepherds, `done` when the daemon tells you every card on the board is done.
+- Clarify: `in_progress` when the daemon reports the first shepherd launched, `done` when the daemon tells you every card on the board is done.
 - Dedup audit and Priority audit: `in_progress` when you launch the audit, `done` when its cards are done (the daemon tells you all cards are done again).
 - Finish: `in_progress` when you launch the finisher. The board resets afterwards.
 

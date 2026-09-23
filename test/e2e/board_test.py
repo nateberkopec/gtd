@@ -129,6 +129,8 @@ def run(page, board):
     assert count(page, "Gathered") == 0
     expect(page.locator(".source.done")).to_have_count(4, timeout=30000)
     expect(page.locator("#chief")).to_contain_text("Shepherding")
+    expect(page.locator(".usage")).to_contain_text("$", timeout=15000)
+    assert "model turns" in page.locator(".usage").inner_text()
     expect(step(page, "Gather")).to_have_attribute("data-status", "done", timeout=15000)
     expect(step(page, "Clarify")).to_have_attribute("data-status", "in_progress")
     expect(page.locator(".pool tr.running")).to_have_count(1, timeout=30000)  # only the chief stays up
@@ -234,6 +236,10 @@ def run(page, board):
     reports = os.listdir(os.path.join(board.root, "logs"))
     assert reports and reports[0].startswith("inbox-"), reports
     assert "Processed 16 cards" in open(os.path.join(board.root, "logs", reports[0])).read()
+    usage_log = os.path.join(REPO, "logs", "board-usage.jsonl")
+    assert os.path.exists(usage_log)
+    last = open(usage_log).read().strip().splitlines()[-1]
+    assert '"agent"' in last and '"session_total"' in last
 
 
 def main():

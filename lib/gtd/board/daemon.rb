@@ -2,6 +2,7 @@ require 'digest'
 require_relative 'store'
 require_relative 'job'
 require_relative 'prompts'
+require_relative 'usage'
 
 module GTD
   module Board
@@ -38,6 +39,7 @@ module GTD
       def tick
         store.consume_commands.each { |command| handle(command) }
         ensure_chief
+        schedule_proposals
         fill_slots
         pump_events
         relay_to_chief
@@ -146,26 +148,14 @@ module GTD
 
       # Board-level agents report back to the chief when they finish, with the cards that still
       # need a shepherd, so the chief can launch the next round without polling.
-      ORPHAN_RELAY_INTERVAL = 10
-
-      # New cards go to the chief as soon as they appear, so shepherds start while gatherers are
-      # still working; finished agents are reported alongside. Nothing is sent while the chief is
-      # mid-turn, and orphans already reported wait ORPHAN_RELAY_INTERVAL before being repeated.
+      # The chief is kept informed of what the daemon did on its own (shepherds launched, agents
+      # finished, everything done), batched per chief turn so it never gets a message mid-turn.
       def relay_to_chief
         announce_all_done
-        return unless @chief && !@chief_busy
-        orphans = store.cards.select { |card| card.state == 'gathered' && !@running.key?(card.id) && @queue.none? { |job| job.key == card.id } }
-        @reported_orphans ||= {}
-        fresh = orphans.reject { |card| @reported_orphans[card.id] && Time.now - @reported_orphans[card.id] < ORPHAN_RELAY_INTERVAL }
-        lines = (@pending_relay ||= []).dup
-        return if lines.empty? && fresh.empty?
+        return unless @chief && !@chief_busy && @pending_relay&.any?
+        lines = @pending_relay.dup
         @pending_relay.clear
-        text = "[board] " + (lines.empty? ? 'New cards arrived.' : lines.join("\n"))
-        if orphans.any?
-          text += "\n\nCards in state gathered with no shepherd yet:\n" + orphans.map { |card| "- #{card.id}: #{card.title}" }.join("\n")
-          orphans.each { |card| @reported_orphans[card.id] = Time.now }
-        end
-        tell_chief(text)
+        tell_chief("[board] " + lines.join("\n"))
       end
 
       def accept_all
@@ -208,6 +198,20 @@ module GTD
       end
 
       # Scheduling.
+
+      # Every gathered card gets a shepherd as soon as it exists. This is the one launch that never
+      # involves a judgment, so it does not wait for a chief turn; the chief is told afterwards.
+      def schedule_proposals
+        store.cards.each do |card|
+          next unless card.state == 'gathered' && card.owner['agent'] == 'shepherd'
+          next if card.data['proposed_at'] || @running.key?(card.id) || @queue.any? { |job| job.key == card.id }
+          enqueue(Job.new(key: card.id, agent: agents.fetch('shepherd'), kind: 'propose', prompt: Prompts.propose(card, store.snapshot, store.cards),
+                          session_dir: card.session_dir, card_id: card.id))
+          card.data['proposed_at'] = Clock.now
+          card.save
+          (@pending_relay ||= []) << "Shepherd launched for new card #{card.id}: #{card.title}"
+        end
+      end
 
       def enqueue_board_job(name, prompt)
         agent = agents.fetch(name) { raise Error, "no agent definition for #{name}" }
@@ -325,12 +329,29 @@ module GTD
         return unless @running.delete(job.key)
         job.process.stop
         store.emit('job', "Finished (#{reason})", card: job.card_id, job: job.key)
+        record_usage(job)
         record_audit(job) if job.agent.audit?
         store.update_board { |board| (board['gathered'] |= [job.agent.name]) } if job.agent.gatherer?
         (@pending_relay ||= []) << "Agent #{job.agent.name} finished (#{reason})." if job.board_job? && job.agent.name != 'finisher'
         if !job.board_job? && (card = store.card(job.card_id)) && card.state == 'working'
           card.transition('stuck').apply('error' => "Agent stopped (#{reason}) without handing the card back").save
         end
+      end
+
+      # One line per finished run in logs/board-usage.jsonl, plus the running session total in
+      # board.json so the page and the finisher's report can show it.
+      def record_usage(job)
+        run_usage = Usage.for_session_dir(job.session_dir)
+        total = Usage.for_board(store.root)
+        store.update_board { |board| board['usage'] = total }
+        line = {'ts' => Clock.now, 'job' => job.key, 'agent' => job.agent.name, 'card' => job.card_id, 'kind' => job.kind,
+                'run' => run_usage, 'session_total' => total}
+        path = File.join(Root.repo, 'logs', 'board-usage.jsonl')
+        FileUtils.mkdir_p(File.dirname(path))
+        File.open(path, 'a') { |file| file.puts(JSON.generate(line)) }
+        store.emit('usage', "#{job.agent.name}: #{Usage.format(run_usage)}; session #{Usage.format(total)}", card: job.card_id, job: job.key)
+      rescue StandardError => e
+        log "usage accounting failed for #{job.key}: #{e.message}"
       end
 
       def record_audit(job)
