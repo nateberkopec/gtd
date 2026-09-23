@@ -56,6 +56,10 @@ If no recent notes:
 
 Run the `process-inbox` skill after the mind sweep and recent-notes review so their new captures are processed before Phase 2. When that skill finishes, resume this review here.
 
+### 1.4 Review Recent Mac Activity
+
+Read and complete [macOS Activity Recall](references/macos-activity-recall.md). Use the activity evidence to find forgotten commitments after inbox processing, then clarify and organize accepted findings before reviewing existing actions, duplicates, or priorities.
+
 **Phase 1 Complete:**
 
 Report inbox zero only when the final refresh confirms it. If items remain unprocessed or a source could not be checked, report those exceptions instead.
@@ -275,6 +279,8 @@ At the end, summarize:
 - Outcome projects reviewed: [N]
 - Containers and lists scanned: [N]
 - Waiting-for items checked: [N]
+- Mac activity sources checked: [N]
+- Mac activity candidates reviewed: [N]
 
 ## Tools Used
 
