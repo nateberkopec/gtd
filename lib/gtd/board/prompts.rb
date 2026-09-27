@@ -20,6 +20,10 @@ module GTD
         'Begin. Read your source, then create one card per item (or per related group) with card_create. When the source is empty or fully captured, say so and stop.'
       end
 
+      def executor_preflight
+        'Verify that server-1 is connected. Complete authentication if required, confirm the connection succeeds, then stop.'
+      end
+
       def audit
         'Begin. Run your audit over the active Todoist inventory and create one card per finding with card_create, each with a proposal and buttons. If there is nothing to report, say so and stop.'
       end

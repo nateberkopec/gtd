@@ -12,6 +12,8 @@ module GTD
     class Daemon
       TICK = 0.2
       NUDGE = 'Your turn ended without handing the card back. Finish by calling card_update with state "needs_me" (when you need a decision or answer) or "done" (when the accepted action is complete and verified).'.freeze
+      EXECUTOR_PREFLIGHT = 'executor-preflight'.freeze
+      EXECUTOR_GATHERERS = %w[gatherer-email gatherer-todoist gatherer-tickler].freeze
 
       attr_reader :store, :agents, :max_concurrency
 
@@ -22,6 +24,7 @@ module GTD
         @logger = logger
         @queue = []
         @running = {}
+        @executor_ready = false
         @stopping = false
       end
 
@@ -117,6 +120,7 @@ module GTD
         @running.each_value { |job| job.process.stop }
         @running.clear
         @queue.clear
+        @executor_ready = false
         @chief&.process&.stop
         @chief = nil
         @pending_relay = []
@@ -140,6 +144,9 @@ module GTD
       def launch(name, card_id)
         agent = agents.fetch(name) { raise Error, "no agent definition for #{name}" }
         if card_id.to_s.empty?
+          if EXECUTOR_GATHERERS.include?(name) && !@executor_ready
+            enqueue_board_job(EXECUTOR_PREFLIGHT, Prompts.executor_preflight)
+          end
           prompt = agent.audit? ? Prompts.audit : name == 'finisher' ? Prompts.finisher : Prompts.gatherer
           enqueue_board_job(name, prompt)
         else
@@ -240,7 +247,7 @@ module GTD
       end
 
       def fill_slots
-        while @running.size < max_concurrency && (job = @queue.shift)
+        while @running.size < max_concurrency && (job = dequeue_runnable_job)
           begin
             job.start(root: store.root, log: File.join(store.root.path, 'pi.log'))
           rescue StandardError => e
@@ -250,11 +257,17 @@ module GTD
             if !job.board_job? && (card = store.card(job.card_id))
               card.transition('stuck').apply('error' => "Could not start agent: #{e.message}").save
             end
+            executor_preflight_failed("could not start: #{e.message}") if executor_preflight?(job)
             next
           end
           @running[job.key] = job
           store.emit('job', "Started #{job.agent.name} (#{job.kind})", card: job.card_id, job: job.key)
         end
+      end
+
+      def dequeue_runnable_job
+        index = @queue.index { |job| @executor_ready || !EXECUTOR_GATHERERS.include?(job.agent.name) }
+        index && @queue.delete_at(index)
       end
 
       # Event handling.
@@ -292,6 +305,7 @@ module GTD
           job.last_tool_at = Clock.now
           store.emit('tool', job.last_tool, card: job.card_id, job: job.key)
         when 'tool_execution_end'
+          check_executor_connection(job, event)
           check_handback(job) if event['toolName'].to_s.start_with?('card_')
           wipe_requested(job) if event['toolName'] == 'board_wipe'
         when 'agent_settled'
@@ -307,6 +321,13 @@ module GTD
         args = event['args'] || {}
         detail = args['command'] || args['path'] || args['title'] || args['state'] || args.values.first.to_s
         "#{event['toolName']} #{detail}".strip[0, 140]
+      end
+
+      def check_executor_connection(job, event)
+        return unless executor_preflight?(job) && event['toolName'] == 'mcp'
+        details = event.dig('result', 'details') || {}
+        return unless details['mode'] == 'connect' && !details['error']
+        @executor_ready = true
       end
 
       def check_handback(job)
@@ -341,12 +362,17 @@ module GTD
 
       def finish(job, reason:)
         return unless @running.delete(job.key)
+        executor_preflight_failed(reason) if executor_preflight?(job) && !@executor_ready
         job.process.stop
         store.emit('job', "Finished (#{reason})", card: job.card_id, job: job.key)
         record_usage(job)
         record_audit(job) if job.agent.audit?
         store.update_board { |board| (board['gathered'] |= [job.agent.name]) } if job.agent.gatherer?
-        (@pending_relay ||= []) << "Agent #{job.agent.name} finished (#{reason})." if job.board_job? && job.agent.name != 'finisher'
+        if executor_preflight?(job) && @executor_ready
+          (@pending_relay ||= []) << 'Executor authentication verified; launching its gatherers.'
+        elsif job.board_job? && ![EXECUTOR_PREFLIGHT, 'finisher'].include?(job.agent.name)
+          (@pending_relay ||= []) << "Agent #{job.agent.name} finished (#{reason})."
+        end
         if !job.board_job? && (card = store.card(job.card_id)) && card.state == 'working'
           card.transition('stuck').apply('error' => "Agent stopped (#{reason}) without handing the card back").save
         end
@@ -366,6 +392,20 @@ module GTD
         store.emit('usage', "#{job.agent.name}: #{Usage.format(run_usage)}; session #{Usage.format(total)}", card: job.card_id, job: job.key)
       rescue StandardError => e
         log "usage accounting failed for #{job.key}: #{e.message}"
+      end
+
+      def executor_preflight?(job)
+        job.agent.name == EXECUTOR_PREFLIGHT
+      end
+
+      def executor_preflight_failed(reason)
+        blocked = @queue.select { |job| EXECUTOR_GATHERERS.include?(job.agent.name) }
+        @queue -= blocked
+        return if blocked.empty?
+        names = blocked.map { |job| job.agent.name }.join(', ')
+        message = "Executor authentication failed (#{reason}); not launching #{names}"
+        store.emit('error', message, job: EXECUTOR_PREFLIGHT)
+        (@pending_relay ||= []) << message
       end
 
       def record_audit(job)

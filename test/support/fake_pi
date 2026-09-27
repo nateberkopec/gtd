@@ -70,14 +70,14 @@ module FakePi
        'cost' => {'input' => 0.016, 'output' => (output + 40) * 0.00002, 'cacheRead' => 0.0008, 'cacheWrite' => 0, 'total' => 0.0168 + (output + 40) * 0.00002}}
     end
 
-    def tool(name, args, result, delay: 0.6)
+    def tool(name, args, result, delay: 0.6, details: {})
       id = "call_#{SecureRandom.hex(4)}"
       @rpc.emit('type' => 'tool_execution_start', 'toolCallId' => id, 'toolName' => name, 'args' => args)
       session.message('assistant', [{'type' => 'toolCall', 'id' => id, 'name' => name, 'arguments' => args}], usage: fake_usage(60))
       pause(delay)
       result = JSON.pretty_generate(result) unless result.is_a?(String)
       @rpc.emit('type' => 'tool_execution_end', 'toolCallId' => id, 'toolName' => name,
-                'result' => {'content' => [{'type' => 'text', 'text' => result}], 'details' => {}}, 'isError' => false)
+                'result' => {'content' => [{'type' => 'text', 'text' => result}], 'details' => details}, 'isError' => false)
       session.message('toolResult', [{'type' => 'text', 'text' => result}])
       result
     end

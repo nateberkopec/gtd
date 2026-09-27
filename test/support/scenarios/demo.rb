@@ -128,6 +128,11 @@ FakePi.scenario do |run|
       run.say("Board right now: #{counts.empty? ? 'empty' : counts.map { |st, n| "#{n} #{st}" }.join(', ')}. Use a card's buttons or reply box to decide items; I only launch agents.")
     end
 
+  when 'executor-preflight'
+    run.tool('mcp', {'connect' => 'server-1'}, {'connected' => 'server-1'},
+             details: {'mode' => 'connect', 'server' => 'server-1'})
+    run.say('Executor authentication verified.')
+
   when 'gatherer-filesystem'
     inbox = run.root.previews_dir
     FileUtils.mkdir_p(inbox)
