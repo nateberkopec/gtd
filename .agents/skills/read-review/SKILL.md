@@ -9,7 +9,7 @@ Use the Matter app exposed by the configured Executor MCP. Keep disposition judg
 
 ## Call Matter
 
-1. Use `executor_execute`; never call Matter's HTTP API or a local CLI.
+1. Use `server-1_execute`; never call Matter's HTTP API or a local CLI.
 2. Discover the current profile, account, operation path, and signature with `tools.search({ query: "Matter ..." })`. Use the returned identifiers in a subsequent execution; do not hardcode profile or account IDs in repository instructions.
 3. Batch independent reads when practical. Return only fields needed for the decision or verification.
 4. Treat a partial batch failure as a failure for that item. Do not retry successful items.

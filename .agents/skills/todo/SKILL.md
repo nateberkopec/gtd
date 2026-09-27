@@ -9,7 +9,7 @@ Use the Todoist app exposed by the configured Executor MCP. Keep workflow judgme
 
 ## Call Todoist
 
-1. Use `executor_execute`; never call Todoist's HTTP API or a local CLI.
+1. Use `server-1_execute`; never call Todoist's HTTP API or a local CLI.
 2. Inside each execution, discover the needed operation with `tools.search({query: "todoist ..."})`, select the exact `tools.todoist...` path, and call it with the returned signature. Do not hardcode profile or account IDs in repository instructions.
 3. Batch independent reads and homogeneous mutations when the operation supports arrays. Return only fields needed for the decision or verification.
 4. Treat partial batch failures as failures for those items. Do not retry successful items.

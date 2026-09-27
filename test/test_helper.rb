@@ -2,7 +2,6 @@ require 'minitest/autorun'
 require 'minitest/mock'
 require 'minitest/reporters'
 Minitest::Reporters.use! Minitest::Reporters::SpecReporter.new
-ENV['GTD_AUDIT_LOG'] = File.expand_path('tmp/audit.jsonl', __dir__)
 
 module TestHelpers
   def project_root

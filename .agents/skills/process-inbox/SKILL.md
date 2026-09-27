@@ -65,24 +65,9 @@ Whisper captures are processed one at a time.
 
 ### Apple Notes: Someday/Maybe, Blog Post Ideas, and Reference
 
-Route each someday/maybe item to its own Apple Note with `#somedaymaybe` in the body, and each blog post idea to its own note with `#blogpostidea`. Preserve capture links and supporting material in the note. Reference notes contain a title and raw text only. Do not create a Todoist project or task for these notes.
+Use the `notes` skill through Executor for every Notes read or mutation. Route each someday/maybe item to its own Apple Note with `#somedaymaybe` in the body, and each blog-post idea to its own note with `#blogpostidea`. Preserve capture links and supporting material in the note. Reference notes contain a clear title and the accepted raw text only. Do not create a Todoist project or task for these notes.
 
-Create a note with the checked-in script:
-
-```fish
-osascript .agents/skills/process-inbox/scripts/create-note.applescript "Learn watercolor" "Capture link: https://…
-#somedaymaybe"
-```
-
-Append material to a uniquely named existing note with the exact title:
-
-```fish
-osascript .agents/skills/process-inbox/scripts/append-to-note.applescript "Exact note title" "New paragraph"
-```
-
-Both scripts accept plain text, escape HTML, and turn newlines into paragraphs. Append to a note; replacing its whole body renames it because Notes derives the title from the first line.
-
-For an uncovered one-off operation, use inline AppleScript with Notes' native `whose` filters. List matches before an operation that might affect multiple notes, mutate by exact title, and never read every note body in a loop. `osascript` may require macOS automation permission for Notes.
+When appending to an existing note, resolve one exact note ID, read its current content hash, append without replacing the body, and verify the returned ID and visible text. Follow the skill's duplicate-title, revision-conflict, uncertain-write, and deletion rules.
 
 ### Read/Review
 
@@ -94,37 +79,13 @@ When asked to inspect or manage saved reading material, use the `read-review` sk
 
 ### Email
 
-```fish
-gtd-email list
-gtd-email list --folder "+SaneLater"
-gtd-email list --folder "+SaneNews"
-```
+Use the `email` skill to fetch complete inventories of `Inbox`, `+SaneLater`, and `+SaneNews` through Fastmail. Classify from sender, subject, date, and preview when those make the disposition obvious. Read an exact message only when the disposition depends on its contents.
 
-The list shows sender, subject, and date. Classify from the list when the sender and subject make the disposition obvious (newsletters, receipts, notifications). Read a message only when the disposition depends on its contents, and start with `--brief`, which drops blank lines and stops after 40 lines:
-
-```fish
-gtd-email read 12 --folder "+SaneNews" --brief
-```
-
-Archive, delete, or move only after an explicit accepted disposition. Propose `blackhole` when that sender or email category will never require human action, especially recurring promotional email. This trains future messages out of the review queues; do not use it for messages that might occasionally require a decision or response.
-
-```fish
-gtd-email archive 12 --folder "+SaneNews"
-gtd-email blackhole 12 --folder "+SaneNews"
-gtd-email delete 12 --folder "+SaneNews"
-gtd-email move 12 "Some Folder" --folder "+SaneNews"
-```
+Archive, trash, or move only after an explicit accepted disposition. Propose blackholing when that sender or email category will never require human action, especially recurring promotional email. This trains future messages out of the review queues; do not use it for messages that might occasionally require a decision or response. Follow the skill's exact-ID, destination-resolution, and mutation-verification rules.
 
 ### Tickler Items
 
-Check reminders that have surfaced:
-
-```fish
-gtd-reminders due
-gtd-reminders overdue
-```
-
-Use the stable UUID printed as the first field with `gtd-reminders complete STABLE_ID`, `gtd-reminders edit STABLE_ID [OPTIONS]`, or `gtd-reminders delete STABLE_ID` only after an accepted disposition. Never use a numeric display index.
+Use the `tickler` skill through Executor to fetch every due and overdue reminder across all reminder lists. Process each surfaced reminder using its stable ID, due date, notes, URL, recurrence, and list identity. Complete, edit, or delete it only after an accepted disposition, then apply the skill's exact-ID verification rules.
 
 ### Physical Inbox
 
@@ -175,8 +136,8 @@ Refresh Todoist, email, surfaced reminders, and the filesystem inbox. Process ne
 ## Tools Used
 
 - `todo` skill through Executor - Todoist reads and mutations
-- `gtd-email list/read --brief/archive/blackhole/delete/move`
+- `email` skill through Executor - Fastmail reads and mutations
 - `read-review` skill through Executor - Matter reads and mutations
-- `gtd-reminders due/overdue/complete/edit/delete`
-- `osascript` with the checked-in `scripts/create-note.applescript` and `scripts/append-to-note.applescript`
+- `tickler` skill through Executor - Apple Reminders reads and mutations
+- `notes` skill through Executor - Apple Notes reads and mutations
 - Direct filesystem access for the inbox in `USER_CONTEXT.md`

@@ -1,11 +1,11 @@
 ---
 name: calendar-management
-description: Read and edit Fastmail calendars with safe calendar semantics. Use when adding, editing, deleting, or summarizing events.
+description: Read and edit Fastmail calendars through Executor with safe calendar semantics. Use when adding, editing, deleting, or summarizing events.
 ---
 
 # Calendar Management
 
-All writable calendars sync through Fastmail (`me@nateberkopec.com`). Never add events to Google Calendar.
+Use the Fastmail app exposed through the globally configured `server-1` MCP. All writable calendars belong to the Fastmail account. Reminders.app, not a calendar, is the GTD tickler backend.
 
 ## Calendar Map
 
@@ -16,63 +16,42 @@ All writable calendars sync through Fastmail (`me@nateberkopec.com`). Never add 
 | `lillianrusing@gmail.com` | Read-only Google subscription; never modify |
 | `Nate (Speedshop)` | Work calendar; confirm before modifying |
 
-Reminders.app—not a calendar—is the GTD tickler backend.
+## Call Fastmail
 
-## Rules
-
-1. Default to `Calendar` unless the user specifies otherwise.
-2. Ask before modifying `Schedule` or `Nate (Speedshop)`.
-3. Never modify `lillianrusing@gmail.com`.
-4. Use the repo wrapper rather than invoking khal or vdirsyncer directly.
-5. Calendar operations remain atomic; do not bundle review judgments into a command.
+1. Use `server-1_execute`; never bypass Executor with a direct API or local calendar backend.
+2. Discover the current profile, account, operation path, and signature with `tools.search({ query: "Fastmail calendar ..." })`. Use the returned identifiers in a subsequent execution; do not hardcode profile, account, or calendar IDs in repository instructions.
+3. Resolve calendar names with `list_calendars` before creating an event. Require one exact case-insensitive name match.
+4. Keep calendar operations atomic; workflow judgment remains in the calling skill.
 
 ## Read Events
 
-```fish
-gtd-calendar today
-gtd-calendar tomorrow
-gtd-calendar list 14
-gtd-calendar past 14
-```
-
-`list DAYS` is future/upcoming; `past DAYS` is historical. Do not use `list` for a past-calendar review.
+- Read the home timezone from [USER_CONTEXT.md](../../../USER_CONTEXT.md#preferences-and-home-location) before interpreting dates.
+- Query explicit half-open ranges with `search_events`: `after` is inclusive and `before` is exclusive. Omit the free-text query when listing a period.
+- The result limit is 50 and has no cursor. If 50 events are returned, split the date range until every subrange returns fewer than 50 or report incomplete coverage.
+- Recurring events expand into occurrences within a date range. Preserve each returned event ID, calendar ID, start, duration, timezone, all-day state, recurrence, and participants when proposing changes.
 
 ## Create Events
 
-Create events with `gtd-calendar create --calendar NAME --summary TEXT --start ISO --end ISO --timezone IANA` (timed) or `--start YYYY-MM-DD --end YYYY-MM-DD` (all-day, end inclusive), plus optional `--description` and `--location`. It prints the created event as JSON with its `href`, `uid`, and `etag`; verify with `show` and then `sync`. Do not use `gtd-calendar new`; its khal date syntax depends on the locale and has produced malformed all-day events. `gtd-calendar add` is interactive and only for the user. Confirm the proposed calendar and timing before creation.
+1. Default to `Calendar` unless the user specifies otherwise. Ask before writing to `Schedule` or `Nate (Speedshop)`; never write to `lillianrusing@gmail.com`.
+2. Confirm the calendar, title, timing, timezone, location, description, recurrence, and participants in the proposal.
+3. For timed events, use an ISO local start, an IANA `timeZone`, and an ISO 8601 duration such as `PT40M` or `PT1H`.
+4. For true all-day events, set `isAllDay: true`, use a date-only start, omit timezone, and use a whole-day duration such as `P1D`. A midnight timed event is not an all-day event.
+5. Creating or changing participants sends invitations. Include that external effect in the accepted proposal.
+6. After creation, query the relevant range and verify the returned event ID and accepted fields.
 
-## Edit and Delete Exact Events
+## Edit Events
 
-Discover calendars and event targets before proposing a change:
+- Re-fetch the exact current event before proposing or applying an edit. Send only accepted fields; scalar fields replace their current values.
+- For a single recurring occurrence, use the occurrence ID returned by the ranged search. Use the master ID only when the user accepted a series-wide change.
+- Add and remove participants through deltas. Removing by name can be ambiguous, so prefer exact email addresses.
+- Any update to an event with invitees sends a rescheduled notification. Warn before mutation and include that effect in the accepted scope.
+- Timing changes must preserve the distinction between timed and all-day events. Use an explicit IANA timezone for timed events and no timezone for all-day events.
+- Verify the same event or occurrence ID and every changed field after mutation. Do not retry a mutation merely because verification failed.
 
-```fish
-gtd-calendar calendars
-gtd-calendar events --calendar "Calendar" --from 2026-09-06 --to 2026-09-13
-gtd-calendar show --calendar "Calendar" --href EVENT_HREF
-```
+## Delete Events
 
-These commands return JSON. `events` uses an exclusive `--to` date and the configured local timezone. Its results can include individual occurrences; `show` reads the master event. Include the exact calendar, href, UID, summary, timing, and scope in the proposal. Use `show`'s ETag for the accepted operation.
-
-After acceptance, edit only the approved fields:
-
-```fish
-gtd-calendar edit --calendar "Calendar" --href EVENT_HREF --uid EVENT_UID --expect-etag ETAG --scope single --summary "New summary"
-```
-
-For timing changes, supply both `--start` and `--end`. Use ISO timestamps and an IANA `--timezone`, such as `Asia/Tokyo`. An explicit offset must match that timezone. Ambiguous or nonexistent local times fail, including offset-qualified times. khal cannot preserve the selected daylight-saving fold; report this limit rather than substitute another time. All-day dates use `YYYY-MM-DD` with an **inclusive** end date and no timezone.
-
-Delete an accepted exact target with:
-
-```fish
-gtd-calendar delete --calendar "Calendar" --href EVENT_HREF --uid EVENT_UID --expect-etag ETAG --scope single
-```
-
-Use `--scope single` for nonrecurring events. Recurring events require explicit approval of `--scope series`. Series edits change the master and retain recurrence rules and exception overrides; existing overrides keep their own values. A series must retain its timed or all-day type. Series deletion removes every occurrence and override. Occurrence-only changes are not supported: report that limit instead of substituting a series change.
-
-For `Schedule` or `Nate (Speedshop)`, obtain the required user approval before passing `--allow-managed`. Read-only calendars remain blocked with that flag. If the UID or ETag changed, fetch the event again and obtain approval for the revised proposal rather than retrying with new values.
-
-After editing, use `show` to verify the same target and approved fields. After deletion, use `events` for the relevant range to verify absence. Report local changes separately from server sync: run `gtd-calendar sync`, then repeat verification before claiming the server is current. If sync or verification fails, report the partial result without repeating the mutation. Calendar storage access stays inside the wrapper and khal's storage operations.
-
-## Timezone
-
-Read the home timezone in [USER_CONTEXT.md](../../../USER_CONTEXT.md#preferences-and-home-location) when interpreting or converting event times. An explicit event timezone takes precedence. Confirm converted times when an event originates in another timezone, and include the original local time in the event details when useful. Changing the home timezone does not change existing events or khal's configured local timezone.
+- Include the exact title, calendar, event ID, timing, and whether the target is one occurrence or the whole series in the proposal.
+- Use an occurrence ID to cancel one occurrence and the master ID to delete a recurring series.
+- Fastmail stages deletion for confirmation. A staged result is not deletion. Complete any returned Executor input/approval flow, then query the relevant range or ID and report success only when the target is absent.
+- Deleting an event with participants can send cancellations. Include that consequence in the accepted proposal.
+- If confirmation or verification is unavailable, report the unresolved state without repeating the deletion.

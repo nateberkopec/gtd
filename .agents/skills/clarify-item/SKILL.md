@@ -57,8 +57,8 @@ Ask yourself (or confirm with user):
 
 **If NO (not actionable):**
 - **Trash**: No longer needed or relevant → Delete it
-- **Reference**: Might be useful later → Follow `../filesystem-reference/SKILL.md` for destination selection: existing files default to the reference root in `USER_CONTEXT.md`, non-file reference notes to Apple Notes, and read/review URLs to Matter. Honor an explicitly requested destination.
-- **Someday/Maybe**: Interesting but not committed → Add to Apple Notes with `#somedaymaybe` via task-specific AppleScript
+- **Reference**: Might be useful later → Follow `../filesystem-reference/SKILL.md` for destination selection: existing files default to the reference root in `USER_CONTEXT.md`, non-file reference notes to Apple Notes through the `notes` skill, and read/review URLs to Matter. Honor an explicitly requested destination.
+- **Someday/Maybe**: Interesting but not committed → Add to Apple Notes with `#somedaymaybe` through the `notes` skill
 
 Routing questions:
 - "Is this something you might want to do someday, but not now?"
@@ -125,9 +125,9 @@ After clarifying, the item should be routed to one of:
 
 1. **Trash** - Deleted/ignored
 2. **Reference / Read-Review** - Routed via `filesystem-reference` to the filesystem, Apple Notes, or Matter as appropriate
-3. **Someday/Maybe** - Added to Apple Notes via task-specific AppleScript with `#somedaymaybe`
+3. **Someday/Maybe** - Added to Apple Notes through `notes` with `#somedaymaybe`
 4. **Project** - Handed off to `convert-to-project` skill
-5. **Calendar** - Time-specific action added via `gtd-calendar`
+5. **Calendar** - Time-specific action added through `calendar-management`
 6. **Next Action** - Existing Todoist task clarified in place with `modify`, or a new task created with `add`, with context labels
 
 ## Example Proposal
@@ -141,5 +141,5 @@ After acceptance, use the `todo` skill to create that task with project `Other L
 ## Tools Used
 
 - `todo` - Read and mutate Todoist through Executor
-- `gtd-calendar add` - Add calendar events
-- `osascript` with the note scripts and policy in `../process-inbox/SKILL.md` - Add reference/someday-maybe notes
+- `calendar-management` - Read and mutate Fastmail calendars through Executor
+- `notes` skill through Executor - Add reference and someday/maybe notes

@@ -38,13 +38,7 @@ Start the mind-sweep UI with the `mindsweep` tool. Triggers scroll above the Pi 
 
 ### 1.2 Review Recent Notes
 
-List notes modified in the last 7 days with the checked-in script (one line per note: timestamp, tab, title):
-
-```fish
-osascript .agents/skills/weekly-review/scripts/recent-notes.applescript 7
-```
-
-For uncovered one-off Notes operations, use inline AppleScript with native `whose` filters. List matches before an operation that might affect multiple notes, mutate by exact title, and never read every note body in a loop. `osascript` may require macOS automation permission for Notes.
+Use the `notes` skill through Executor to list every note modified in the last 7 days. Follow `list-recent-notes` pagination through the complete window and preserve exact note IDs. Use titles and previews for navigation; read exact notes when their contents may imply an uncaptured commitment.
 
 Present any recently modified notes to the user:
 > "Here are notes modified in the last week: [list]. Anything here that needs capturing or acting on?"
@@ -129,24 +123,13 @@ Use the `todo` skill to fetch active P4 tasks.
 
 Review progress and follow-up needs, reusing the waiting-for quality assessment from section 2.1. Ask about new or unresolved status information rather than re-clarifying every entry.
 
-Then inspect the user's **Sent folder for the last 7 days** yourself:
-
-```fish
-gtd-email list --folder Sent --page 1 --page-size 100 "order by date desc"
-gtd-email read MESSAGE_ID --folder Sent --brief
-```
-
-Page through Sent until the full seven-day window is covered, using the user's timezone. Read messages to identify requests, delegated work, unanswered questions, and commitments that may need follow-up. Read beyond `--brief` when truncated context matters. For candidates, check relevant replies in INBOX and Archive with `gtd-email search --folder FOLDER QUERY`, and reuse existing actions and waiting-for entries.
+Then use the `email` skill to inspect the user's **Sent folder for the last 7 days**. Page through the complete `in:Sent after:7d` result in the user's timezone. Read messages to identify requests, delegated work, unanswered questions, and commitments that may need follow-up. For candidates, search relevant replies in Inbox and Archive and reuse existing actions and waiting-for entries.
 
 Present only likely follow-up or waiting-for gaps, with the sent date, recipient, subject/message ID, reason, and proposed next action or dependency. Ask the user whether follow-up is needed or the matter was resolved elsewhere; apply only accepted changes. Report how many sent messages were checked and any coverage or reply-search limitations.
 
 ### 2.4 Review Past Calendar
 
-```
-gtd-calendar past 14
-```
-
-Apply the calendar meanings from the `calendar-management` skill.
+Use `calendar-management` to fetch the complete previous 14-day range. Apply that skill's calendar meanings and coverage rules.
 
 > "Let's look at the past two weeks. Did any meetings or events create action items that weren't captured?"
 
@@ -157,9 +140,7 @@ Look for:
 
 ### 2.5 Review Upcoming Calendar
 
-```
-gtd-calendar list 7
-```
+Use `calendar-management` to fetch the complete upcoming 7-day range.
 
 > "Let's look ahead. What's coming up that needs preparation?"
 
@@ -185,36 +166,16 @@ Goal: Strategic thinking and possibility review.
 
 ### 3.1 Review Someday/Maybe
 
-Inventory every note whose body contains `#somedaymaybe`; use the titles and snippets for navigation:
+Use the `notes` skill through Executor to inventory every active note whose body contains `#somedaymaybe`. Require complete query coverage and use titles and snippets only for navigation.
 
-```fish
-osascript .agents/skills/weekly-review/scripts/somedaymaybe-notes.applescript
-```
-
-Review notes in batches of about five. Show **note N of TOTAL** and each note's complete plaintext before asking for dispositions, including every idea in legacy grouped notes:
-
-```fish
-osascript .agents/skills/weekly-review/scripts/read-note.applescript "Exact note title"
-```
-
-Page long notes without omitting content, continuing until the full note has been presented. If the user explicitly chooses overview or skips a note, honor that choice without changing it. Snippets alone are not the default review.
+Review notes in batches of about five. Show **note N of TOTAL** and read each note's complete content by exact ID before asking for dispositions, including every idea in legacy grouped notes. Page long notes without omitting content. If the user explicitly chooses overview or skips a note, honor that choice without changing it. Snippets alone are not the default review.
 
 > "Let's look at your Someday/Maybe list. Any of these ready to become active projects?"
 
 For each note or selected idea within it:
 - **Activate:** Create project, define next action
 - **Keep:** Still interesting, leave it
-- **Delete:** No longer appeals. After acceptance, delete a uniquely named note by exact title:
-
-  ```fish
-  osascript - "Exact note title" <<'APPLESCRIPT'
-  on run argv
-    tell application "Notes"
-      delete (first note whose name is (item 1 of argv))
-    end tell
-  end run
-  APPLESCRIPT
-  ```
+- **Delete:** No longer appeals. After acceptance, re-read the exact note ID, pass its fresh content hash to the Notes deletion operation, and verify that it moved to Recently Deleted. Never delete by title alone.
 
 ### 3.2 Billionaire Review
 
@@ -259,9 +220,9 @@ At the end, summarize:
 ## Tools Used
 
 - `todo` skill through Executor - Todoist queues and mutations
-- `gtd-email list` - Email inbox
-- `gtd-calendar past/list` - Calendar review
-- `osascript` with `scripts/recent-notes.applescript`, `scripts/somedaymaybe-notes.applescript`, and `scripts/read-note.applescript` - Notes review
+- `email` skill through Executor - Fastmail review
+- `calendar-management` skill through Executor - Calendar review
+- `notes` skill through Executor - Apple Notes review
 - `mindsweep` - Interactive mind-sweep UI and capture
 - `process-inbox` skill - For Phase 1
 - `clarify-item` skill - For new captures

@@ -1,5 +1,5 @@
 # Demo scenario for fake_pi: a realistic inbox session modelled on real Pi transcripts, with
-# no real Todoist, email, Matter, Notes, or calendar behind it. Every agent type has a script.
+# no real Todoist, email, Matter, Notes, Reminders, or calendar behind it. Every agent type has a script.
 require 'zlib'
 require 'date'
 
@@ -145,11 +145,11 @@ FakePi.scenario do |run|
     run.say('Filesystem inbox captured: 2 cards.')
 
   when 'gatherer-email'
-    run.bash('gtd-email list', "| ID | SUBJECT | FROM |\n" + DemoData::EMAILS.select { |e| e[:folder] == 'INBOX' }.map { |e| "| #{e[:id]} | #{e[:subject]} | #{e[:from]} |" }.join("\n"), delay: 1.4)
-    run.bash('gtd-email list --folder "+SaneLater"', "| ID | SUBJECT | FROM |\n" + (DemoData::EMAILS + DemoData::ALERTS).select { |e| e[:folder] == '+SaneLater' }.map { |e| "| #{e[:id]} | #{e[:subject]} | #{e[:from]} |" }.join("\n"), delay: 1.1)
-    run.bash('gtd-email list --folder "+SaneNews"', '| ID | SUBJECT | FROM |', delay: 0.7)
+    run.fastmail('Search every message in Inbox.', "| ID | SUBJECT | FROM |\n" + DemoData::EMAILS.select { |e| e[:folder] == 'INBOX' }.map { |e| "| #{e[:id]} | #{e[:subject]} | #{e[:from]} |" }.join("\n"), delay: 1.4)
+    run.fastmail('Search every message in +SaneLater.', "| ID | SUBJECT | FROM |\n" + (DemoData::EMAILS + DemoData::ALERTS).select { |e| e[:folder] == '+SaneLater' }.map { |e| "| #{e[:id]} | #{e[:subject]} | #{e[:from]} |" }.join("\n"), delay: 1.1)
+    run.fastmail('Search every message in +SaneNews.', '| ID | SUBJECT | FROM |', delay: 0.7)
     DemoData::EMAILS.each do |email|
-      run.bash("gtd-email read #{email[:id]} --folder \"#{email[:folder]}\" --brief", "From: #{email[:from]}\nSubject: #{email[:subject]}\n#{email[:body]}", delay: 0.5)
+      run.fastmail("Read email #{email[:id]}.", "From: #{email[:from]}\nSubject: #{email[:subject]}\n#{email[:body]}", delay: 0.5)
       run.card_create(title: email[:subject],
                       sources: [{kind: 'email', key: "email:#{email[:folder]}:#{email[:id]}", display: "#{email[:from]} — #{email[:subject]}"}],
                       capture: {text: "From: #{email[:from]}\nFolder: #{email[:folder]}\n\n#{email[:body]}"})
@@ -172,8 +172,7 @@ FakePi.scenario do |run|
     run.say('Todoist inbox captured: 3 cards.')
 
   when 'gatherer-tickler'
-    run.bash('gtd-reminders due', "5D539281-EF85-400D-A78E-AFD687B34889\tReminders\t0\tnone\t2026-09-22T20:30:00.000Z\tI have to take the garbage out", delay: 0.9)
-    run.bash('gtd-reminders overdue', '', delay: 0.5)
+    run.reminders('List every incomplete reminder due through today across all lists.', "5D539281-EF85-400D-A78E-AFD687B34889\tReminders\t2026-09-22T20:30:00.000Z\tI have to take the garbage out", delay: 0.9)
     run.card_create(title: 'I have to take the garbage out',
                     sources: [{kind: 'tickler', key: 'reminder:5D539281-EF85-400D-A78E-AFD687B34889', display: 'I have to take the garbage out (due Sep 23 05:30)'}],
                     capture: {text: 'Reminders list: Reminders. Due 2026-09-23 05:30 JST. No notes.'})
@@ -210,20 +209,17 @@ FakePi.scenario do |run|
           id = source['key'].split(':')[2]
           verb = choice =~ /blackhole/i ? 'blackhole' : choice =~ /trash/i ? 'delete' : 'archive'
           if choice =~ /calendar/i
-            run.bash('tools/gtd-calendar new -a "Calendar" "Wed Sep 30 14:50:00 2026" 40m "Toyota inspection/maintenance appointment"', '', delay: 2.5)
-            run.bash('tools/gtd-calendar events --calendar "Calendar" --from 2026-09-30 --to 2026-10-01', '[{"summary": "Sep 30 14:50:00 2026 40m Toyota inspection/maintenance appointment", "start": "2026-09-30"}]', delay: 1.5)
-            run.say('The wrapper created an all-day event with the time in its title. Undoing my own event and retrying with the locale format.')
-            run.bash('tools/gtd-calendar delete --calendar "Calendar" --href "4AKI5N.ics" --expect-etag "1790139242850842368"', '{"deleted": true}', delay: 1.6)
-            run.bash('tools/gtd-calendar new -a "Calendar" 09/30/2026 14:50 15:30 "Toyota inspection/maintenance appointment"', '', delay: 2.0)
-            run.bash('tools/gtd-calendar events --calendar "Calendar" --from 2026-09-30 --to 2026-10-01', '[{"summary": "Toyota inspection/maintenance appointment", "start": "2026-09-30T14:50:00+09:00", "end": "2026-09-30T15:30:00+09:00"}]', delay: 1.2)
+            run.fastmail('Create "Toyota inspection/maintenance appointment" on Calendar at 2026-09-30 14:50 Asia/Tokyo for PT40M.', '{"id":"evt_toyota"}', delay: 2.5)
+            run.fastmail('Search Calendar from 2026-09-30 through 2026-10-01 and verify event evt_toyota.', '[{"id":"evt_toyota","title":"Toyota inspection/maintenance appointment","start":"2026-09-30T14:50:00","duration":"PT40M","timeZone":"Asia/Tokyo"}]', delay: 1.2)
           end
           if choice =~ /next action/i
             run.todoist('Create "Sign in to Jotform to preserve the account\'s form data" in Other Life Actions with label computer, priority p3, and deadline 2026-10-17.', "6hc7pGc352fppmvq Sign in to Jotform to preserve the account's form data\nhttps://todoist.com/showTask?id=6hc7pGc352fppmvq", delay: 1.4)
             run.todoist('Fetch task 6hc7pGc352fppmvq and return its priority, deadline, and labels.', "ID: 6hc7pGc352fppmvq\nPriority: P3\nDeadline: 2026-10-17\nLabels: computer", delay: 0.8)
           end
-          run.bash("tools/gtd-email #{verb} #{id} --folder \"#{folder}\"", "Message(s) successfully moved from #{folder} to #{verb == 'blackhole' ? '+SaneBlackHole' : 'Archive'}!", delay: 0.9)
-          run.bash("tools/gtd-email list --folder \"#{folder}\"", '| ID | SUBJECT |', delay: 0.6)
-          {key: source['key'], result: verb == 'blackhole' ? 'blackholed' : verb == 'delete' ? 'deleted' : 'archived', detail: choice =~ /calendar/i ? 'Calendar event Sep 30 14:50–15:30 verified (one malformed event undone)' : choice =~ /next action/i ? 'Task 6hc7pGc352fppmvq created and verified' : ''}
+          destination = verb == 'blackhole' ? '+SaneBlackHole' : verb == 'delete' ? 'Trash' : 'Archive'
+          run.fastmail("#{verb.capitalize} email #{id} from #{folder}.", "Email #{id} moved to #{destination}", delay: 0.9)
+          run.fastmail("Read email #{id} and verify its folder is #{destination}.", "ID: #{id}; folder: #{destination}", delay: 0.6)
+          {key: source['key'], result: verb == 'blackhole' ? 'blackholed' : verb == 'delete' ? 'deleted' : 'archived', detail: choice =~ /calendar/i ? 'Calendar event Sep 30 14:50–15:30 verified' : choice =~ /next action/i ? 'Task 6hc7pGc352fppmvq created and verified' : ''}
         when 'filesystem'
           if choice =~ /trash/i
             run.bash("trash \"#{source['key'].delete_prefix('file:')}\"", '', delay: 1.0)
@@ -238,7 +234,7 @@ FakePi.scenario do |run|
             run.todoist("Delete task #{id} after confirming it has no active descendants.", "https://todoist.com/showTask?id=#{id}", delay: 1.0)
             {key: source['key'], result: 'deleted', detail: 'kept 6hWvr3rJrjQ3Gphq'}
           elsif choice =~ /someday/i
-            run.bash('osascript .agents/skills/process-inbox/scripts/create-note.applescript "Adopt Pstack" "#somedaymaybe"', 'Adopt Pstack', delay: 1.1)
+            run.notes('Create note titled "Adopt Pstack" with body "#somedaymaybe" and verify it.', '{"id":"note_adopt_pstack","title":"Adopt Pstack","verified":true}', delay: 1.1)
             run.todoist("Complete task #{id}.", "https://todoist.com/showTask?id=#{id}", delay: 0.8)
             {key: source['key'], result: 'someday/maybe', detail: 'Apple Note "Adopt Pstack" created; capture completed'}
           else
@@ -251,7 +247,7 @@ FakePi.scenario do |run|
           if choice =~ /next action/i
             run.todoist('Create "Take out the garbage" in Other Life Actions with labels home and quick and priority p2.', "6hc7pGqFJFPJXGxq Take out the garbage\nhttps://todoist.com/showTask?id=6hc7pGqFJFPJXGxq", delay: 1.0)
           end
-          run.bash("tools/gtd-reminders complete #{id}", "[1] [x] I have to take the garbage out [Reminders]", delay: 0.8)
+          run.reminders("Complete reminder #{id} and verify it.", "Reminder #{id} completed and verified", delay: 0.8)
           {key: source['key'], result: 'completed', detail: choice =~ /next action/i ? 'Task 6hc7pGqFJFPJXGxq created (P2, home, quick)' : ''}
         else
           run.todoist("Create \"#{run.card.title}\" in Other Life Actions with priority p3.", "6hc7pXXX #{run.card.title}", delay: 1.0)
@@ -277,12 +273,12 @@ FakePi.scenario do |run|
       # Proposal. One card demonstrates the nudge: it ends its turn without handing back.
       run.bash('cat USER_CONTEXT.md', '# User Context ...', delay: 0.5)
       case run.card.sources.first['kind']
-      when 'email' then run.bash("tools/gtd-email read #{key.split(':')[2]} --folder \"#{key.split(':')[1]}\" --brief", 'From: ... (already captured)', delay: 0.9)
+      when 'email' then run.fastmail("Read email #{key.split(':')[2]}.", 'From: ... (already captured)', delay: 0.9)
       when 'todoist' then run.todoist("Fetch comments for task #{key.split(':')[1]}.", '(no comments)', delay: 0.9)
       when 'filesystem' then run.tool('read', {'path' => key.delete_prefix('file:')}, 'Read image file [image/png]', delay: 0.9)
       end
       if key == 'email:INBOX:121331'
-        run.bash('tools/gtd-calendar events --calendar "Calendar" --from 2026-09-30 --to 2026-10-01', '[]', delay: 1.4)
+        run.fastmail('Search Calendar from 2026-09-30 through 2026-10-01.', '[]', delay: 1.4)
       end
       if key == 'email:+SaneLater:11224'
         run.say('I have read the email and will propose a deadline-backed action.')

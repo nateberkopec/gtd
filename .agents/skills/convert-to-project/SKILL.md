@@ -36,7 +36,7 @@ After the complete proposal is authorized, use the `todo` skill to create the pr
 
 If the capture is an existing Todoist task, turn that same task into the accepted first next action. Follow Step 7 of `../clarify-item/SKILL.md` to preserve its ID, comments, and supporting material, changing only accepted fields. For a capture not already in Todoist, create the first action in the new project with the accepted contexts and priority.
 
-Link existing supporting documents or add accepted project comments. For additional reference material, follow `../filesystem-reference/SKILL.md`; for non-file reference notes, read the [Apple Notes instructions](../process-inbox/SKILL.md#apple-notes-somedaymaybe-blog-post-ideas-and-reference) and use their task-specific AppleScripts.
+Link existing supporting documents or add accepted project comments. For additional reference material, follow `../filesystem-reference/SKILL.md`; for non-file reference notes, follow the `notes` skill and the [Apple Notes policy](../process-inbox/SKILL.md#apple-notes-somedaymaybe-blog-post-ideas-and-reference).
 
 Verify the project and first action. If an operation fails after the project is created, report the partial result and continue from it without creating a duplicate project or claiming completion.
 

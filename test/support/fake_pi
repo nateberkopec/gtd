@@ -84,14 +84,19 @@ module FakePi
 
     def bash(command, output, delay: 0.6) = tool('bash', {'command' => command}, output, delay: delay)
 
-    def todoist(request, output, delay: 0.6)
+    def executor(app, request, output, delay: 0.6)
       code = <<~JS.strip
-        const matches = await tools.search({ query: #{JSON.generate("todoist #{request}")} });
+        const matches = await tools.search({ query: #{JSON.generate("#{app} #{request}")} });
         const selected = matches.items[0];
         return await tools.call(selected.path, {});
       JS
-      tool('mcp', {'tool' => 'executor_execute', 'args' => {'code' => code}}, output, delay: delay)
+      tool('mcp', {'tool' => 'server-1_execute', 'args' => {'code' => code}}, output, delay: delay)
     end
+
+    def todoist(request, output, delay: 0.6) = executor('todoist', request, output, delay: delay)
+    def fastmail(request, output, delay: 0.6) = executor('fastmail', request, output, delay: delay)
+    def reminders(request, output, delay: 0.6) = executor('Apple Reminders', request, output, delay: delay)
+    def notes(request, output, delay: 0.6) = executor('Apple Notes', request, output, delay: delay)
 
     def card_create(attrs = nil, delay: 0.3, **fields)
       attrs = stringify(attrs || fields)

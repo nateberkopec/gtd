@@ -18,7 +18,7 @@ This skill files non-actionable reference material into a trusted filesystem ref
 
 Read the filesystem reference root and inbox in [USER_CONTEXT.md](../../../USER_CONTEXT.md#important-locations) before choosing or inspecting a destination.
 
-Honor an explicitly requested destination. Otherwise, route existing files to the reference root above, non-file reference notes to Apple Notes via task-specific AppleScript, and read/review URLs to Matter. Inspect and use the default without asking the user to reconfirm it; do not convert existing files into Apple Notes automatically.
+Honor an explicitly requested destination. Otherwise, route existing files to the reference root above, non-file reference notes to Apple Notes through the `notes` skill, and read/review URLs to Matter. Inspect and use the default without asking the user to reconfirm it; do not convert existing files into Apple Notes automatically.
 
 ## Core Principles
 
@@ -98,4 +98,4 @@ After acceptance, move them and report their destinations without asking again.
 - Direct filesystem access (list, read, move, delete via `trash`)
 - `todo` skill through Executor (if an item becomes actionable)
 - `read-review` skill through Executor (for read/review URLs)
-- `osascript` with the note scripts and policy in `../process-inbox/SKILL.md` (if a non-file reference note is needed)
+- `notes` skill through Executor (if a non-file reference note is needed)

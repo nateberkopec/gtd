@@ -3,11 +3,6 @@
 _.file = '.env'
 
 [tools]
-"cargo:himalaya" = "1.2.0"
-"github:steipete/remindctl" = "0.1.1"
-"uv" = "0.12.1"
-"pipx:khal" = "0.14.0"
-"pipx:vdirsyncer" = "0.20.0"
 "pipx:playwright" = "1.62.0"
 "ruby" = "4.0.6"
 
