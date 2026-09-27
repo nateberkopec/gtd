@@ -1,7 +1,7 @@
 ---
 name: gatherer-filesystem
 description: Gather the filesystem inbox into cards with thumbnails
-model: openai-codex/gpt-5.6-sol
+model: openai-codex/gpt-6-sol
 thinking: low
 tools: bash, read, card_create, card_update, card_list
 ---

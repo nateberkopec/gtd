@@ -1,7 +1,7 @@
 ---
 name: audit-dedup
 description: Deduplication audit over active Todoist tasks
-model: openai-codex/gpt-5.6-sol
+model: openai-codex/gpt-6-sol
 thinking: medium
 tools: mcp, read, grep, card_create, card_list, card_read, card_update
 include:

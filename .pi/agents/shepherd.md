@@ -1,7 +1,7 @@
 ---
 name: shepherd
 description: Clarify one capture and carry out the user's decision
-model: openai-codex/gpt-5.6-sol
+model: openai-codex/gpt-6-sol
 thinking: medium
 tools: read, bash, grep, find, ls, mcp, card_read, card_update, card_list
 include:

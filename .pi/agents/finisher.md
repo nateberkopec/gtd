@@ -1,7 +1,7 @@
 ---
 name: finisher
 description: Write the completion report, open YNAB, and wipe the board
-model: openai-codex/gpt-5.6-sol
+model: openai-codex/gpt-6-sol
 thinking: low
 tools: bash, read, write, card_list, card_read, board_wipe
 ---

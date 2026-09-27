@@ -1,7 +1,7 @@
 ---
 name: gatherer-todoist
 description: Gather Todoist inbox captures into cards
-model: openai-codex/gpt-5.6-sol
+model: openai-codex/gpt-6-sol
 thinking: low
 tools: mcp, read, card_create, card_list
 include:
