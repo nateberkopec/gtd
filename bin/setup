@@ -4,43 +4,35 @@ set repo_dir (cd (dirname (status --current-filename))/..; pwd)
 cd $repo_dir
 
 if not type -q brew
-    echo "Homebrew is required. Install it from https://brew.sh/ and re-run."
+    echo "Homebrew is required. Install it from https://brew.sh/ and re-run." >&2
     exit 1
 end
 
 if not type -q gum
     echo "Installing gum with Homebrew..."
-    brew install gum
+    brew install gum; or exit $status
 end
-
-gum style --border normal --padding "1" "GTD setup"
-gum spin --title "Installing Homebrew dependencies..." -- brew bundle --file "$repo_dir/Brewfile"
 
 if not type -q mise
-    gum style --foreground 1 "mise is required for the pinned runtime. Install it from https://mise.jdx.dev/ and re-run."
+    gum style --foreground 1 "mise is required for the pinned runtime. Install it from https://mise.jdx.dev/ and re-run." >&2
     exit 1
 end
-gum spin --title "Installing mise tools..." -- mise install --cd "$repo_dir"
-gum spin --title "Installing Ruby dependencies..." -- "$repo_dir/bin/with-clean-bundle" bundle install
 
-set -l link_note ""
-set -l link_script "$repo_dir/bin/link-skills"
-if test -x "$link_script"
-    gum spin --title "Linking skills..." -- "$link_script"
-    if test $status -ne 0
-        gum log --level warn 'Skill linking failed. Re-run `bin/link-skills`.'
-        set link_note '- Run `bin/link-skills` to link skills'
-    end
-else
-    gum log --level warn 'Missing bin/link-skills. Pull latest and retry.'
-    set link_note '- Run `bin/link-skills` to link skills'
+set missing_tools (mise ls --missing --json --cd "$repo_dir" 2>/dev/null); or begin
+    gum log --level error "Could not inspect mise tools."
+    exit 1
+end
+if test (string trim -- "$missing_tools") != '{}'
+    gum spin --title "Installing mise tools..." -- mise install --cd "$repo_dir"; or exit $status
 end
 
-gum style --border normal --padding "1" "Next steps"
-set -l next_steps \
-    '- Authenticate the globally configured server-1 MCP' \
-    '- Ensure `./tools` is on your `PATH` (via `mise` or shell config)'
-if test -n "$link_note"
-    set next_steps $next_steps "$link_note"
+if not "$repo_dir/bin/with-clean-bundle" bundle check >/dev/null 2>&1
+    gum spin --title "Installing Ruby dependencies..." -- "$repo_dir/bin/with-clean-bundle" bundle install; or exit $status
 end
-printf "%s\n" $next_steps | gum format
+
+set link_script "$repo_dir/bin/link-skills"
+if not test -x "$link_script"
+    gum log --level error 'Missing bin/link-skills. Pull latest and retry.'
+    exit 1
+end
+"$link_script"; or exit $status

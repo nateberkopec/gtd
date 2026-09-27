@@ -7,11 +7,45 @@ function fail
     echo "FAIL: $argv"
     set -g failures (math $failures + 1)
 end
+
+type -q brew; or fail 'install Homebrew from https://brew.sh/'
+type -q gum; or fail 'run bin/setup to install gum'
+type -q mise; or fail 'install mise from https://mise.jdx.dev/'
+type -q pi; or fail 'install Pi'
+type -q gtd-board; or fail 'run through mise so ./tools is on PATH'
+
 for spec in 'ruby 4.0.6'
     set parts (string split ' ' $spec)
     type -q $parts[1] || begin; fail "install $parts[1] with mise install"; continue; end
     string match -q "*$parts[2]*" ($parts[1] --version 2>&1) || fail "$parts[1] must match pinned version $parts[2]"
 end
+
 "$repo_dir/bin/with-clean-bundle" bundle check >/dev/null; or fail 'run bin/setup to install Ruby dependencies'
+
+set mcp_config "$HOME/.pi/agent/mcp.json"
+ruby -rjson -e '
+  config = JSON.parse(File.read(ARGV.fetch(0)))
+  server = config.dig("mcpServers", "server-1")
+  exit(server.is_a?(Hash) && server["url"].to_s.end_with?("/mcp") ? 0 : 1)
+' "$mcp_config" >/dev/null 2>&1; or fail 'configure server-1 in ~/.pi/agent/mcp.json and authenticate it in Pi'
+
+set skill_targets "$HOME/.claude/skills"
+if set -q CODEX_HOME
+    set skill_targets $skill_targets "$CODEX_HOME/skills"
+else if set -q OPENCODE_HOME
+    set skill_targets $skill_targets "$OPENCODE_HOME/skills"
+else if set -q XDG_CONFIG_HOME
+    set skill_targets $skill_targets "$XDG_CONFIG_HOME/opencode/skills"
+else
+    set skill_targets $skill_targets "$HOME/.config/opencode/skills"
+end
+for target_dir in $skill_targets
+    for skill_path in "$repo_dir"/.agents/skills/*
+        test -d "$skill_path"; or continue
+        set link_path "$target_dir/"(path basename "$skill_path")
+        test -L "$link_path"; and test (path resolve "$link_path") = "$skill_path"; or fail "run bin/setup to link $link_path"
+    end
+end
+
 test $failures -eq 0; and echo 'GTD doctor passed.'
 exit $failures
