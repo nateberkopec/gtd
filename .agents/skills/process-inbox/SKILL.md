@@ -86,36 +86,11 @@ For an uncovered one-off operation, use inline AppleScript with Notes' native `w
 
 ### Read/Review
 
-After the user accepts a read/review disposition, send the article or hosted document to Matter:
+After the user accepts a read/review disposition, use the `read-review` skill to save the article or hosted document to Matter. Complete or delete the originating capture only after the skill verifies durable queue presence and returns Matter's canonical item ID. If the write is uncertain, leave the capture in place and do not retry without user approval.
 
-```fish
-gtd-read-review add URL
-```
+For a downloaded document, prefer its original public HTTP(S) URL, then remove the local duplicate only when deletion was explicitly accepted. Matter cannot import a local-only file; when no public URL is available, report that limitation and ask whether to keep the file as reference or supply a hosted URL. Matter is the sole Read/Review store; do not create or use a filesystem `Read Review` folder.
 
-`add` waits for durable queue presence and returns Matter's canonical item ID, which may differ from the initial API response. Complete or delete the originating capture only after `add` exits successfully. Do not immediately re-read the returned ID to verify an addition; `add` already performs that verification. If it reports an uncertain write, leave the capture in place and do not retry without user approval.
-
-For a downloaded document, prefer its original public HTTP(S) URL, then remove the local duplicate only when deletion was explicitly accepted. Matter's CLI cannot import a local-only file; when no public URL is available, report that limitation and ask whether to keep the file as reference or supply a hosted URL. Matter is the sole Read/Review store; do not create or use a filesystem `Read Review` folder.
-
-When asked to inspect or review saved reading material, use these primitives; this adds no mandatory inbox or weekly-review step:
-
-```fish
-gtd-read-review list --limit 20
-gtd-read-review list --cursor NEXT_CURSOR
-gtd-read-review read ITEM_ID
-```
-
-`list` returns JSON in queue order, with exact IDs, `has_more`, and `next_cursor`. Follow cursors until the requested inventory is complete, or use `--all`; use `--status archive` to inspect archived items. `read` returns full markdown and metadata. A processing/failed item or missing/null markdown is unavailable content, not an empty article; report that limitation. An empty markdown string with completed processing is distinct. Do not infer that saving a URL finished processing its content.
-
-After an accepted disposition, change only its displayed fields and verify the same item:
-
-```fish
-gtd-read-review update ITEM_ID --favorite true
-gtd-read-review archive ITEM_ID
-gtd-read-review update ITEM_ID --status queue
-gtd-read-review delete ITEM_ID
-```
-
-These are alternatives, not a sequence. Archiving changes status only; record reading progress with `update --progress` only when authorized. Re-read updates and archives with `read ITEM_ID`; verify deletion through a complete inventory of the relevant scope (`list --status all --all`), not a failed read alone. Report uncertain writes or failed verification without repeating a mutation. Preserve the normal review approval and bulk-deletion rules.
+When asked to inspect or manage saved reading material, use the `read-review` skill. This adds no mandatory inbox or weekly-review step. Follow its pagination, processing-state, exact-ID, field-preservation, and mutation-verification rules.
 
 ### Email
 
@@ -201,7 +176,7 @@ Refresh Todoist, email, surfaced reminders, and the filesystem inbox. Process ne
 
 - `todo` skill through Executor - Todoist reads and mutations
 - `gtd-email list/read --brief/archive/blackhole/delete/move`
-- `gtd-read-review add`
+- `read-review` skill through Executor - Matter reads and mutations
 - `gtd-reminders due/overdue/complete/edit/delete`
 - `osascript` with the checked-in `scripts/create-note.applescript` and `scripts/append-to-note.applescript`
 - Direct filesystem access for the inbox in `USER_CONTEXT.md`

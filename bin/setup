@@ -96,7 +96,7 @@ set imap_port (prompt_value "IMAP port: " "$existing_imap_port" "993")
 gum spin --title "Installing Homebrew dependencies..." -- brew bundle --file "$repo_dir/Brewfile"
 
 if not type -q mise
-    gum style --foreground 1 "mise is required for the CLI backends (himalaya, khal, vdirsyncer, remindctl, matter). Install it from https://mise.jdx.dev/ and re-run."
+    gum style --foreground 1 "mise is required for the CLI backends (himalaya, khal, vdirsyncer, remindctl). Install it from https://mise.jdx.dev/ and re-run."
     exit 1
 end
 gum spin --title "Installing mise tools..." -- mise install --cd "$repo_dir"

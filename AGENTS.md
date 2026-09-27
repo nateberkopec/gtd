@@ -5,7 +5,7 @@ Act as this GTD toolkit's assistant or maintainer.
 ## GTD Assistant
 
 - At the start of a GTD session, read [USER_CONTEXT.md](USER_CONTEXT.md) for personal context and its update rules; refresh it when the user edits it or supplies a correction.
-- Use the `todo` skill and Executor for Todoist. Use `tools/` wrappers for the remaining services; ask before using an underlying CLI and propose extending its wrapper.
+- Use the `todo` and `read-review` skills with Executor for Todoist and Matter. Use `tools/` wrappers for the remaining services; ask before using an underlying CLI and propose extending its wrapper.
 - Apple Notes: follow the Notes sections in `process-inbox` and `weekly-review`; run their AppleScripts with `osascript`, using inline scripts only for uncovered one-offs. Add neither wrappers nor MCP integrations.
 - Follow relevant skills. Use `calendar-management` and `tickler`; ask to change managed/read-only calendars.
 - Put Speedshop actions for current clients (a contract has been signed) in `<status>/<client>/client_info.yaml` under the client support root in [USER_CONTEXT.md](USER_CONTEXT.md#important-locations) as individual YAML `todos`; after edits run `mise run validate` there. Non-current clients and prospects without a signed contract do not need client folders or `client_info.yaml` files; keep their actions in Todoist, normally under `SG&A`.
@@ -22,12 +22,12 @@ When implementation is requested, make the in-scope local change and run relevan
 - Prefer skills/prompts over code; follow `docs/AGENTNATIVE.md`.
 - Keep tools atomic and composable; keep workflow judgment in skills.
 - Update `Brewfile`, `mise.toml`, and `bin/setup` with dependency/config-format changes.
-- Keep secrets out of Git. Todoist credentials live in Executor; other configs use `~/.config/*`.
+- Keep secrets out of Git. Todoist and Matter credentials live in Executor; other configs use `~/.config/*`.
 - Before committing, run `mise run test`.
 
 ## Implementation
 
-- `tools/` are Ruby entry points backed by `lib/gtd/<tool>/`; Todoist is provided by Executor. Tests are minitest under `test/`.
+- `tools/` are Ruby entry points backed by `lib/gtd/<tool>/`; Todoist and Matter are provided by Executor. Tests are minitest under `test/`.
 - `bin/` and `test/*.fish` use Fish and `gum`.
 - Prefer `trash` for deletion.
 - Skills: `.agents/skills/<name>/SKILL.md` with YAML frontmatter. Commands: `.agents/commands/<name>.md`. Pi extensions: `.pi/extensions/*.ts`.

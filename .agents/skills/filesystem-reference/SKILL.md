@@ -23,7 +23,7 @@ Honor an explicitly requested destination. Otherwise, route existing files to th
 ## Core Principles
 
 - **Reference is non-actionable.** If an item needs action, create a task/project first, then file the reference.
-- **Read/Review lives in Matter.** Send it through `gtd-read-review`; keep only reference material in this library.
+- **Read/Review lives in Matter.** Send it through the `read-review` skill; keep only reference material in this library.
 - **Keep filing lightweight.** Prefer existing folders, shallow hierarchies, and consistent naming.
 - **Authorized changes only.** Follow the review authorization policy in `../../../AGENTS.md`; use `trash` for accepted deletions.
 - **Inbox is temporary.** Empty the filesystem inbox during processing; don’t store reference there.
@@ -46,11 +46,11 @@ Sources can include:
 For each item, determine one of:
 
 - **Reference** → file under the reference root
-- **Read/Review** → send its public article or document URL through `gtd-read-review add URL`
+- **Read/Review** → send its public article or document URL through the `read-review` skill
 - **Archive** → move to `Archive/YYYY` under the reference root
 - **Actionable** → create task/project first, then file supporting material
 
-For a downloaded read/review document, prefer its original public HTTP(S) URL. Matter's CLI cannot import local-only files; when no public URL is available, ask whether to keep the file as reference or supply a hosted URL. Do not create a filesystem Read/Review folder.
+For a downloaded read/review document, prefer its original public HTTP(S) URL. Matter cannot import local-only files; when no public URL is available, ask whether to keep the file as reference or supply a hosted URL. Do not create a filesystem Read/Review folder.
 
 Use existing folders when possible. If no obvious match, include a proposed folder name in the filing disposition. Resolve material ambiguity before applying changes; an accepted destination needs no separate confirmation.
 
@@ -97,5 +97,5 @@ After acceptance, move them and report their destinations without asking again.
 
 - Direct filesystem access (list, read, move, delete via `trash`)
 - `todo` skill through Executor (if an item becomes actionable)
-- `gtd-read-review add` (for read/review URLs)
+- `read-review` skill through Executor (for read/review URLs)
 - `osascript` with the note scripts and policy in `../process-inbox/SKILL.md` (if a non-file reference note is needed)
