@@ -6,7 +6,13 @@ _.file = '.env'
 "pipx:playwright" = "1.62.0"
 "ruby" = "4.0.6"
 
+[tasks.setup]
+description = "Install local dependencies and link skills"
+run = "bin/setup"
+
 [tasks.doctor]
+description = "Verify the local runtime"
+depends = ["setup"]
 run = "bin/doctor"
 
 [tasks.test]
@@ -18,7 +24,8 @@ run = [
 ]
 
 [tasks.board]
-description = "Run the GTD board (daemon + web) against real Pi and real inboxes"
+description = "Set up, verify, and run the GTD board against real Pi and real inboxes"
+depends = ["doctor"]
 run = "bin/board"
 
 [tasks."board:demo"]
