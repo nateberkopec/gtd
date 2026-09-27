@@ -28,6 +28,21 @@ class BoardSessionTest < Minitest::Test
     assert_equal root, output.strip
   end
 
+  def test_resume_launcher_selects_an_existing_session_by_id
+    session_id = "resume-test-#{Process.pid}"
+    root = File.join(project_root, 'tmp', 'board-sessions', session_id)
+    FileUtils.mkdir_p(File.join(root, 'cards'))
+    File.write(File.join(root, 'events.jsonl'), '')
+
+    launcher = File.expand_path('../../bin/board-resume', __dir__)
+    output, status = Open3.capture2e(launcher, '--print-root', session_id)
+
+    assert status.success?, output
+    assert_equal root, output.strip
+  ensure
+    FileUtils.rm_rf(root) if root&.start_with?(File.join(project_root, 'tmp', 'board-sessions'))
+  end
+
   private
 
   def print_root(launcher)

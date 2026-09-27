@@ -3,6 +3,7 @@ require_relative 'store'
 require_relative 'job'
 require_relative 'prompts'
 require_relative 'usage'
+require_relative 'pi_settings'
 
 module GTD
   module Board
@@ -25,6 +26,7 @@ module GTD
       end
 
       def run
+        PiSettings.disable_ding
         log "daemon started; board at #{store.root.path}; pi is #{PiProcess.binary}"
         boot
         write_pool

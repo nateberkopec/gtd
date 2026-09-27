@@ -16,14 +16,14 @@ Try things with model turns first. Move a step to deterministic code only after 
 
 ## Processes
 
-- **Daemon** (`gtd-board daemon`): owns the Pi subprocesses, the slot scheduler, the event log, and all writes to card directories. Enforces the guardrails listed below.
+- **Daemon** (`gtd-board daemon`): owns the Pi subprocesses, the slot scheduler, the event log, and all writes to card directories. Enforces the guardrails listed below. Before starting agents, it disables `pi-ding` in the ignored project settings while preserving every other local setting.
 - **Web** (Puma): stateless. Renders from card files, streams SSE by tailing the daemon's event log, and writes command files for the daemon to consume (button clicks, freeform text, Start, Refresh, Abort, Run audits, Finish).
 - One mise task starts both. `Ctrl-C` stops Puma and the daemon; daemon cleanup aborts and terminates the chief and every active worker before clearing the local process pool.
 
 ## Cards
 
 - Ephemeral. Empty at Start, wiped at Finish. If Finish is never pressed, the next Start wipes Done too. The real systems (Todoist, email, Notes, Matter, filesystem, calendar, reminders) stay the source of truth.
-- Every launcher invocation gets a new gitignored root at `tmp/board-sessions/<session-id>/`; prior roots are preserved and can be reopened by setting `GTD_BOARD_ROOT`. A card lives under `<root>/cards/<card-id>/`, holding `card.json`, the Pi session directory, attachments, and command files. Deleting the card deletes its conversation.
+- Every launcher invocation gets a new gitignored root at `tmp/board-sessions/<session-id>/`; prior roots are preserved. `mise run board:resume` fuzzy-filters them by date, ID, and card-state counts, then reopens the selected root. A card lives under `<root>/cards/<card-id>/`, holding `card.json`, the Pi session directory, attachments, and command files. Deleting the card deletes its conversation.
 - `card.json` fields: `id`, `state` (gathered, needs_me, working, done, stuck), `title`, `summary`, `sources` (each with `kind`, `key`, `display`, `links`, `attachments`), `capture` (raw text, transcription), `buttons` (ordered `{label, prompt}`, first is the suggested one), `awaiting_answer`, `outcomes` (per source item after done), `agent`, `history` (state changes with timestamps), `error`. The daemon owns `id`, `agent`, `history`; the agent owns the rest.
 - A card may own several source items (five TestFlight invites become one card). Splitting is done by typing "split these" in freeform. No split UI.
 - Thumbnails for images and PDFs are produced by the gatherer as part of capture and attached to the card.

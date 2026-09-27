@@ -127,6 +127,19 @@ def run(page, board):
     expect(page.locator(".source.idle")).to_have_count(4)
     expect(page.locator(".step.not_started")).to_have_count(5)
 
+    # A tab left open across board sessions must reload instead of silently sending to stale card IDs.
+    page.evaluate("""() => document.querySelector('#board').insertAdjacentHTML('beforeend', `
+      <article id="stale-card" class="card" data-card="previous-session-card">
+        <form class="reply" data-card="previous-session-card">
+          <textarea></textarea><button type="submit" class="send">Send</button>
+        </form>
+      </article>`)
+    """)
+    page.locator("#stale-card textarea").fill("hello")
+    page.locator("#stale-card button.send").click()
+    expect(page.locator("#stale-card")).to_have_count(0, timeout=10000)
+    assert not os.path.exists(os.path.join(board.root, "cards", "previous-session-card"))
+
     # "start" launches four gatherers; the source icons spin while they run and fill in when done.
     say(page, "start")
     expect(page.locator("#chief")).to_contain_text("Starting the four gatherers", timeout=30000)

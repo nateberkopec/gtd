@@ -40,6 +40,7 @@ module GTD
         end
 
         def card_partial(card) = erb(:card, layout: false, locals: {card: card})
+        def current_card! = store.card(params['id']) || halt(409, JSON.generate({'error' => 'stale board card'}))
         def command!(command, card: nil)
           store.write_command(command, card: card)
           content_type :json
@@ -101,14 +102,17 @@ module GTD
       end
 
       post '/cards/:id/act' do
+        current_card!
         command!({'type' => 'act', 'button' => params['button'].to_s, 'text' => params['text'].to_s}, card: params['id'])
       end
 
       post '/cards/:id/message' do
+        current_card!
         command!({'type' => 'message', 'text' => params['text'].to_s}, card: params['id'])
       end
 
       post '/cards/:id/abort' do
+        current_card!
         command!({'type' => 'abort'}, card: params['id'])
       end
     end

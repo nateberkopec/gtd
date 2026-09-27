@@ -28,6 +28,11 @@ description = "Set up, verify, and run the GTD board against real Pi and real in
 depends = ["doctor"]
 run = "bin/board"
 
+[tasks."board:resume"]
+description = "Filter and reopen a preserved GTD board session"
+depends = ["doctor"]
+run = "bin/board-resume"
+
 [tasks."board:demo"]
 description = "Run the GTD board with the fake scripted backend"
 run = "bin/board --demo"

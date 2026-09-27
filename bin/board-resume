@@ -1,0 +1,76 @@
+#!/usr/bin/env fish
+# Select and reopen a preserved GTD board session.
+set repo_dir (cd (dirname (status --current-filename))/..; pwd)
+set sessions_dir "$repo_dir/tmp/board-sessions"
+set print_root false
+set requested ""
+
+for arg in $argv
+    switch $arg
+        case --print-root
+            set print_root true
+        case '-*'
+            gum log --level error "Unknown option: $arg"
+            exit 2
+        case '*'
+            if test -n "$requested"
+                gum log --level error "Pass at most one session ID."
+                exit 2
+            end
+            set requested $arg
+    end
+end
+
+set rows
+if test -d "$sessions_dir"
+    for dir in (command ls -dt "$sessions_dir"/* 2>/dev/null)
+        test -d "$dir"; or continue
+        set counts 0 0 0 0 0
+        for card in "$dir"/cards/*/card.json
+            test -f "$card"; or continue
+            set state (string match -r --groups-only '"state"\s*:\s*"([^"]+)"' (string collect <$card))
+            switch $state
+                case gathered; set counts[1] (math $counts[1] + 1)
+                case needs_me; set counts[2] (math $counts[2] + 1)
+                case working; set counts[3] (math $counts[3] + 1)
+                case done; set counts[4] (math $counts[4] + 1)
+                case stuck; set counts[5] (math $counts[5] + 1)
+            end
+        end
+        set activity $dir
+        test -f "$dir/events.jsonl"; and set activity "$dir/events.jsonl"
+        set updated (stat -f '%Sm' -t '%Y-%m-%d %H:%M' "$activity")
+        set rows $rows (printf '%s\t%s\tneeds %d | working %d | gathered %d | done %d | stuck %d' \
+            (basename "$dir") $updated $counts[2] $counts[3] $counts[1] $counts[4] $counts[5])
+    end
+end
+
+if test (count $rows) -eq 0
+    gum log --level error "No preserved board sessions found in $sessions_dir"
+    exit 1
+end
+
+if test -n "$requested"
+    for row in $rows
+        if test (string split \t $row)[1] = "$requested"
+            set selected $row
+            break
+        end
+    end
+    if not set -q selected
+        gum log --level error "No preserved board session named $requested"
+        exit 1
+    end
+else
+    set selected (printf '%s\n' $rows | gum filter --height 15 --header 'Resume a GTD board session' --placeholder 'Filter by date, ID, or card state...')
+    test $status -eq 0; or exit 0
+    test -n "$selected"; or exit 0
+end
+
+set session_id (string split \t $selected)[1]
+set -x GTD_BOARD_ROOT "$sessions_dir/$session_id"
+if test $print_root = true
+    echo $GTD_BOARD_ROOT
+    exit 0
+end
+exec "$repo_dir/bin/board"
