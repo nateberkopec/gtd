@@ -32,8 +32,20 @@ module GTD
         trap('INT') { @stopping = true }
         tick until @stopping
       ensure
-        @running.each_value { |job| job.process.stop }
+        stop_agents
         write_pool
+      end
+
+      def stop_agents
+        processes = @running.values.filter_map(&:process)
+        processes << @chief.process if @chief&.process
+        processes.uniq.each do |process|
+          process.stop
+        rescue StandardError => e
+          log "agent shutdown failed: #{e.class}: #{e.message}"
+        end
+        @running.clear
+        @chief = nil
       end
 
       def tick

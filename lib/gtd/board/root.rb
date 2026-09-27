@@ -7,7 +7,7 @@ module GTD
   module Board
     class Error < StandardError; end
 
-    # Filesystem layout under the board root (default tmp/board):
+    # Filesystem layout under a board root (the launcher creates one per invocation):
     #   cards/<id>/card.json, attachments/, session/, commands/
     #   jobs/<name>/session/           gatherer, audit, and finisher sessions
     #   commands/*.json                board-level commands from the web app

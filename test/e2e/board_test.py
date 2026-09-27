@@ -2,6 +2,7 @@
 
 Run with bin/board-e2e (mise run board:e2e). Plain asserts, no pytest.
 """
+import json
 import os
 import shutil
 import socket
@@ -60,6 +61,18 @@ class Board:
 
     def url(self, path):
         return f"http://127.0.0.1:{self.port}{path}"
+
+    def wait_for_audit(self, name, timeout=30):
+        deadline = time.time() + timeout
+        path = os.path.join(self.root, "board.json")
+        while time.time() < deadline:
+            try:
+                if name in json.load(open(path)).get("audits", []):
+                    return
+            except (FileNotFoundError, json.JSONDecodeError):
+                pass
+            time.sleep(0.1)
+        raise AssertionError(f"audit {name} was not recorded")
 
     def stop(self):
         for proc in (self.web, self.daemon):
@@ -211,6 +224,7 @@ def run(page, board):
     expect(page.locator("#chief")).to_contain_text("Running the deduplication audit", timeout=30000)
     expect(step(page, "Dedup audit")).to_have_attribute("data-status", "in_progress", timeout=15000)
     expect(card_by_title(page, "Evaluation suite")).to_be_visible(timeout=60000)
+    board.wait_for_audit("audit-dedup")
     say(page, "run the audits")
     expect(page.locator("#chief")).to_contain_text("Resolve the dedup cards first", timeout=30000)
     card_by_title(page, "Evaluation suite").locator('button.act[data-button="Merge as proposed"]').click()
