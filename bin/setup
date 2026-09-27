@@ -240,7 +240,7 @@ end
 
 gum style --border normal --padding "1" "Next steps"
 set -l next_steps \
-    '- Authenticate the Executor MCP configured in `.mcp.json`' \
+    '- Authenticate the globally configured Executor MCP' \
     '- Run `mise exec -- tools/gtd-calendar sync`'
 if test -n "$link_note"
     set next_steps $next_steps "$link_note"
