@@ -45,7 +45,6 @@ module DemoData
   ].freeze
 
   PROJECTS = "6CrfvJ93J9JXHHGC #Life\n  6CrfvJ92vwPQc7Mq #Other Life Actions\n6CrfvJ92rHF335Fc #Inbox\n6hCP52PXCG3Qvq9j #SG&A\n6hW2g6gCFRJX8gr8 #Threadpilot\n6hCP52jfwv5j9Fmm #Puma\n".freeze
-  LABELS = "2152680884 computer\n1074225023 home\n1074225024 errand\n1074225029 anywhere\n2154456717 quick\n2148122803 evening\n2155426241 high_energy\n".freeze
 end
 
 FakePi.scenario do |run|
@@ -162,11 +161,7 @@ FakePi.scenario do |run|
     run.say('Email captured: 6 cards from 7 messages.')
 
   when 'gatherer-todoist'
-    run.bash('gtd-action projects > "$GTD_BOARD_ROOT/snapshot/projects.txt"', '', delay: 0.9)
-    File.write(File.join(run.root.snapshot_dir, 'projects.txt'), DemoData::PROJECTS)
-    run.bash('gtd-action labels > "$GTD_BOARD_ROOT/snapshot/labels.txt"', '', delay: 0.6)
-    File.write(File.join(run.root.snapshot_dir, 'labels.txt'), DemoData::LABELS)
-    run.bash('gtd-action inbox', DemoData::TODOIST.map { |t| "#{t[:id]} [P4] #{t[:content]}\n  Project: 6CrfvJ92rHF335Fc \"Inbox\"; Parent: none" }.join("\n"), delay: 1.3)
+    run.todoist('Fetch every active task in the Inbox project with descriptions, comments, attachment metadata, and parent context.', DemoData::TODOIST.map { |t| "#{t[:id]} [P4] #{t[:content]}\n  Project: 6CrfvJ92rHF335Fc \"Inbox\"; Parent: none" }.join("\n"), delay: 1.3)
     DemoData::TODOIST.each do |task|
       links = [{label: 'Todoist', url: "https://todoist.com/showTask?id=#{task[:id]}"}]
       links << {label: 'Whisper memo', url: task[:memo]} if task[:memo]
@@ -174,7 +169,7 @@ FakePi.scenario do |run|
                       sources: [{kind: 'todoist', key: "todoist:#{task[:id]}", display: task[:content], links: links}],
                       capture: {text: task[:transcription] ? 'Whisper capture; transcription attached.' : 'Captured in Todoist inbox with no description.', transcription: task[:transcription]})
     end
-    run.say('Todoist inbox captured: 3 cards. Snapshot written.')
+    run.say('Todoist inbox captured: 3 cards.')
 
   when 'gatherer-tickler'
     run.bash('gtd-reminders due', "5D539281-EF85-400D-A78E-AFD687B34889\tReminders\t0\tnone\t2026-09-22T20:30:00.000Z\tI have to take the garbage out", delay: 0.9)
@@ -223,8 +218,8 @@ FakePi.scenario do |run|
             run.bash('tools/gtd-calendar events --calendar "Calendar" --from 2026-09-30 --to 2026-10-01', '[{"summary": "Toyota inspection/maintenance appointment", "start": "2026-09-30T14:50:00+09:00", "end": "2026-09-30T15:30:00+09:00"}]', delay: 1.2)
           end
           if choice =~ /next action/i
-            run.bash('tools/gtd-action add "Sign in to Jotform to preserve the account\'s form data" --project "Other Life Actions" --labels computer --priority normal --deadline 2026-10-17', "6hc7pGc352fppmvq Sign in to Jotform to preserve the account's form data\nhttps://todoist.com/showTask?id=6hc7pGc352fppmvq", delay: 1.4)
-            run.bash('tools/gtd-action show --id 6hc7pGc352fppmvq', "ID: 6hc7pGc352fppmvq\nPriority: P3\nDeadline: 2026-10-17\nLabels: computer", delay: 0.8)
+            run.todoist('Create "Sign in to Jotform to preserve the account\'s form data" in Other Life Actions with label computer, priority p3, and deadline 2026-10-17.', "6hc7pGc352fppmvq Sign in to Jotform to preserve the account's form data\nhttps://todoist.com/showTask?id=6hc7pGc352fppmvq", delay: 1.4)
+            run.todoist('Fetch task 6hc7pGc352fppmvq and return its priority, deadline, and labels.', "ID: 6hc7pGc352fppmvq\nPriority: P3\nDeadline: 2026-10-17\nLabels: computer", delay: 0.8)
           end
           run.bash("tools/gtd-email #{verb} #{id} --folder \"#{folder}\"", "Message(s) successfully moved from #{folder} to #{verb == 'blackhole' ? '+SaneBlackHole' : 'Archive'}!", delay: 0.9)
           run.bash("tools/gtd-email list --folder \"#{folder}\"", '| ID | SUBJECT |', delay: 0.6)
@@ -240,26 +235,26 @@ FakePi.scenario do |run|
         when 'todoist'
           id = source['key'].split(':')[1]
           if choice =~ /delete|trash/i
-            run.bash("tools/gtd-action delete --id #{id}", "https://todoist.com/showTask?id=#{id}", delay: 1.0)
+            run.todoist("Delete task #{id} after confirming it has no active descendants.", "https://todoist.com/showTask?id=#{id}", delay: 1.0)
             {key: source['key'], result: 'deleted', detail: 'kept 6hWvr3rJrjQ3Gphq'}
           elsif choice =~ /someday/i
             run.bash('osascript .agents/skills/process-inbox/scripts/create-note.applescript "Adopt Pstack" "#somedaymaybe"', 'Adopt Pstack', delay: 1.1)
-            run.bash("tools/gtd-action complete --id #{id}", "https://todoist.com/showTask?id=#{id}", delay: 0.8)
+            run.todoist("Complete task #{id}.", "https://todoist.com/showTask?id=#{id}", delay: 0.8)
             {key: source['key'], result: 'someday/maybe', detail: 'Apple Note "Adopt Pstack" created; capture completed'}
           else
-            run.bash("tools/gtd-action modify --id #{id} --text \"Withdraw ¥20,000 from the ATM and put it back in the money bag\" --project \"Other Life Actions\" --labels errand --priority normal", "https://todoist.com/showTask?id=#{id}", delay: 1.2)
-            run.bash("tools/gtd-action show --id #{id}", "ID: #{id}\nContent: Withdraw ¥20,000 from the ATM and put it back in the money bag\nProject: 6CrfvJ92vwPQc7Mq\nPriority: P3\nLabels: errand", delay: 0.7)
+            run.todoist("Update task #{id} in place: content \"Withdraw ¥20,000 from the ATM and put it back in the money bag\", project Other Life Actions, labels errand, priority p3.", "https://todoist.com/showTask?id=#{id}", delay: 1.2)
+            run.todoist("Fetch task #{id} and return its content, project, priority, and labels.", "ID: #{id}\nContent: Withdraw ¥20,000 from the ATM and put it back in the money bag\nProject: 6CrfvJ92vwPQc7Mq\nPriority: P3\nLabels: errand", delay: 0.7)
             {key: source['key'], result: 'clarified in place', detail: 'Other Life Actions, errand, P3'}
           end
         when 'tickler'
           id = source['key'].split(':')[1]
           if choice =~ /next action/i
-            run.bash('tools/gtd-action add "Take out the garbage" --project "Other Life Actions" --labels home,quick --priority high', "6hc7pGqFJFPJXGxq Take out the garbage\nhttps://todoist.com/showTask?id=6hc7pGqFJFPJXGxq", delay: 1.0)
+            run.todoist('Create "Take out the garbage" in Other Life Actions with labels home and quick and priority p2.', "6hc7pGqFJFPJXGxq Take out the garbage\nhttps://todoist.com/showTask?id=6hc7pGqFJFPJXGxq", delay: 1.0)
           end
           run.bash("tools/gtd-reminders complete #{id}", "[1] [x] I have to take the garbage out [Reminders]", delay: 0.8)
           {key: source['key'], result: 'completed', detail: choice =~ /next action/i ? 'Task 6hc7pGqFJFPJXGxq created (P2, home, quick)' : ''}
         else
-          run.bash("tools/gtd-action add \"#{run.card.title}\" --project \"Other Life Actions\" --priority normal", "6hc7pXXX #{run.card.title}", delay: 1.0)
+          run.todoist("Create \"#{run.card.title}\" in Other Life Actions with priority p3.", "6hc7pXXX #{run.card.title}", delay: 1.0)
           {key: source['key'], result: choice =~ /trash/i ? 'dropped' : 'next action created', detail: ''}
         end
       end
@@ -276,14 +271,14 @@ FakePi.scenario do |run|
                 else
                   {summary: "Noted: \"#{text}\". Revised proposal: #{plan[:summary]}", buttons: plan[:buttons]}
                 end
-      run.bash('tools/gtd-action projects | head -5', DemoData::PROJECTS.lines.first(5).join, delay: 0.7)
+      run.todoist('Fetch active Todoist projects.', DemoData::PROJECTS.lines.first(5).join, delay: 0.7)
       run.card_update(summary: revised[:summary], buttons: revised[:buttons].map { |l, p| {label: l, prompt: p} }, awaiting_answer: false, state: 'needs_me')
     else
       # Proposal. One card demonstrates the nudge: it ends its turn without handing back.
       run.bash('cat USER_CONTEXT.md', '# User Context ...', delay: 0.5)
       case run.card.sources.first['kind']
       when 'email' then run.bash("tools/gtd-email read #{key.split(':')[2]} --folder \"#{key.split(':')[1]}\" --brief", 'From: ... (already captured)', delay: 0.9)
-      when 'todoist' then run.bash("tools/gtd-action task-comments --id #{key.split(':')[1]}", '(no comments)', delay: 0.9)
+      when 'todoist' then run.todoist("Fetch comments for task #{key.split(':')[1]}.", '(no comments)', delay: 0.9)
       when 'filesystem' then run.tool('read', {'path' => key.delete_prefix('file:')}, 'Read image file [image/png]', delay: 0.9)
       end
       if key == 'email:INBOX:121331'
@@ -299,13 +294,13 @@ FakePi.scenario do |run|
   when 'audit-dedup'
     if run.chose
       id = run.card_id
-      run.bash('tools/gtd-action modify --id 6hCP52r97Hw4fQV7 --text "Draft an outline of what the agent-model evaluation suite for Speedshop and my own work would measure and include" --labels ai,computer,thinking', 'https://todoist.com/showTask?id=6hCP52r97Hw4fQV7', delay: 1.2)
-      run.bash('tools/gtd-action delete --id 6hVVGFwfG5R7fRP6', 'https://todoist.com/showTask?id=6hVVGFwfG5R7fRP6', delay: 0.9)
+      run.todoist('Update task 6hCP52r97Hw4fQV7 in place with the broadened evaluation-suite wording and labels ai, computer, and thinking.', 'https://todoist.com/showTask?id=6hCP52r97Hw4fQV7', delay: 1.2)
+      run.todoist('Delete task 6hVVGFwfG5R7fRP6 after confirming it has no active descendants.', 'https://todoist.com/showTask?id=6hVVGFwfG5R7fRP6', delay: 0.9)
       run.card_update({outcomes: [{key: 'dedup:6hCP52r97Hw4fQV7', result: 'kept and broadened'}, {key: 'dedup:6hVVGFwfG5R7fRP6', result: 'deleted'}], state: 'done'}, id: id)
     else
-      run.bash('tools/gtd-action list', "6hCP52r97Hw4fQV7 [P3] Draft outline of what the Speedshop eval suite would measure and include\n6hVVGFwfG5R7fRP6 [P3] Research and propose an agent-model evaluation suite for my own work\n... 70 tasks", delay: 2.0)
-      run.bash('tools/gtd-action task-comments --id 6hCP52r97Hw4fQV7', '(no comments)', delay: 0.8)
-      run.bash('tools/gtd-action task-comments --id 6hVVGFwfG5R7fRP6', '(no comments)', delay: 0.8)
+      run.todoist('Fetch the complete active-task inventory.', "6hCP52r97Hw4fQV7 [P3] Draft outline of what the Speedshop eval suite would measure and include\n6hVVGFwfG5R7fRP6 [P3] Research and propose an agent-model evaluation suite for my own work\n... 70 tasks", delay: 2.0)
+      run.todoist('Fetch comments and active descendants for task 6hCP52r97Hw4fQV7.', '(no comments or descendants)', delay: 0.8)
+      run.todoist('Fetch comments and active descendants for task 6hVVGFwfG5R7fRP6.', '(no comments or descendants)', delay: 0.8)
       run.card_create(title: 'Evaluation suite: two tasks, one outcome',
                       sources: [{kind: 'audit', key: 'dedup:6hCP52r97Hw4fQV7', display: 'Draft outline of what the Speedshop eval suite would measure and include', links: [{label: 'Todoist', url: 'https://todoist.com/showTask?id=6hCP52r97Hw4fQV7'}]},
                                 {kind: 'audit', key: 'dedup:6hVVGFwfG5R7fRP6', display: 'Research and propose an agent-model evaluation suite for my own work', links: [{label: 'Todoist', url: 'https://todoist.com/showTask?id=6hVVGFwfG5R7fRP6'}]}],
@@ -318,13 +313,13 @@ FakePi.scenario do |run|
   when 'audit-priority'
     if run.chose
       id = run.card_id
-      run.bash('tools/gtd-action modify --id 6hCP53R8mwC38xhW --priority high', 'https://todoist.com/showTask?id=6hCP53R8mwC38xhW', delay: 1.0)
-      run.bash('tools/gtd-action show --id 6hCP53R8mwC38xhW', "ID: 6hCP53R8mwC38xhW\nPriority: P2", delay: 0.6)
+      run.todoist('Set task 6hCP53R8mwC38xhW priority to p2.', 'https://todoist.com/showTask?id=6hCP53R8mwC38xhW', delay: 1.0)
+      run.todoist('Fetch task 6hCP53R8mwC38xhW and return its priority.', "ID: 6hCP53R8mwC38xhW\nPriority: P2", delay: 0.6)
       run.card_update({outcomes: [{key: 'priority:6hCP53R8mwC38xhW', result: run.chose =~ /keep/i ? 'kept P3' : 'set to P2'}], state: 'done'}, id: id)
     else
-      run.bash("tools/gtd-action list --filter 'p2 & !@priority_audit_snoozed'", '6h76jXFH99xwHfqH [P2] Review Jaci’s app ...', delay: 1.2)
-      run.bash("tools/gtd-action list --filter 'p3 & !@priority_audit_snoozed'", '6hCP53R8mwC38xhW [P3] Review and merge Yuki\'s Puma PR ... 63 tasks', delay: 1.4)
-      run.bash("tools/gtd-action list --filter '!@deadline_audit_snoozed'", '... 80 tasks', delay: 1.0)
+      run.todoist('Fetch active tasks matching p2 & !@priority_audit_snoozed.', '6h76jXFH99xwHfqH [P2] Review Jaci’s app ...', delay: 1.2)
+      run.todoist('Fetch active tasks matching p3 & !@priority_audit_snoozed.', '6hCP53R8mwC38xhW [P3] Review and merge Yuki\'s Puma PR ... 63 tasks', delay: 1.4)
+      run.todoist('Fetch active tasks matching !@deadline_audit_snoozed.', '... 80 tasks', delay: 1.0)
       run.card_create(title: "Review and merge Yuki's Puma PR",
                       sources: [{kind: 'audit', key: 'priority:6hCP53R8mwC38xhW', display: "Review and merge Yuki's Puma PR (P3)", links: [{label: 'Todoist', url: 'https://todoist.com/showTask?id=6hCP53R8mwC38xhW'}]}],
                       summary: 'Currently P3. Yuki is waiting on this review, which is the P2 rule (someone is waiting on me). Propose P3 → P2.',

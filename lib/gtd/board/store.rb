@@ -59,12 +59,6 @@ module GTD
 
       def chief_session_dir = File.join(root.job_dir('chief'), 'session')
 
-      def snapshot
-        Dir.glob(File.join(root.snapshot_dir, '*.{txt,md}')).sort.map do |file|
-          "## #{File.basename(file, '.*')}\n\n#{File.read(file)}"
-        end.join("\n\n")
-      end
-
       # Commands are JSON files the web app writes and the daemon consumes in name order.
       def write_command(command, card: nil)
         dir = card ? File.join(root.card_dir(card), 'commands') : root.commands_dir

@@ -131,7 +131,7 @@ module GTD
         else
           card = store.card(card_id) or raise Error, "no card #{card_id}"
           return if @running.key?(card.id) || @queue.any? { |job| job.key == card.id }
-          enqueue(Job.new(key: card.id, agent: agent, kind: 'propose', prompt: Prompts.propose(card, store.snapshot),
+          enqueue(Job.new(key: card.id, agent: agent, kind: 'propose', prompt: Prompts.propose(card),
                           session_dir: card.session_dir, card_id: card.id))
         end
       end
@@ -205,7 +205,7 @@ module GTD
         store.cards.each do |card|
           next unless card.state == 'gathered' && card.owner['agent'] == 'shepherd'
           next if card.data['proposed_at'] || @running.key?(card.id) || @queue.any? { |job| job.key == card.id }
-          enqueue(Job.new(key: card.id, agent: agents.fetch('shepherd'), kind: 'propose', prompt: Prompts.propose(card, store.snapshot, store.cards),
+          enqueue(Job.new(key: card.id, agent: agents.fetch('shepherd'), kind: 'propose', prompt: Prompts.propose(card, store.cards),
                           session_dir: card.session_dir, card_id: card.id))
           card.data['proposed_at'] = Clock.now
           card.save

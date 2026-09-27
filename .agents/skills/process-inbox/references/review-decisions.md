@@ -38,14 +38,7 @@ Supersedes: none
 
 Choose one unique record identifier for this accepted decision and use the same complete text on both tasks. Record exact current titles and IDs. Name supporting comment IDs or links when relevant. “None stated” records missing information; it is not proof that there is no dependency. Assess whether missing information prevents this particular decision before recording it.
 
-For each affected task, append the accepted record:
-
-```fish
-gtd-action task-comment-add --id TASK_ID --text "ACCEPTED_RECORD_TEXT"
-gtd-action task-comments --id TASK_ID
-```
-
-Verify the returned comment ID, full body and target on each task before reporting the decision remembered. Preserve existing comments and all task fields. This is not permission to change priorities, deadlines, labels, task quality or other commitments. Continue those reviews independently.
+For each affected task, use the `todo` skill to append the complete accepted record as a comment, then read the comments back. Verify the returned comment ID, full body and target on each task before reporting the decision remembered. Preserve existing comments and all task fields. This is not permission to change priorities, deadlines, labels, task quality or other commitments. Continue those reviews independently.
 
 ## Partial Writes and Reconsideration
 

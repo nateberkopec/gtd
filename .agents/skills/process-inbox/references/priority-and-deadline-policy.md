@@ -4,14 +4,14 @@ Read this reference before assigning or reviewing a task's priority, date or dea
 
 ## Priority Is Independent of Deadlines
 
-Priorities below are as they appear in the Todoist app. `gtd-action` prints `[P1]`–`[P4]` in those same app terms and takes `--priority` levels, and Todoist filter queries such as `p2` also use app numbers. The raw API runs the other way (API 4 = app P1, API 1 = app P4); the wrapper hides that, so never reason about raw API numbers.
+Priorities below are as they appear in the Todoist app and in Executor's Todoist tools. Todoist filter queries such as `p2` use the same values.
 
-| App | Meaning | `--priority` |
-| --- | --- | --- |
-| P1 | Absolute highest priority. Only when the user explicitly says so; never propose moving something here. | `urgent` |
-| P2 | Someone is waiting on me to finish it, or it loses value the longer it sits undone (teeth cleaning: my teeth are dirty in the meantime). | `high` |
-| P3 | Normal next action. The default. | `normal` |
-| P4 | Blocked or waiting on someone else. Nothing else belongs here. | `waiting` |
+| App/API | Meaning |
+| --- | --- |
+| `p1` | Absolute highest priority. Only when the user explicitly says so; never propose moving something here. |
+| `p2` | Someone is waiting on me to finish it, or it loses value the longer it sits undone (teeth cleaning: my teeth are dirty in the meantime). |
+| `p3` | Normal next action. The default. |
+| `p4` | Blocked or waiting on someone else. Nothing else belongs here. |
 
 A deadline alone never justifies P2. Use P2 only when each day of delay has a cost or loses value. Keep an action P3 when completing it early is no more valuable than completing it at the cutoff.
 
@@ -26,7 +26,7 @@ Todoist dates are not part of this GTD system. Route time-sensitive commitments 
 
 When an action names a future cutoff in its text, verify that Todoist records it as a deadline rather than a date. Flag every dated next action for conversion to a deadline or removal of the date.
 
-Use `gtd-action modify --id ID --deadline YYYY-MM-DD --clear-date` to convert a Todoist date into a deadline, or `--clear-deadline` to remove one.
+Use the `todo` skill to clear the due date and set `deadlineDate` to convert a Todoist date into a deadline, or clear the deadline field to remove one.
 
 ## Review Corrections
 

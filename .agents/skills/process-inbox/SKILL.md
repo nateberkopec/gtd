@@ -16,7 +16,7 @@ At kickoff, show this visible reminder:
 1. **Filesystem inbox** — list the inbox from [USER_CONTEXT.md](../../../USER_CONTEXT.md#important-locations), including hidden entries
 2. **Physical inbox** — ask the user to list papers, notes, or objects
 3. **Email** — INBOX, +SaneLater, and +SaneNews
-4. **Todoist inbox** — `gtd-action inbox`
+4. **Todoist inbox** — use the `todo` skill through Executor
 5. **Final refresh and audits** — Deduplication Audit, then Priority and Deadline Audit
 6. **YNAB budget** — open the existing budget URL only after every other inbox step is finished
 
@@ -25,7 +25,7 @@ Reminders.app is the tickler backend, not an inbox. Due and overdue reminders su
 ## Batch Decision Loop
 
 1. List the current source and group related items internally.
-2. Present a numbered batch of **3–8 items** whenever that many are available. `gtd-action inbox` already prints each task's description, comments, attachment URLs, and attachment transcriptions; read all of it before proposing, and do not call `show` or `task-comments` per item unless the inbox output is truncated or missing something. For each item, include its current name/ID, every link relevant to the capture or its comments, and a concise proposed disposition, such as trash, reference, read/review, someday/maybe, project, calendar, waiting-for, email black hole, or a concrete next action with exact Todoist project/context and any hard deadline. Before proposing Todoist next actions, fetch `gtd-action projects` and assign actions only to leaf projects with no children. Projects with children are containers and never receive actions; this includes `Life`, `Speedshop`, `Fulfillment`, `Growth`, and `Audience`. Name the most appropriate leaf project, such as `Growth Tasks` rather than `Growth`.
+2. Present a numbered batch of **3–8 items** whenever that many are available. Use the `todo` skill to fetch each Todoist inbox task's description, comments, attachment URLs, and attachment transcriptions in batches; read all of it before proposing. For each item, include its current name/ID, every link relevant to the capture or its comments, and a concise proposed disposition, such as trash, reference, read/review, someday/maybe, project, calendar, waiting-for, email black hole, or a concrete next action with exact Todoist project/context and any hard deadline. Before proposing Todoist next actions, fetch projects and assign actions only to leaf projects with no children. Projects with children are containers and never receive actions; this includes `Life`, `Speedshop`, `Fulfillment`, `Growth`, and `Audience`. Name the most appropriate leaf project, such as `Growth Tasks` rather than `Growth`.
 3. End each batch with:
 
    > “Accept this batch (for example, `accept batch`) or give corrections. `next`, `continue`, `done`, `all good`, and `/next` continue without changing these items.”
@@ -53,19 +53,13 @@ Inbox processing is for clarification and organization, not execution or open-en
 
 ### Todoist
 
-```fish
-gtd-action inbox
-```
-
-If the wrapper fails, troubleshoot it rather than bypassing it with direct API calls.
-
-When a capture stays in Todoist, follow Step 7 of `../clarify-item/SKILL.md` to modify it in place and preserve its ID and supporting material. For genuinely new actions, `gtd-action add` defaults to `--priority normal`, ignores a leading `#` and case in `--project`, and suggests close matches when a project name is wrong. Read its error message before retrying.
+Use the `todo` skill and Executor for every Todoist read or mutation. When a capture stays in Todoist, follow Step 7 of `../clarify-item/SKILL.md` to modify it in place and preserve its ID and supporting material. For genuinely new actions, resolve the exact project ID first, default to P3 only after applying the priority policy, and read Executor's error before retrying.
 
 ### Whisper Items
 
 Whisper captures are processed one at a time.
 
-1. `gtd-action inbox` prints the transcription (from the HTML attachment) and the attachment URL under the task. Use that output; fetch `gtd-action task-comments --id ID` only if the transcription is missing.
+1. Fetch the transcription from the task's HTML attachment comment and retain the attachment URL. Use batched comment reads; fetch an individual task's comments only if the transcription is missing.
 2. Show the full transcription and the “Share this memo” URL, then ask only the clarification needed for that item.
 3. Preserve the full-transcription URL in whichever task, project, someday/maybe item, or reference destination receives the capture.
 
@@ -181,27 +175,11 @@ Say that the budget is open for the user’s review, then finish this inbox-proc
 
 ## Mutation Safety
 
-Follow the review authorization and reconfirmation policy in `../../../AGENTS.md`. Project deletion must include the exact verified name:
-
-```fish
-gtd-action project-delete --id PROJECT_ID --expect-name "Exact Project Name"
-```
-
-Task deletion refuses unacknowledged active descendants and lists their IDs, titles, and parents. Include the parent and every descendant in the proposed deletion scope and count all of them against the bulk-deletion threshold. Preserve the parent if its children should survive; never substitute completion or delete/recreate children to bypass the guard. Only after the full cascade is approved, pass its exact descendant IDs:
-
-```fish
-gtd-action delete --id PARENT_ID --expect-descendants "CHILD_ID,GRANDCHILD_ID"
-```
-
-A changed descendant set requires a fresh proposal and confirmation, not an automatic retry with the new IDs.
+Follow the review authorization and reconfirmation policy in `../../../AGENTS.md` and the destructive-operation rules in the `todo` skill. Before deleting a project, verify its exact current name. Before deleting a task, inspect all active descendants; include the parent and every descendant in the proposed deletion scope and count all of them against the bulk-deletion threshold. Preserve the parent if its children should survive; never substitute completion or delete/recreate children to bypass the guard. A changed name or descendant set requires a fresh proposal and confirmation, not an automatic retry.
 
 ## Deduplication Audit
 
-Run once at the end of inbox processing, after the final refresh and before the Priority and Deadline Audit. This is an end-of-inbox pass, not a pre-create gate.
-
-```fish
-gtd-action list
-```
+Run once at the end of inbox processing, after the final refresh and before the Priority and Deadline Audit. This is an end-of-inbox pass, not a pre-create gate. Use the `todo` skill to fetch the complete active-task inventory.
 
 1. Read every active task title and identify exact or semantic duplicates with the same entity and outcome, including differently worded commitments, repeat notifications, ticklers, and superseded versions. Reuse current inventory when unchanged.
 2. Before proposing a duplicate correction or recording/reconsidering a separate-commitments decision, read [Review Decisions in Todoist](references/review-decisions.md). Fetch candidate and related task comments to discover earlier decisions, including in fresh sessions. Reuse only valid records under that reference; keep all persistent decision state in Todoist comments.
@@ -221,7 +199,7 @@ Refresh Todoist, email, surfaced reminders, and the filesystem inbox. Process ne
 
 ## Tools Used
 
-- `gtd-action inbox/list/add/modify/complete/delete`
+- `todo` skill through Executor - Todoist reads and mutations
 - `gtd-email list/read --brief/archive/blackhole/delete/move`
 - `gtd-read-review add`
 - `gtd-reminders due/overdue/complete/edit/delete`

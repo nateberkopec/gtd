@@ -10,7 +10,7 @@ class GTD::Board::PromptsTest < Minitest::Test
     body = 'BODY_MARKER: preserve the account before deletion'
     card = Card.new('card-1', {'id' => 'card-1', 'capture' => {'text' => body}})
 
-    prompt = GTD::Board::Prompts.propose(card, '')
+    prompt = GTD::Board::Prompts.propose(card)
     task = GTD::Board::Prompts::PROPOSAL_TASK.strip
 
     assert_equal 2, prompt.scan(task).size

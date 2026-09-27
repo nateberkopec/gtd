@@ -32,7 +32,6 @@ module GTD
       def cards_dir = File.join(path, 'cards')
       def jobs_dir = File.join(path, 'jobs')
       def commands_dir = File.join(path, 'commands')
-      def snapshot_dir = File.join(path, 'snapshot')
       def previews_dir = File.join(path, 'previews')
       def events_file = File.join(path, 'events.jsonl')
       def pool_file = File.join(path, 'pool.json')
@@ -41,13 +40,13 @@ module GTD
       def job_dir(name) = File.join(jobs_dir, name)
 
       def prepare
-        [path, cards_dir, jobs_dir, commands_dir, snapshot_dir, previews_dir].each { |dir| FileUtils.mkdir_p(dir) }
+        [path, cards_dir, jobs_dir, commands_dir, previews_dir].each { |dir| FileUtils.mkdir_p(dir) }
         FileUtils.touch(events_file)
         self
       end
 
       def wipe
-        FileUtils.rm_rf([cards_dir, jobs_dir, snapshot_dir, previews_dir, board_file])
+        FileUtils.rm_rf([cards_dir, jobs_dir, previews_dir, board_file])
         File.write(events_file, '')
         prepare
       end

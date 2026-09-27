@@ -7,13 +7,7 @@ description: Suggest and assign context tags to actions based on where/how they 
 
 ## 1. Read Available Contexts
 
-Fetch Todoist labels unless current results are already available:
-
-```fish
-gtd-action labels
-```
-
-Use actual available labels rather than assuming generic GTD contexts exist.
+Use the `todo` skill to fetch Todoist labels unless current results are already available. Use actual available labels rather than assuming generic GTD contexts exist.
 
 ## 2. Propose Contexts
 
@@ -21,20 +15,10 @@ Infer the context from the action and supplied information: required location, t
 
 Ask only when missing information materially changes the choice. For example, if drafting a proposal requires office-only templates, propose the available office context rather than a generic computer context. Do not ask the user to repeat that restriction.
 
-If multiple existing contexts genuinely apply, propose them together. If none fits, propose leaving the action unlabeled (omit `--labels` when creating it) or creating a suitable label; label creation must be part of the authorized change.
+If multiple existing contexts genuinely apply, propose them together. If none fits, propose leaving the action unlabeled or creating a suitable label; label creation must be part of the authorized change.
 
 ## 3. Apply Authorized Labels
 
-Follow the review authorization policy in `../../../AGENTS.md`. On an existing task, `--labels` replaces the label set: preserve unrelated labels and replace only the contexts covered by the accepted proposal.
-
-```fish
-gtd-action modify --id TASK_ID --labels "existing_label,context"
-```
-
-When creating a next action, include the proposed contexts in the same creation operation:
-
-```fish
-gtd-action add "Task description" --project "PROJECT_NAME" --labels context --priority normal
-```
+Follow the review authorization policy in `../../../AGENTS.md`. Use the `todo` skill to update an existing task or create a new one. A label update replaces the label set, so preserve unrelated labels and change only the contexts covered by the accepted proposal. Include proposed contexts in the same operation that creates a next action.
 
 Before assigning task priority, read [Priority and Deadline Policy](../process-inbox/references/priority-and-deadline-policy.md). A context label does not replace the waiting priority or determine the task's destination.

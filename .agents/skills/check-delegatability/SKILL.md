@@ -23,19 +23,9 @@ Include the proposed state and wording in the current batch. Sending the request
 
 ## 3. Record the Authorized Disposition
 
-Follow the review authorization policy in `../../../AGENTS.md`. Read `gtd-action projects` unless current results are already available and choose the appropriate existing leaf project. Follow `../../../AGENTS.md` for Speedshop action storage.
+Follow the review authorization policy in `../../../AGENTS.md`. Use the `todo` skill to read projects unless current results are already available and choose the appropriate existing leaf project. Follow `../../../AGENTS.md` for Speedshop action storage.
 
-Before communication, use `assign-context` to propose the user's action:
-
-```fish
-gtd-action add "Email Maria to ask her to prepare the expense report" --project "PROJECT_NAME" --labels CONTEXT --priority normal
-```
-
-After communication, create the waiting-for entry, or update the existing delegation action when that transition is requested or accepted:
-
-```fish
-gtd-action add "Waiting: Maria to prepare the expense report" --project "PROJECT_NAME" --priority waiting
-```
+Before communication, use `assign-context` and the `todo` skill to create the user's action, such as `Email Maria to ask her to prepare the expense report`, with the accepted project, contexts, and normal priority. After communication, create `Waiting: Maria to prepare the expense report` at waiting priority, or update the existing delegation action when that transition is requested or accepted.
 
 A waiting-for entry tracks a dependency rather than an executable action, so it can be created without context labels.
 
@@ -43,11 +33,7 @@ For an existing task, preserve supporting material and unrelated labels rather t
 
 ## 4. Handle Timing
 
-Before assigning priority or timing to a delegation action or waiting-for entry, read [Priority and Deadline Policy](../process-inbox/references/priority-and-deadline-policy.md). For example, after a request with an agreed September 25, 2026 cutoff has been communicated:
-
-```fish
-gtd-action add "Waiting: Maria to prepare the expense report" --project "PROJECT_NAME" --priority waiting --deadline 2026-09-25
-```
+Before assigning priority or timing to a delegation action or waiting-for entry, read [Priority and Deadline Policy](../process-inbox/references/priority-and-deadline-policy.md). For example, after a request with an agreed September 25, 2026 cutoff has been communicated, create the waiting-for task with waiting priority and deadline `2026-09-25`.
 
 If the user wants a future follow-up, use `../tickler/SKILL.md` to propose a separate Reminders tickler. Use an already supplied follow-up date; ask only if a requested tickler is missing its date. Do not require a follow-up date for every delegation.
 

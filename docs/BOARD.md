@@ -45,7 +45,7 @@ Try things with model turns first. Move a step to deterministic code only after 
 
 - Definitions in `.pi/agents/<type>.md`: markdown with YAML frontmatter, same convention as `~/.pi/agent/agents/reviewer.md`, extended with `model` and `thinking`. The daemon maps fields to `pi` flags. Same model everywhere to begin with, changed in one place.
 - Types: `gatherer-filesystem`, `gatherer-email` (all three folders), `gatherer-todoist`, `gatherer-tickler`, `shepherd`, `audit-dedup`, `audit-priority`, `finisher`.
-- Every agent runs as `pi --mode rpc` with cwd set to this repo, so the existing skills load. The shepherd reuses clarify-item, assign-context, check-delegatability, filesystem-reference, and the priority policy verbatim, plus a short shepherd prompt and a projects-and-labels snapshot from the gatherer. The process-inbox skill stays untouched for terminal use.
+- Every agent runs as `pi --mode rpc` with cwd set to this repo, so the existing skills load. The shepherd reuses todo, clarify-item, assign-context, check-delegatability, filesystem-reference, and the priority policy verbatim, plus a short shepherd prompt. Todoist reads and mutations go through Executor.
 - One Pi session per card, session file in the card directory. The process is killed at hand-back and respawned on the same session when you click, so context persists across clicks. Audit cards are owned by the audit session; on click the daemon respawns the owner.
 - Pool: max 10 running Pi processes. Clicked cards get slots before cards awaiting a proposal, FIFO within each. A card waiting on you has no process.
 

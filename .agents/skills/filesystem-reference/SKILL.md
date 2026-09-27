@@ -96,6 +96,6 @@ After acceptance, move them and report their destinations without asking again.
 ## Tools Used
 
 - Direct filesystem access (list, read, move, delete via `trash`)
-- `gtd-action add` (if an item becomes actionable)
+- `todo` skill through Executor (if an item becomes actionable)
 - `gtd-read-review add` (for read/review URLs)
 - `osascript` with the note scripts and policy in `../process-inbox/SKILL.md` (if a non-file reference note is needed)

@@ -11,7 +11,7 @@ Use the capture and existing context to propose:
 
 - **Name:** A concise outcome or verb phrase.
 - **Outcome:** A specific, verifiable end state.
-- **Parent:** The appropriate existing parent from `gtd-action projects`; reuse current results when available. For this GTD workflow, choose a parent; the top-level Speedshop project cannot be the parent. Follow `../../../AGENTS.md` for Speedshop action storage.
+- **Parent:** Use the `todo` skill to find the appropriate existing parent; reuse current results when available. For this GTD workflow, choose a parent; the top-level Speedshop project cannot be the parent. Follow `../../../AGENTS.md` for Speedshop action storage.
 - **First next action:** An available, concrete action meeting the Next-Action Quality standard in `../clarify-item/SKILL.md`.
 - **Context and priority:** Use `assign-context`; before assigning priority or timing, read [Priority and Deadline Policy](../process-inbox/references/priority-and-deadline-policy.md).
 - **Supporting material:** Preserve supplied links and relevant notes.
@@ -32,29 +32,9 @@ Use this proposal only when the capture supports it and the parent and context e
 
 ## 3. Create the Authorized Project and Action
 
-Create the project only after the complete proposal is authorized:
+After the complete proposal is authorized, use the `todo` skill to create the project under the accepted parent and add an `Outcome: [clear outcome]` project comment. Use the returned project ID for subsequent operations.
 
-```fish
-gtd-action project-add --name "[Project Name]" --parent-id PARENT_ID
-```
-
-Use the returned project ID to record the outcome:
-
-```fish
-gtd-action project-comment-add --id PROJECT_ID --text "Outcome: [clear outcome]"
-```
-
-If the capture is an existing Todoist task, turn that same task into the accepted first next action. Follow Step 7 of `../clarify-item/SKILL.md` to preserve its ID, comments, and supporting material, changing only accepted fields:
-
-```fish
-gtd-action modify --id CAPTURE_ID --text "First action description" --project "[Project Name]"
-```
-
-For a capture not already in Todoist, create the first action:
-
-```fish
-gtd-action add "First action description" --project "[Project Name]" --labels context --priority normal
-```
+If the capture is an existing Todoist task, turn that same task into the accepted first next action. Follow Step 7 of `../clarify-item/SKILL.md` to preserve its ID, comments, and supporting material, changing only accepted fields. For a capture not already in Todoist, create the first action in the new project with the accepted contexts and priority.
 
 Link existing supporting documents or add accepted project comments. For additional reference material, follow `../filesystem-reference/SKILL.md`; for non-file reference notes, read the [Apple Notes instructions](../process-inbox/SKILL.md#apple-notes-somedaymaybe-blog-post-ideas-and-reference) and use their task-specific AppleScripts.
 

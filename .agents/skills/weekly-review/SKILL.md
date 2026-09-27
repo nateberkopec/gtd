@@ -85,43 +85,30 @@ Remind the user to consider each action:
 - Does a real deadline or calendar commitment need recording?
 - Is it truly blocked or waiting on someone?
 
-The user can review and edit the full list in Todoist. Independently, inspect every active Todoist task against the Next-Action Quality standard in `../clarify-item/SKILL.md`:
-
-```fish
-gtd-action list
-gtd-action projects
-```
+The user can review and edit the full list in Todoist. Independently, use the `todo` skill to fetch all active tasks and projects and inspect every task against the Next-Action Quality standard in `../clarify-item/SKILL.md`.
 
 Include all projects and priorities, Speedshop, subtasks, and waiting-for items. The Life-only project review in section 2.2 does not limit this task-quality review. Review existing Speedshop tasks here without migrating or duplicating them into client notes; follow `../../../AGENTS.md` for newly captured Speedshop actions.
 
-Read descriptions, comments, and relevant project context before flagging a failure. The list output contains task summaries; use `gtd-action show --id ID`, `gtd-action task-comments --id ID`, and `gtd-action project-comments --id PROJECT_ID` for supporting context when it is not already available. Check parent tasks when a subtask's meaning or availability depends on them.
+Read descriptions, comments, and relevant project context through the `todo` skill before flagging a failure. Batch supporting-context reads where practical. Check parent tasks when a subtask's meaning or availability depends on them.
 
 Present only quality problems in numbered batches: task ID and text, the substantive failure, and either an evidence-supported rewrite or a targeted clarification question. Assess waiting-for entries as dependencies, including whether a delegation request was actually communicated. Do not rewrite good tasks merely for style. Report the number checked and carry decisions forward so each task receives one quality assessment rather than repeated interviews.
 
 Also inspect these anomaly queues, one queue at a time. Reuse the quality review's findings and decisions for overlapping tasks:
 
-1. **Overdue** — run `gtd-action overdue` to find legacy overdue Todoist dates. Also check dedicated deadlines in the full task inventory, since this queue filters dates. Before proposing corrections, read [Priority and Deadline Policy](../process-inbox/references/priority-and-deadline-policy.md), including its dimension-specific audit snoozes. Propose correction of missed deadlines, conversion of genuine cutoffs to deadlines, or removal of unsupported dates.
+1. **Overdue** — use the `todo` skill to query tasks with legacy overdue Todoist dates. Also check dedicated deadlines in the full task inventory, since Todoist's overdue filter covers due dates. Before proposing corrections, read [Priority and Deadline Policy](../process-inbox/references/priority-and-deadline-policy.md), including its dimension-specific audit snoozes. Propose correction of missed deadlines, conversion of genuine cutoffs to deadlines, or removal of unsupported dates.
 2. **Duplicates** — follow the Deduplication Audit in `../process-inbox/SKILL.md`. Before proposing corrections or remembering/reconsidering a separate-commitments decision, read [Review Decisions in Todoist](../process-inbox/references/review-decisions.md) and discover records in candidate and related task comments. Reuse end-of-inbox findings only while their evidence remains current; fresh sessions must fetch the comments again. Include near-duplicates from the quality review and all affected descendants in any proposed deletion.
 3. **False waiting items** — use the waiting-for findings from the quality review. Propose corrections when evidence shows no dependency; ask when the communication or blocking state is unknown.
-4. **Stale/dusty** — run `gtd-action dusty` (undated tasks created more than 90 days ago). Propose keeping active, tickling for later, or deleting; ask when commitment is unclear. Staleness alone never justifies P2. A kept task changes priority only if it meets the same criteria as any other task.
+4. **Stale/dusty** — from the active inventory, select tasks with no due date that were created more than 90 days ago. Propose keeping active, tickling for later, or deleting; ask when commitment is unclear. Staleness alone never justifies P2. A kept task changes priority only if it meets the same criteria as any other task.
 
 Before assigning or reviewing priority, timing or snoozes, read [Priority and Deadline Policy](../process-inbox/references/priority-and-deadline-policy.md). When running the full priority/deadline audit, follow [Priority and Deadline Audit](../process-inbox/references/priority-and-deadline-audit.md). Reuse Phase 1 findings while their evidence remains current. The stale check uses the Todoist creation date, includes subtasks, and runs every weekly review. Keep review decision-only; execute work only through an explicit `/two-minutes` override.
 
 ### 2.2 Review Projects
 
-```
-gtd-action projects
-```
-
-Inventory all active projects under **Life**, including empty ones. Keep this project review Life-only; the task-quality review above still covers all tasks.
+Use the `todo` skill to inventory all active projects under **Life**, including empty ones. Keep this project review Life-only; the task-quality review above still covers all tasks.
 
 Distinguish committed **outcome projects** from organizational containers, general action buckets such as `Other Life Actions`, and reference/choice lists. Scan the latter for classification, but do not count them as outcome projects. An empty project is not evidence that its commitment is finished.
 
-For each outcome project, read its recorded outcome from project comments and relevant support unless already available:
-
-```fish
-gtd-action project-comments --id PROJECT_ID
-```
+For each outcome project, read its recorded outcome from project comments and relevant support through the `todo` skill unless already available.
 
 Compare that outcome with the current available next action, reusing section 2.1's findings:
 - **Active with an available next action:** Keep; no repeated clarification needed.
@@ -130,22 +117,13 @@ Compare that outcome with the current available next action, reusing section 2.1
 - **Completed:** Confirm the outcome is achieved, then propose archiving.
 - **Stalled or no longer committed:** Propose a next action, someday/maybe, archive, or deletion as appropriate; apply only the accepted disposition.
 
-After an archive proposal is accepted, archive that exact project and read it back:
-
-```fish
-gtd-action project-archive --id PROJECT_ID
-gtd-action project-show --id PROJECT_ID
-```
-
-Verify `Archived: true` before reporting the project archived. If the write or verification fails, report the result without repeating the mutation. For an explicitly requested restoration, use `project-unarchive` and verify `Archived: false`.
+After an archive proposal is accepted, use the `todo` skill to archive that exact project and read it back. Verify its archived state before reporting success. If the write or verification fails, report the result without repeating the mutation. For an explicitly requested restoration, unarchive it and verify the active state.
 
 Report outcome projects reviewed separately from containers and lists scanned. Clarify only new or unresolved issues.
 
 ### 2.3 Review Waiting For
 
-```
-gtd-action waiting
-```
+Use the `todo` skill to fetch active P4 tasks.
 
 > "Let's check what you're waiting for from others."
 
@@ -240,11 +218,7 @@ For each note or selected idea within it:
 
 ### 3.2 Billionaire Review
 
-Refresh the full active-task inventory:
-
-```fish
-gtd-action list
-```
+Refresh the full active-task inventory through the `todo` skill.
 
 Assess every task using the `billionaire` skill's buy-back criteria: time and attention removed, suitability for a specialist or service, delegation overhead, residual user work, and risk. Present exactly the five strongest candidates, ranked, with the task ID and text, what to pay for, why it is a strong candidate, and what the user would still need to do. This is a candidate review, not researched provider mode: do not research providers, change tasks, make purchases, or contact anyone unless the user requests it.
 
@@ -284,7 +258,7 @@ At the end, summarize:
 
 ## Tools Used
 
-- `gtd-action inbox/overdue/duplicates/waiting/dusty/projects` - Todoist queues
+- `todo` skill through Executor - Todoist queues and mutations
 - `gtd-email list` - Email inbox
 - `gtd-calendar past/list` - Calendar review
 - `osascript` with `scripts/recent-notes.applescript`, `scripts/somedaymaybe-notes.applescript`, and `scripts/read-note.applescript` - Notes review

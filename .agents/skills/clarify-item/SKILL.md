@@ -109,30 +109,13 @@ Inbox processing remains decision-only. If doing or researching the action will 
 
 ### Step 7: Select the Todoist Project and Context
 
-Before proposing or adding the next action, fetch existing projects and available context labels unless current results are already available:
-
-```
-gtd-action projects
-gtd-action labels
-```
-
-The wrapper can capture an unclarified item in Inbox without a project or labels. For a clarified next action, choose its project and propose contexts before creating it; tool defaults do not replace these decisions.
+Before proposing or adding the next action, use the `todo` skill to fetch existing projects and available context labels unless current results are already available. An unclarified capture may remain in Inbox without a project or labels. For a clarified next action, choose its project and propose contexts before creating it; tool defaults do not replace these decisions.
 
 Propose the most appropriate exact existing leaf project; projects with children are containers and do not receive actions. Use the assign-context skill to propose available contexts as part of the same disposition.
 
-For an existing Todoist capture that remains in Todoist, modify its existing ID rather than deleting/completing it and creating a replacement:
+For an existing Todoist capture that remains in Todoist, use the `todo` skill to update its existing ID rather than deleting or completing it and creating a replacement. Preserve its comments, attachments, links, and every field outside the accepted change. Label changes replace the entire label set, so retain unrelated labels. Add new supporting material as a task comment when appropriate. Verify the same task ID after the update.
 
-```fish
-gtd-action modify --id TASK_ID --text "Clarified action" --project "PROJECT_NAME"
-```
-
-Preserve its comments, attachments, links, and every field outside the accepted change. `--labels` and `--description` replace their entire values: read the current values and retain unrelated labels and supporting material when updating them. Add new supporting notes with `gtd-action task-comment-add` when appropriate. Verify the same task ID after the update.
-
-Use `add` only for a new action that is not already a Todoist task:
-
-```fish
-gtd-action add "Action description" --project "PROJECT_NAME" --labels CONTEXT --priority normal
-```
+Create a task only for a new action that is not already a Todoist task.
 
 For an accepted move to another store, verify the destination and preserved supporting material before disposing of the original capture.
 
@@ -153,14 +136,10 @@ After clarifying, the item should be routed to one of:
 
 After checking projects and labels, propose: `Complete the React Summit registration form at reactsummit.com` in `Other Life Actions`, context `computer`, priority P3, deadline `2026-09-25`. The deadline alone does not justify P2. Include this in the inbox batch without asking the user to repeat the supplied details.
 
-After acceptance:
-
-```fish
-gtd-action add "Complete the React Summit registration form at reactsummit.com" --project "Other Life Actions" --deadline 2026-09-25 --labels computer --priority normal
-```
+After acceptance, use the `todo` skill to create that task with project `Other Life Actions`, label `computer`, priority `p3`, and deadline `2026-09-25`.
 
 ## Tools Used
 
-- `gtd-action add/modify/task-comment-add` - Create new tasks or clarify existing tasks without replacing them
+- `todo` - Read and mutate Todoist through Executor
 - `gtd-calendar add` - Add calendar events
 - `osascript` with the note scripts and policy in `../process-inbox/SKILL.md` - Add reference/someday-maybe notes

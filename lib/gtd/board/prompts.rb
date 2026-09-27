@@ -3,7 +3,7 @@ require 'json'
 module GTD
   module Board
     # The first user message each job receives. Agent behaviour lives in .pi/agents/*.md; these
-    # only carry the per-run facts: the card, the snapshot, and what the user just did.
+    # only carry the per-run facts: the card and what the user just did.
     module Prompts
       module_function
 
@@ -33,13 +33,13 @@ module GTD
         Decision labels: Trash, Reference, Someday/Maybe, Read/Review, Next action, Project, Calendar, Waiting-for, Tickler, or Already done. Email may instead use Archive or Blackhole; Todoist may use Complete. Choose only labels that fit, put the recommendation first, and describe the exact operation in each button prompt.
       TEXT
 
-      def propose(card, snapshot, others = [])
+      def propose(card, others = [])
         <<~PROMPT
           #{PROPOSAL_TASK}
           Capture to analyze:
           #{JSON.pretty_generate(card.to_h)}
 
-          #{board_context(card, others)}#{snapshot.empty? ? '' : "Current Todoist projects and labels:\n\n#{snapshot}\n"}
+          #{board_context(card, others)}
           I'm repeating the task and decision labels for clarity:
           #{PROPOSAL_TASK}
           Read anything you need (the source email, the file, the task's comments) but change nothing. Then call card_update with a summary, buttons (the suggested action first), awaiting_answer when you need an answer before proposing, and state "needs_me".
