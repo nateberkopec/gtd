@@ -16,6 +16,7 @@ for arg in $argv
 end
 
 set -x GTD_BOARD_PORT $port
+set -x GTD_BOARD_BUNDLE "$repo_dir/bin/with-clean-bundle"
 if test $mode = demo
     set -x GTD_BOARD_ROOT "$repo_dir/tmp/board-demo"
     set -x GTD_BOARD_PI "$repo_dir/test/support/fake_pi"
@@ -29,7 +30,7 @@ gum style --border normal --padding "0 1" --border-foreground 4 "GTD Board ($mod
 # It resumes the board on boot rather than wiping it.
 fish -c '
     while true
-        bundle exec tools/gtd-board daemon 2>&1 | sed -u "s/^/[daemon] /"
+        "$GTD_BOARD_BUNDLE" bundle exec tools/gtd-board daemon 2>&1 | sed -u "s/^/[daemon] /"
         gum style --foreground 3 "[daemon] exited; restarting in 2s"
         sleep 2
     end
@@ -43,5 +44,5 @@ function stop_all --on-signal INT --on-signal TERM
     exit 0
 end
 
-bundle exec puma -C config/puma.rb config.ru
+"$GTD_BOARD_BUNDLE" bundle exec puma -C config/puma.rb config.ru
 stop_all

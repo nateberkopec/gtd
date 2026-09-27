@@ -1,0 +1,7 @@
+#!/usr/bin/env fish
+
+for name in (set --names | string match -r '^BUNDLE_.*') RUBYOPT RUBYLIB
+    set --erase $name
+end
+
+exec $argv

@@ -1,4 +1,7 @@
 #!/usr/bin/env fish
+set repo_dir (cd (dirname (status --current-filename))/..; pwd)
+cd $repo_dir
+
 set failures 0
 function fail
     echo "FAIL: $argv"
@@ -9,5 +12,6 @@ for spec in 'ruby 4.0.6'
     type -q $parts[1] || begin; fail "install $parts[1] with mise install"; continue; end
     string match -q "*$parts[2]*" ($parts[1] --version 2>&1) || fail "$parts[1] must match pinned version $parts[2]"
 end
+"$repo_dir/bin/with-clean-bundle" bundle check >/dev/null; or fail 'run bin/setup to install Ruby dependencies'
 test $failures -eq 0; and echo 'GTD doctor passed.'
 exit $failures

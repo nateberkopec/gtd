@@ -1,6 +1,7 @@
 #!/usr/bin/env fish
 
 set repo_dir (cd (dirname (status --current-filename))/..; pwd)
+cd $repo_dir
 
 if not type -q brew
     echo "Homebrew is required. Install it from https://brew.sh/ and re-run."
@@ -20,6 +21,7 @@ if not type -q mise
     exit 1
 end
 gum spin --title "Installing mise tools..." -- mise install --cd "$repo_dir"
+gum spin --title "Installing Ruby dependencies..." -- "$repo_dir/bin/with-clean-bundle" bundle install
 
 set -l link_note ""
 set -l link_script "$repo_dir/bin/link-skills"
