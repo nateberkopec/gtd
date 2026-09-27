@@ -18,3 +18,8 @@ jobs:
         run: sudo apt-get update && sudo apt-get install -y fish
       - if: runner.os == 'Linux'
         run: fish test/check-fish-syntax.fish && fish test/check-bin-lengths.fish
+      - if: runner.os == 'Linux'
+        run: |
+          pipx install playwright==1.62.0
+          playwright install --with-deps chromium
+          "$(pipx environment --value PIPX_LOCAL_VENVS)/playwright/bin/python" test/e2e/board_test.py

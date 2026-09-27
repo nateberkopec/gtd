@@ -15,6 +15,7 @@ import urllib.request
 from playwright.sync_api import expect, sync_playwright
 
 REPO = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
+CLEAN_BUNDLE = os.path.join(REPO, "bin", "with-clean-bundle")
 HEADED = "--headed" in sys.argv
 
 
@@ -48,9 +49,9 @@ class Board:
             GTD_BOARD_PORT=str(self.port),
             GTD_BOARD_WORKERS="1",
         )
-        self.daemon = subprocess.Popen(["bundle", "exec", "tools/gtd-board", "daemon"], cwd=REPO, env=self.env,
+        self.daemon = subprocess.Popen([CLEAN_BUNDLE, "bundle", "exec", "tools/gtd-board", "daemon"], cwd=REPO, env=self.env,
                                        stdout=open(os.path.join(self.root, "daemon.log"), "w"), stderr=subprocess.STDOUT)
-        self.web = subprocess.Popen(["bundle", "exec", "puma", "-C", "config/puma.rb", "config.ru"], cwd=REPO, env=self.env,
+        self.web = subprocess.Popen([CLEAN_BUNDLE, "bundle", "exec", "puma", "-C", "config/puma.rb", "config.ru"], cwd=REPO, env=self.env,
                                     stdout=open(os.path.join(self.root, "web.log"), "w"), stderr=subprocess.STDOUT)
         try:
             wait_http(self.url("/"), timeout=60)

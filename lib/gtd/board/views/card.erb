@@ -44,12 +44,12 @@
     <% if card.error %><p class="error"><%= h card.error %></p><% end %>
     <div class="buttons">
       <% card.buttons.each_with_index do |button, index| %>
-        <button type="button" class="act<%= index.zero? ? ' suggested' : '' %>" data-button="<%= h button['label'] %>" title="<%= h button['prompt'] %>"><span class="label"><%= h button['label'] %></span><span class="rationale"><%= h button['prompt'].to_s[0, 110] %></span></button>
+        <button type="submit" class="act<%= index.zero? ? ' suggested' : '' %>" form="reply-<%= card.id %>" formaction="/cards/<%= card.id %>/act" formmethod="post" name="button" value="<%= h button['label'] %>" data-button="<%= h button['label'] %>" title="<%= h button['prompt'] %>"><span class="label"><%= h button['label'] %></span><span class="rationale"><%= h button['prompt'].to_s[0, 110] %></span></button>
       <% end %>
     </div>
-    <form class="reply" id="reply-<%= card.id %>" data-card="<%= card.id %>">
-      <textarea id="reply-text-<%= card.id %>" name="text" rows="4" placeholder="Tell the agent something, or add a note to a button click"></textarea>
-      <button type="submit" class="send">Send</button>
+    <form class="reply" id="reply-<%= card.id %>" data-card="<%= card.id %>" action="/cards/<%= card.id %>/message" method="post">
+      <textarea id="reply-text-<%= card.id %>" name="text" rows="4" placeholder="Tell the agent something, or add a note to a choice"></textarea>
+      <button type="submit" class="send">Send message</button>
     </form>
   <% end %>
   <footer>
