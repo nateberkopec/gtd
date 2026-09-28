@@ -7,20 +7,24 @@ description: Process GTD inboxes to zero in decision-focused batches. Present pr
 
 Process every capture by deciding what it means and where it belongs. Keep this workflow fast and decision-only by default.
 
-At kickoff, show this visible reminder:
+## Workflow
 
-> **Inbox processing mode: decide and organize, don't do the work. I’ll show 3–8 items at a time with proposed dispositions. Accept the proposed batch or give corrections; use `/two-minutes` for an explicitly timed exception.**
+1. Collect all items from all inboxes. Do this with parallel sub-agents.
+2. Ask once for a complete inventory of the physical inbox, then process every listed paper, note, or object through the Batch Decision Loop. This can be done while waiting to collect other inboxes for the Batch Decision Loop.
+3. Process all collected items from all inboxes with the Batch Decision Loop until empty.
+4. Refresh and recheck all inboxes. Process anything newly arrived, then repeat the refresh until every inbox remains clear.
+5. Run the Deduplication Audit against the complete active Todoist task inventory and resolve or report every candidate group.
+6. Run the Priority and Deadline Audit and resolve or report every exception.
+7. Report the final source counts, accepted dispositions, verified changes, and unresolved exceptions without implying that accepted next actions were completed.
+8. Open the existing YNAB budget for the user's review, then end this inbox-processing invocation or return to the calling workflow's next step.
 
-## Sources and Order
+## Inbox Sources
 
-1. **Filesystem inbox** — list the inbox from [USER_CONTEXT.md](../../../USER_CONTEXT.md#important-locations), including hidden entries
-2. **Physical inbox** — ask the user to list papers, notes, or objects
-3. **Email** — INBOX, +SaneLater, and +SaneNews
-4. **Todoist inbox** — use the `todo` skill through Executor
-5. **Final refresh and audits** — Deduplication Audit, then Priority and Deadline Audit
-6. **YNAB budget** — open the existing budget URL only after every other inbox step is finished
-
-Reminders.app is the tickler backend, not an inbox. Due and overdue reminders surface tickler items for processing but are not a separate capture inbox.
+- **Filesystem inbox** — every entry, including hidden entries, in the path configured in [USER_CONTEXT.md](../../../USER_CONTEXT.md#important-locations).
+- **Physical inbox** — papers, notes, objects, and other physical captures supplied by the user when asked.
+- **Email inboxes** — the complete contents of Fastmail `Inbox`, `+SaneLater`, and `+SaneNews`.
+- **Todoist inbox** — every active task in the Todoist Inbox, including its description, comments, attachment URLs, and attachment transcriptions.
+- **Surfaced tickler items** — every due or overdue Apple Reminder across all reminder lists. These are a processing source, not a capture inbox.
 
 ## Batch Decision Loop
 
