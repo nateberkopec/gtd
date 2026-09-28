@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>GTD Board</title>
-  <link rel="stylesheet" href="/board.css">
+  <link rel="stylesheet" href="<%= asset_path('board.css') %>">
 </head>
 <body>
   <main id="board" data-events-offset="<%= store.events_size %>">
@@ -17,7 +17,7 @@
     </div>
     <div id="log-body"></div>
   </dialog>
-  <script src="/idiomorph.min.js"></script>
-  <script src="/board.js"></script>
+  <script src="<%= asset_path('idiomorph.min.js') %>"></script>
+  <script src="<%= asset_path('board.js') %>"></script>
 </body>
 </html>

@@ -17,6 +17,7 @@ class BoardWebTest < Minitest::Test
 
         page = app.get('/')
         assert_match %r{<button type="submit" class="act suggested" form="reply-#{card.id}" formaction="/cards/#{card.id}/act" formmethod="post" name="button" value="Archive"}, page.body
+        assert_match %r{<script src="/board\.js\?v=\d+"></script>}, page.body
 
         response = app.post(
           "/cards/#{card.id}/act",

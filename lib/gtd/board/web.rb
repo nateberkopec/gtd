@@ -40,6 +40,10 @@ module GTD
         end
 
         def card_partial(card) = erb(:card, layout: false, locals: {card: card})
+        def asset_path(name)
+          path = File.join(settings.public_folder, name)
+          "/#{name}?v=#{File.mtime(path).to_i}"
+        end
         def current_card! = store.card(params['id']) || halt(409, JSON.generate({'error' => 'stale board card'}))
         def command!(command, card: nil)
           store.write_command(command, card: card)
