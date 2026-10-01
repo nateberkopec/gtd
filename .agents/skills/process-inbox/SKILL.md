@@ -20,7 +20,7 @@ Process every capture by deciding what it means and where it belongs. Keep this 
 
 ## Inbox Sources
 
-- **Filesystem inbox** — every entry, including hidden entries, in the path configured in [USER_CONTEXT.md](../../../USER_CONTEXT.md#important-locations).
+- **Filesystem inbox** — every entry, including hidden entries except `.DS_Store`, in the path configured in [USER_CONTEXT.md](../../../USER_CONTEXT.md#important-locations).
 - **Physical inbox** — papers, notes, objects, and other physical captures supplied by the user when asked.
 - **Email inboxes** — the complete contents of Fastmail `Inbox`, `+SaneLater`, and `+SaneNews`.
 - **Todoist inbox** — every active task in the Todoist Inbox, including its description, comments, attachment URLs, and attachment transcriptions.
@@ -99,7 +99,7 @@ Ask once for a complete list, then include those entries in normal numbered batc
 
 Read the filesystem inbox path in [USER_CONTEXT.md](../../../USER_CONTEXT.md#important-locations), then list that directory with `ls -la`.
 
-Include hidden files and directories as ordinary inbox items, inspecting them under their existing names. Include any useful rename in the proposed disposition and rename only when authorized. If the destination name exists, show the collision and ask for a new name instead of overwriting. The extra-confirmation threshold for deleting more than three items does not apply to renames.
+Treat hidden files and directories as ordinary inbox items, except `.DS_Store`: trash that Finder metadata file on discovery and each refresh without asking, listing it as a capture, counting it, or mentioning it in the report. Inspect all other entries under their existing names. Include any useful rename in the proposed disposition and rename only when authorized. If the destination name exists, show the collision and ask for a new name instead of overwriting. The extra-confirmation threshold for deleting more than three items does not apply to renames.
 
 Open images so the user can see them. Use direct filesystem operations and `trash` only for explicitly accepted deletions.
 
