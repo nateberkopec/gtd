@@ -57,7 +57,7 @@ Try things with model turns first. Move a step to deterministic code only after 
 4. **Execute**: the shepherd carries out the accepted action, verifies the destination write, completes or archives the originating capture last, and hands back `done` with per-source outcomes. Partial application is visible.
 5. **Refresh**: re-runs the gatherers. Late arrivals become new cards.
 6. **Run audits**: enabled only when Gathered and Needs me are empty. Dedup first; the priority audit unlocks when every dedup card is resolved. Audit agents emit cards with proposals attached.
-7. **Finish**: spawns the finisher, which reads the done cards, appends the completion report to `logs/inbox-<date>.md`, opens the YNAB URL, and calls `wipe`.
+7. **Finish**: spawns the finisher, which reads the done cards and appends the completion report to `logs/inbox-<date>.md`. It opens YNAB as a companion and stages a joint transaction review through Executor: uncategorized transactions first, then remaining unapproved transactions. Transaction cards show the agent recommendation separately from YNAB's native suggestion (or disclose that it is unavailable); the MCP payee-history heuristic is labeled separately. Shepherds apply only accepted changes through the per-write approval policy and verify them. The board stays intact while decisions or blockers remain; choose Finish again after working through the cards. The finisher calls `wipe` only when complete refreshed queues and card outcomes show everything resolved or explicitly deferred.
 
 ## UI
 

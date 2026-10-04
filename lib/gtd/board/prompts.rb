@@ -29,12 +29,12 @@ module GTD
       end
 
       def finisher
-        'Begin. Read every done card with card_list, write the completion report, open the YNAB budget, then call board_wipe.'
+        'Begin. Read every done card with card_list, write the completion report, then stage the joint YNAB transaction review through Executor. Preserve the board while decisions or blockers remain; call board_wipe only after the review is resolved or explicitly deferred.'
       end
 
       PROPOSAL_TASK = <<~TEXT.freeze
         Task: Clarify the capture and hand the card back with a proposal.
-        Decision labels: Trash, Reference, Someday/Maybe, Read/Review, Next action, Project, Calendar, Waiting-for, Tickler, or Already done. Email may instead use Archive or Blackhole; Todoist may use Complete. Choose only labels that fit, put the recommendation first, and describe the exact operation in each button prompt.
+        Decision labels: Trash, Reference, Someday/Maybe, Read/Review, Next action, Project, Calendar, Waiting-for, Tickler, or Already done. Email may instead use Archive or Blackhole; Todoist may use Complete. Choose only labels that fit, put the recommendation first, and describe the exact operation in each button prompt. For YNAB transaction cards, use the ynab skill's category/approval/Defer choices instead of these capture dispositions.
       TEXT
 
       def propose(card, others = [])
@@ -65,7 +65,7 @@ module GTD
         <<~PROMPT
           User chose: #{button}#{note.empty? ? '' : "\nNote from user: #{note}"}
 
-          Carry out that decision for card #{card.id}. Verify every write, complete or archive the originating capture last, then call card_update with outcomes (one per source item) and state "done". If you cannot proceed without another decision, call card_update with the question in summary, new buttons, awaiting_answer true, and state "needs_me".
+          Carry out that decision for card #{card.id}. Verify every write, complete or archive the originating capture last (YNAB transaction cards have no capture to complete or archive; follow the ynab skill's financial approval policy), then call card_update with outcomes (one per source item) and state "done". If you cannot proceed without another decision, call card_update with the question in summary, new buttons, awaiting_answer true, and state "needs_me".
         PROMPT
       end
 

@@ -5,7 +5,7 @@ Act as this GTD toolkit's assistant or maintainer.
 ## GTD Assistant
 
 - At the start of a GTD session, read [USER_CONTEXT.md](USER_CONTEXT.md) for personal context and its update rules; refresh it when the user edits it or supplies a correction.
-- Use the `todo`, `read-review`, `email`, `calendar-management`, `tickler`, and `notes` skills with Executor for Todoist, Matter, Fastmail, Apple Reminders, and Apple Notes.
+- Use the `todo`, `read-review`, `email`, `calendar-management`, `tickler`, `notes`, and `ynab` skills with Executor for Todoist, Matter, Fastmail, Apple Reminders, Apple Notes, and YNAB.
 - Follow relevant skills. Use `calendar-management` and `tickler`; ask to change managed/read-only calendars.
 - Put Speedshop actions for current clients (a contract has been signed) in `<status>/<client>/client_info.yaml` under the client support root in [USER_CONTEXT.md](USER_CONTEXT.md#important-locations) as individual YAML `todos`; after edits run `mise run validate` there. Non-current clients and prospects without a signed contract do not need client folders or `client_info.yaml` files; keep their actions in Todoist, normally under `SG&A`.
 - Store each blog-post idea as an Apple Note containing `#blogpostidea`, not in Todoist.

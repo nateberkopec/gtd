@@ -16,7 +16,7 @@ Process every capture by deciding what it means and where it belongs. Keep this 
 5. Run the Deduplication Audit against the complete active Todoist task inventory and resolve or report every candidate group.
 6. Run the Priority and Deadline Audit and resolve or report every exception.
 7. Report the final source counts, accepted dispositions, verified changes, and unresolved exceptions without implying that accepted next actions were completed.
-8. Open the existing YNAB budget for the user's review, then end this inbox-processing invocation or return to the calling workflow's next step.
+8. Open the YNAB budget and follow the `ynab` skill's Joint Transaction Review: compare agent and native YNAB suggestions, categorize all uncategorized transactions together, then review remaining unapproved transactions. Finish only after resolution or explicit deferral, then return to the calling workflow's next step.
 
 ## Inbox Sources
 
@@ -105,13 +105,11 @@ Open images so the user can see them. Use direct filesystem operations and `tras
 
 ### YNAB Budget
 
-Make this the final operation of the entire inbox workflow, after the final refresh, both audits, and completion report. Do not categorize transactions, run a categorization workflow, or wait for categorization. Open the existing budget directly for the user:
+Make this the final interactive operation of the entire inbox workflow, after the final refresh, both audits, and the inbox completion report. Follow the Joint Transaction Review in the `ynab` skill (`../ynab/SKILL.md`). Open the budget as a companion, fetch the complete uncategorized queue, show the agent recommendation and native YNAB suggestion separately, and work through the user's choices in small batches. The MCP payee-history heuristic is not YNAB's native suggestion; label it separately and disclose when the native suggestion is not exposed by the API.
 
-```fish
-open "https://app.ynab.com/08734e5a-d7e9-4e6f-bf3e-45d209d1213f/budget"
-```
+Apply accepted categorization and approval changes through Executor's per-write policy and verify them. Then review the refreshed remaining unapproved transactions together. Do not stop at a read-only snapshot, treat merely opening YNAB as completion, or change transactions without the user's acceptance. Finish when all items are resolved or explicitly deferred; append verified changes, deferrals and blockers to the report. If setup or reads fail, report the review as incomplete.
 
-Say that the budget is open for the user’s review, then finish this inbox-processing invocation without waiting for confirmation. When called from another workflow, such as `weekly-review`, return to its next step; otherwise end the session.
+When called from another workflow, such as `weekly-review`, return to its next step after the joint review is finished; otherwise end the session.
 
 ## Mutation Safety
 
@@ -144,4 +142,5 @@ Refresh Todoist, email, surfaced reminders, and the filesystem inbox. Process ne
 - `read-review` skill through Executor - Matter reads and mutations
 - `tickler` skill through Executor - Apple Reminders reads and mutations
 - `notes` skill through Executor - Apple Notes reads and mutations
+- `ynab` skill through Executor - joint categorization and approval review with per-write approval
 - Direct filesystem access for the inbox in `USER_CONTEXT.md`

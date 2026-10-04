@@ -121,7 +121,7 @@ FakePi.scenario do |run|
     elsif p =~ /\A(finish|done|wrap up)/i
       run.step('Finish', 'in_progress')
       run.launch('finisher')
-      run.say('Finishing: the finisher will write the report, open YNAB, and clear the board.')
+      run.say('Finishing: the finisher will write the report and stage the joint YNAB review; the board clears only when resolved or explicitly deferred.')
     else
       run.tool('card_list', {}, run.cards.map { |c| {id: c.id, state: c.state, title: c.title} }, delay: 0.3)
       counts = run.cards.group_by(&:state).transform_values(&:size)
@@ -337,8 +337,9 @@ FakePi.scenario do |run|
     FileUtils.mkdir_p(logs)
     File.write(File.join(logs, "inbox-#{Date.today}.md"), report.join("\n") + "\n")
     run.tool('write', {'path' => "logs/inbox-#{Date.today}.md"}, "Wrote #{report.size} lines", delay: 0.8)
-    run.bash('open "https://app.ynab.com/08734e5a-d7e9-4e6f-bf3e-45d209d1213f/budget"', '', delay: 0.5)
-    run.say("Completion report written. #{done.size} cards processed. Opening YNAB and wiping the board.")
+    run.tool('mcp', {tool: 'server-1_execute', args: {code: "return await tools.search({query: 'ynab triage_uncategorized triage_unapproved bookkeeping_categorization_suggestions'});"}}, 'Demo YNAB joint review: complete queues; 0 uncategorized; 0 unapproved; no decisions outstanding; no writes.', delay: 0.5)
+    File.open(File.join(logs, "inbox-#{Date.today}.md"), 'a') { |file| file.puts("\nDemo YNAB joint review: complete queues; 0 uncategorized; 0 unapproved; no decisions outstanding; no writes.") }
+    run.say("Completion report written. #{done.size} cards processed. YNAB joint review complete: no transactions outstanding; wiping the board.")
     run.wipe
   end
 end
