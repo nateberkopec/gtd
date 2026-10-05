@@ -168,7 +168,7 @@ Goal: Strategic thinking and possibility review.
 
 Use the `notes` skill through Executor to inventory every active note whose body contains `#somedaymaybe`. Require complete query coverage and use titles and snippets only for navigation.
 
-Review notes in batches of about five. Show **note N of TOTAL** and read each note's complete content by exact ID before asking for dispositions, including every idea in legacy grouped notes. Page long notes without omitting content. If the user explicitly chooses overview or skips a note, honor that choice without changing it. Snippets alone are not the default review.
+Review notes in batches of about five. Show **note N of TOTAL** and read each note's complete content by exact ID before asking for dispositions, including every individual idea in grouped notes. Page long notes without omitting content. If the user explicitly chooses overview or skips a note, honor that choice without changing it. Snippets alone are not the default review.
 
 > "Let's look at your Someday/Maybe list. Any of these ready to become active projects?"
 

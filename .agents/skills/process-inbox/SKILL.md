@@ -69,7 +69,7 @@ Whisper captures are processed one at a time.
 
 ### Apple Notes: Someday/Maybe, Blog Post Ideas, and Reference
 
-Use the `notes` skill through Executor for every Notes read or mutation. Route each someday/maybe item to its own Apple Note with `#somedaymaybe` in the body, and each blog-post idea to its own note with `#blogpostidea`. Preserve capture links and supporting material in the note. Reference notes contain a clear title and the accepted raw text only. Do not create a Todoist project or task for these notes.
+Use the `notes` skill through Executor for every Notes read or mutation. Route someday/maybe items to Apple Notes with `#somedaymaybe` in the body. A note may contain one idea or a loose grouping of related ideas; follow the user's preferred grouping, preserve each idea and its supporting material, and do not split or merge notes automatically. Route each blog-post idea to its own note with `#blogpostidea`. Preserve capture links and supporting material in the note. Reference notes contain a clear title and the accepted raw text only. Do not create a Todoist project or task for these notes.
 
 When appending to an existing note, resolve one exact note ID, read its current content hash, append without replacing the body, and verify the returned ID and visible text. Follow the skill's duplicate-title, revision-conflict, uncertain-write, and deletion rules.
 

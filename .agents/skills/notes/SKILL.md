@@ -24,7 +24,7 @@ Use the Apple Notes app exposed through the globally configured `server-1` MCP. 
 
 ## Create Notes
 
-- Create one Apple Note per someday/maybe item and include `#somedaymaybe` in the body.
+- Someday/maybe notes may contain one idea or a loose grouping of related ideas. Follow the user's preferred grouping and include `#somedaymaybe` in the body. Preserve each idea and its supporting material; do not split or merge notes automatically.
 - Create one Apple Note per blog-post idea and include `#blogpostidea` in the body.
 - Reference notes contain a clear title and the accepted raw text, links, and supporting material. Do not create Todoist work merely because reference material exists.
 - Use `create-note` with separate `title` and plaintext `content` unless formatting was explicitly requested. Put searchable hashtags in `content`; the `tags` argument is returned metadata and does not write visible tags.
