@@ -9,6 +9,7 @@ const STATE_TYPE = "mindsweep-state";
 const WIDGET_KEY = "mindsweep";
 const STATUS_KEY = "mindsweep";
 const INTERVAL_MS = 500;
+const INPUT_CHECK_MS = 50;
 const WINDOW_SIZE = 5;
 
 interface MindsweepState {
@@ -26,6 +27,7 @@ export default function (pi: ExtensionAPI) {
   let state: MindsweepState = freshState();
   let ticker: ReturnType<typeof setInterval> | undefined;
   let requestRender: (() => void) | undefined;
+  let typingPaused = false;
 
   function freshState(): MindsweepState {
     return { active: false, running: false, index: 0, captures: [] };
@@ -43,7 +45,7 @@ export default function (pi: ExtensionAPI) {
 
     const position = Math.min(state.index + 1, triggers.length);
     let activity = "";
-    if (!state.running) activity = state.index === triggers.length - 1 ? " • complete" : " • paused";
+    if (!state.running || typingPaused) activity = " • paused";
     ctx.ui.setStatus(
       STATUS_KEY,
       ctx.ui.theme.fg("accent", `🧠 ${position}/${triggers.length} • ${state.captures.length} captured${activity}`),
@@ -60,9 +62,11 @@ export default function (pi: ExtensionAPI) {
       return truncateToWidth(text, safeWidth);
     });
     const progress = `${Math.min(state.index + 1, triggers.length)} / ${triggers.length}`;
-    let instruction = `${progress} • Type a thought and press Enter • /mindsweep done when finished`;
-    if (!state.running && state.index < triggers.length - 1) {
+    let instruction = `${progress} • Type a thought and press Enter • Finishes automatically`;
+    if (!state.running) {
       instruction = `${progress} • Paused • /mindsweep resume or /mindsweep done`;
+    } else if (typingPaused) {
+      instruction = `${progress} • Paused while typing • Submit or clear input to resume`;
     }
     const border = theme.fg("borderMuted", "─".repeat(safeWidth));
 
@@ -101,18 +105,27 @@ export default function (pi: ExtensionAPI) {
     stopTicker();
     if (!state.active || !state.running) return;
 
+    typingPaused = ctx.ui.getEditorText().length > 0;
+    let nextAdvance = Date.now() + INTERVAL_MS;
+    refresh(ctx);
     ticker = setInterval(() => {
+      const hasText = ctx.ui.getEditorText().length > 0;
+      if (hasText !== typingPaused) {
+        typingPaused = hasText;
+        nextAdvance = Date.now() + INTERVAL_MS;
+        refresh(ctx);
+      }
+      if (typingPaused || Date.now() < nextAdvance) return;
+      nextAdvance = Date.now() + INTERVAL_MS;
+
       if (state.index < triggers.length - 1) {
         state.index += 1;
         if (state.index % 10 === 0) persist();
+        refresh(ctx);
       } else {
-        state.running = false;
-        stopTicker();
-        persist();
-        ctx.ui.notify("All mind-sweep triggers shown. Add any final thoughts, then run /mindsweep done.", "info");
+        pi.sendUserMessage(summary(finish(ctx)));
       }
-      refresh(ctx);
-    }, INTERVAL_MS);
+    }, INPUT_CHECK_MS);
   }
 
   function start(ctx: ExtensionContext): void {
@@ -136,7 +149,6 @@ export default function (pi: ExtensionAPI) {
 
   function resume(ctx: ExtensionContext): void {
     if (!state.active) throw new Error("No mind sweep is active.");
-    if (state.index === triggers.length - 1) throw new Error("All mind-sweep triggers have already been shown.");
     state.running = true;
     persist();
     refresh(ctx);
@@ -149,6 +161,7 @@ export default function (pi: ExtensionAPI) {
     const captures = [...state.captures];
     stopTicker();
     state = freshState();
+    typingPaused = false;
     persist();
     ctx.ui.setWidget(WIDGET_KEY, undefined);
     updateStatus(ctx);
@@ -167,7 +180,7 @@ export default function (pi: ExtensionAPI) {
     description: "Start or control the weekly-review mind-sweep UI above the Pi prompt.",
     promptSnippet: "Start or control the interactive weekly-review mind sweep",
     promptGuidelines: [
-      "Use mindsweep with action start when the weekly review reaches its mind-sweep step; wait for the user's completion message before continuing.",
+      "Use mindsweep with action start when the weekly review reaches its mind-sweep step; wait for the completion message (sent automatically at the end of the list or when the user finishes) before continuing.",
     ],
     parameters: Type.Object({
       action: StringEnum(["start", "status", "pause", "resume", "finish"] as const),
