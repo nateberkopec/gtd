@@ -1,7 +1,7 @@
 ---
 name: chief
 description: "Chief of staff: runs the inbox session from the chat by launching the other agents"
-model: openai-codex/gpt-6-sol
+model: openai/gpt-6-sol
 thinking: low
 tools: launch_agent, set_step, accept_all, card_create, card_list, card_read
 ---

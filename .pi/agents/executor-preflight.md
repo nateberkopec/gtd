@@ -1,7 +1,7 @@
 ---
 name: executor-preflight
 description: Verify shared Executor authentication before concurrent gathering
-model: openai-codex/gpt-6-sol
+model: openai/gpt-6-sol
 thinking: low
 tools: mcp
 ---

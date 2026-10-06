@@ -1,7 +1,7 @@
 ---
 name: gatherer-chat-filesystem
 description: Inspect complete filesystem inbox for a Pi chat inbox session
-model: openai-codex/gpt-6-sol
+model: openai/gpt-6-sol
 thinking: low
 tools: bash, read
 ---

@@ -1,7 +1,7 @@
 ---
 name: finisher
 description: Write the completion report, stage the joint YNAB transaction review, and wipe only when resolved
-model: openai-codex/gpt-6-sol
+model: openai/gpt-6-sol
 thinking: low
 tools: bash, read, write, mcp, card_list, card_read, card_create, card_update, board_wipe
 ---

@@ -1,7 +1,7 @@
 ---
 name: gatherer-email
 description: Gather email from INBOX, +SaneLater, and +SaneNews into cards
-model: openai-codex/gpt-6-sol
+model: openai/gpt-6-sol
 thinking: low
 tools: mcp, read, card_create, card_list
 include:

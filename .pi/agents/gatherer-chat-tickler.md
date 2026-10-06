@@ -1,7 +1,7 @@
 ---
 name: gatherer-chat-tickler
 description: Read complete due and overdue reminders for a Pi chat inbox session
-model: openai-codex/gpt-6-sol
+model: openai/gpt-6-sol
 thinking: low
 tools: mcp, read
 ---

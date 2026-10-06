@@ -1,7 +1,7 @@
 ---
 name: gatherer-chat-email
 description: Read complete email inbox queues for a Pi chat inbox session
-model: openai-codex/gpt-6-sol
+model: openai/gpt-6-sol
 thinking: low
 tools: mcp, read
 ---

@@ -1,7 +1,7 @@
 ---
 name: gatherer-chat-todoist
 description: Read complete Todoist Inbox captures for a Pi chat inbox session
-model: openai-codex/gpt-6-sol
+model: openai/gpt-6-sol
 thinking: low
 tools: mcp, read
 ---
