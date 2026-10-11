@@ -2,4 +2,4 @@
 description: Advance the review without changes
 ---
 
-Show the next item/batch; preserve progress. `/next` never completes, deletes, edits, moves, archives, creates from, or disposes of displayed items.
+Show the next item/batch, take no other action. Advance the review without changes.

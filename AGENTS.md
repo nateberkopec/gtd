@@ -20,12 +20,9 @@ When implementation is requested, make the in-scope local change and run relevan
 
 - Prefer skills/prompts over code; follow `docs/AGENTNATIVE.md`.
 - Keep tools atomic and composable; keep workflow judgment in skills.
-- Update `Brewfile`, `mise.toml`, and `bin/setup` with dependency/config-format changes.
 - Keep secrets out of Git. External-service credentials live in Executor; other configs use `~/.config/*`.
-- Before committing, run `mise run test`.
 
 ## Implementation
 
-- `bin/` and `test/*.fish` use Fish and `gum`.
 - Prefer `trash` for deletion.
-- Skills: `.agents/skills/<name>/SKILL.md` with YAML frontmatter. Commands: `.agents/commands/<name>.md`. Pi extensions: `.pi/extensions/*.ts`.
+- Skills: `.agents/skills/<name>/SKILL.md` with YAML frontmatter. Commands: `.agents/commands/<name>.md`, exposed through `.pi/prompts`. Pi agents: `.pi/agents/<name>.md`. Pi extensions: `.pi/extensions/`.

@@ -1,11 +1,19 @@
 # GTD toolkit
-A macOS-focused GTD toolkit using Todoist, Matter, Fastmail, Apple Reminders, and Apple Notes through Executor.
-## Setup
-Install macOS developer tools, [Homebrew](https://brew.sh), and [mise](https://mise.jdx.dev), then:
-```fish
-gh repo clone nateberkopec/gtd && cd gtd
-bin/setup
-mise run doctor
-```
-Setup installs gum and links skills; doctor verifies the local tools and Executor configuration. Todoist, Matter, Fastmail email/calendar, Apple Reminders, and Apple Notes are accessed through the globally configured `server-1` MCP. Never commit secrets.
-Run all checks with `mise run test`.
+
+Personal GTD workflows for Pi, using Todoist, Matter, Fastmail, Apple Reminders, Apple Notes, and YNAB through Executor.
+
+## Use
+
+Open this repository in Pi with your globally configured `server-1` MCP connection. Start inbox processing or a weekly review, or ask for a specific GTD operation. External-service credentials live in Executor; never commit secrets.
+
+## Layout
+
+- `AGENTS.md` — assistant and maintainer instructions.
+- `USER_CONTEXT.md` — personal context and storage locations.
+- `.agents/skills/` — GTD workflows, service instructions, and supporting references.
+- `.agents/commands/` — prompts, exposed through the `.pi/prompts` symlink.
+- `.pi/agents/` — read-only inbox gatherers.
+- `.pi/extensions/` — interactive mind sweep and two-minute execution timer.
+- `docs/AGENTNATIVE.md` — architecture guidance.
+
+There is no local application, installer, dependency setup, or CI suite.
