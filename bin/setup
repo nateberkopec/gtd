@@ -14,20 +14,8 @@ if not type -q gum
 end
 
 if not type -q mise
-    gum style --foreground 1 "mise is required for the pinned runtime. Install it from https://mise.jdx.dev/ and re-run." >&2
+    gum style --foreground 1 "mise is required for project tasks. Install it from https://mise.jdx.dev/ and re-run." >&2
     exit 1
-end
-
-set missing_tools (mise ls --missing --json --cd "$repo_dir" 2>/dev/null); or begin
-    gum log --level error "Could not inspect mise tools."
-    exit 1
-end
-if test (string trim -- "$missing_tools") != '{}'
-    gum spin --title "Installing mise tools..." -- mise install --cd "$repo_dir"; or exit $status
-end
-
-if not "$repo_dir/bin/with-clean-bundle" bundle check >/dev/null 2>&1
-    gum spin --title "Installing Ruby dependencies..." -- "$repo_dir/bin/with-clean-bundle" bundle install; or exit $status
 end
 
 set link_script "$repo_dir/bin/link-skills"

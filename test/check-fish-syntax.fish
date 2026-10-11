@@ -1,6 +1,6 @@
 #!/usr/bin/env fish
 
-set candidates bin/* tools/* tools/*/* test/*.fish
+set candidates bin/* test/*.fish
 set fish_files
 
 for file in $candidates

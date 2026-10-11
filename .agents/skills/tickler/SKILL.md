@@ -12,7 +12,7 @@ Apple Reminders is the GTD tickler backend. A tickler reminder surfaces on its d
 1. Use `server-1_execute`; never bypass Executor with a local Reminders backend.
 2. Discover the current profile, account, operation path, and signature with `tools.search({ query: "Apple Reminders ..." })`. Use those identifiers in a subsequent execution; do not hardcode profile, account, list, or reminder IDs in repository instructions.
 3. Use `get_default_list` for creation unless the user specifies another list. Use `list_lists` to resolve any named list and to map list IDs during review.
-4. Preserve exact reminder and list IDs for proposals, mutations, and board source keys. Never use a display index.
+4. Preserve exact reminder and list IDs for proposals and mutations. Never use a display index.
 
 ## Create Ticklers
 

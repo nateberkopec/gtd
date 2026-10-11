@@ -42,15 +42,6 @@ After categorization, refresh **all pages** of `triage_unapproved` and review th
 
 Refresh both queues after accepted writes and include newly arrived items. Finish only when every actionable uncategorized and unapproved transaction is resolved or explicitly deferred. Report categorized/approved counts by unique ID, explicit deferrals and reasons, exclusions, and any failures. If rate limits, missing credentials, partial pagination, or errors prevent review, report it as incomplete and preserve the outstanding work rather than declaring the queue clear. Then return to the calling weekly review or end inbox processing.
 
-### GTD Board Delivery
-
-The finisher cannot conduct a long decision dialogue in the chief's chat. Deliver the same joint review as transaction cards:
-
-- On the first Finish pass, collect all actionable uncategorized transactions and create one card per transaction. Use source `kind: "ynab"`, stable key `ynab:<plan_id>:<transaction_id>`, and preserve IDs, current values and suggestion provenance in the capture. The shepherd reads this skill and presents the choices. Do not wipe the board while decisions are outstanding.
-- On a later Finish pass, refresh the category queue, then collect remaining unapproved transactions. Reuse the same stable key for overlaps; reopen an existing done card with `state: "gathered"` and updated capture for a remaining approval decision rather than duplicating it. Preserve earlier verified operations in its capture/outcome detail; do not reset a card whose shepherd is still working. Read existing cards before creating anything. Do not re-propose a card with an explicitly recorded `deferred` outcome in this session. A done card alone is not proof the API transaction is resolved.
-- YNAB cards use category/approval choices, not ordinary GTD trash/reference/next-action dispositions. Show agent/native YNAB suggestions separately and set `awaiting_answer: true` so general Accept all cannot silently accept financial decisions. A clear Defer choice records `result: "deferred"` and its reason without a financial write.
-- Only wipe after fresh inventories show no unresolved, non-deferred transaction, every transaction card is done, and the final report includes verified changes and outstanding deferrals. If setup or verification fails, stop with the board intact and report the blocker.
-
 ## Changes and Approval Policy
 
 Writes are enabled, but **every write has an Executor `always()` approval policy**, including undo and reconciliation. Missing read-only annotations are classified as mutations and also require approval.

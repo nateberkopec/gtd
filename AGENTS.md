@@ -26,8 +26,6 @@ When implementation is requested, make the in-scope local change and run relevan
 
 ## Implementation
 
-- `tools/gtd-board` is a Ruby entry point backed by `lib/gtd/board/`; Todoist, Matter, Fastmail, Apple Reminders, and Apple Notes are provided by Executor. Tests are minitest under `test/`.
 - `bin/` and `test/*.fish` use Fish and `gum`.
 - Prefer `trash` for deletion.
 - Skills: `.agents/skills/<name>/SKILL.md` with YAML frontmatter. Commands: `.agents/commands/<name>.md`. Pi extensions: `.pi/extensions/*.ts`.
-- Board agents: `.pi/agents/<name>.md` (frontmatter `model`, `thinking`, `tools`; body is the appended system prompt). The daemon in `lib/gtd/board/` runs them as `pi --mode rpc`; `test/support/fake_pi` plays `test/support/scenarios/demo.rb` for the demo and `test/e2e/board_test.py`.

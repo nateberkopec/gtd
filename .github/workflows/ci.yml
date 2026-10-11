@@ -11,15 +11,8 @@ jobs:
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
         with: {fetch-depth: 0}
-      - uses: ruby/setup-ruby@95ef2b042f9d7a56d8268cba8559e2842e2ad01b
-        with: {ruby-version: '4.0.6', bundler-cache: true}
-      - run: bundle exec rake test
       - if: runner.os == 'Linux'
         run: sudo apt-get update && sudo apt-get install -y fish
-      - if: runner.os == 'Linux'
-        run: fish test/check-fish-syntax.fish && fish test/check-bin-lengths.fish
-      - if: runner.os == 'Linux'
-        run: |
-          pipx install playwright==1.62.0
-          playwright install --with-deps chromium
-          "$(pipx environment --value PIPX_LOCAL_VENVS)/playwright/bin/python" test/e2e/board_test.py
+      - if: runner.os == 'macOS'
+        run: brew install fish
+      - run: fish test/check-fish-syntax.fish && fish test/check-bin-lengths.fish

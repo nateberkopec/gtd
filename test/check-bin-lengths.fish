@@ -7,8 +7,8 @@ else if set -q MAX_BIN_LINES
     set max_lines $MAX_BIN_LINES
 end
 
-set pattern "tools/gtd-*"
-set files tools/gtd-*
+set pattern "bin/*"
+set files bin/*
 if set -q TOOLS_GLOB
     set pattern $TOOLS_GLOB
     set files $TOOLS_GLOB

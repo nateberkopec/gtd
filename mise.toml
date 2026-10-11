@@ -1,10 +1,5 @@
 [env]
- _.path = ["./tools"]
 _.file = '.env'
-
-[tools]
-"pipx:playwright" = "1.62.0"
-"ruby" = "4.0.6"
 
 [tasks.setup]
 description = "Install local dependencies and link skills"
@@ -16,31 +11,8 @@ depends = ["setup"]
 run = "bin/doctor"
 
 [tasks.test]
-description = "Run the minitest suite and fish checks"
+description = "Run fish checks"
 run = [
-  "bundle exec rake test",
   "fish test/check-fish-syntax.fish",
   "fish test/check-bin-lengths.fish",
 ]
-
-[tasks.board]
-description = "Set up, verify, and run the GTD board against real Pi and real inboxes"
-depends = ["doctor"]
-run = "bin/board"
-
-[tasks."board:resume"]
-description = "Filter and reopen a preserved GTD board session"
-depends = ["doctor"]
-run = "bin/board-resume"
-
-[tasks."board:demo"]
-description = "Run the GTD board with the fake scripted backend"
-run = "bin/board --demo"
-
-[tasks."board:e2e"]
-description = "Run the board end-to-end tests (Playwright, fake pi)"
-run = "bin/board-e2e"
-
-[tasks."board:smoke"]
-description = "One real gatherer-todoist pass and the first shepherd proposal (costs model calls)"
-run = "bundle exec tools/gtd-board smoke"

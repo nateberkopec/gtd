@@ -10,19 +10,7 @@ fnox.toml
 !.pi/agents/
 !.pi/agents/**
 
-# Ruby
-*.gem
-*.rbc
-/.config
-/pkg/
-/test/tmp/
-/test/version_tmp/
 /tmp/
-
-# Local bundle
-.bundle/
-vendor/bundle
-/lib/bundler/man/
 
 # Logs
 *.log

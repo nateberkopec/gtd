@@ -9,7 +9,7 @@ Process every capture by deciding what it means and where it belongs. Keep this 
 
 ## Workflow
 
-1. Collect all items from all inboxes. In a Pi chat session, launch `gatherer-chat-filesystem`, `gatherer-chat-email`, `gatherer-chat-todoist`, and `gatherer-chat-tickler` as parallel background sub-agents (`async: true`; foreground children cannot load the ambient MCP adapter). Their read-only collection rules are in [Portable Inbox Gathering](references/gathering.md); the parent owns proposals and decisions. On the board, the existing `gatherer-*` agents deliver the same captures as cards. Do not launch board gatherers from chat: their card tools exist only in board subprocesses.
+1. Collect all items from all inboxes. In a Pi chat session, launch `gatherer-chat-filesystem`, `gatherer-chat-email`, `gatherer-chat-todoist`, and `gatherer-chat-tickler` as parallel background sub-agents (`async: true`; foreground children cannot load the ambient MCP adapter). Their read-only collection rules are in [Portable Inbox Gathering](references/gathering.md); the parent owns proposals and decisions.
 2. Ask once for a complete inventory of the physical inbox, then process every listed paper, note, or object through the Batch Decision Loop. This can be done while waiting to collect other inboxes for the Batch Decision Loop.
 3. Process all collected items from all inboxes with the Batch Decision Loop until empty.
 4. Refresh and recheck all inboxes. Process anything newly arrived, then repeat the refresh until every inbox remains clear.
