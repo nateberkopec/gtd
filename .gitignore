@@ -1,6 +1,7 @@
 # Environment variables
 .env
 fnox.toml
+/USER_CONTEXT.md
 
 # Pi tool metadata (prompts are a symlink to .agents/commands)
 .pi/*

@@ -134,9 +134,9 @@ After clarifying, the item should be routed to one of:
 
 **New capture, not already in Todoist:** "Register for React Summit at reactsummit.com; early-bird registration closes September 25, 2026."
 
-After checking projects and labels, propose: `Complete the React Summit registration form at reactsummit.com` in `Other Life Actions`, context `computer`, priority P3, deadline `2026-09-25`. The deadline alone does not justify P2. Include this in the inbox batch without asking the user to repeat the supplied details.
+After checking projects and labels, propose: `Complete the React Summit registration form at reactsummit.com` in an appropriate existing leaf project, context `computer`, priority P3, deadline `2026-09-25`. The deadline alone does not justify P2. Include this in the inbox batch without asking the user to repeat the supplied details.
 
-After acceptance, use the `todo` skill to create that task with project `Other Life Actions`, label `computer`, priority `p3`, and deadline `2026-09-25`.
+After acceptance, use the `todo` skill to create that task with the accepted leaf project ID, label `computer`, priority `p3`, and deadline `2026-09-25`.
 
 ## Tools Used
 

@@ -7,14 +7,9 @@ description: Read and edit Fastmail calendars through Executor with safe calenda
 
 Use the Fastmail app exposed through the globally configured `server-1` MCP. All writable calendars belong to the Fastmail account. Reminders.app, not a calendar, is the GTD tickler backend.
 
-## Calendar Map
+## Calendar Permissions
 
-| Calendar | Use |
-|---|---|
-| `Calendar` | Primary Fastmail calendar; default for events |
-| `Schedule` | Timeboxing; read-only unless explicitly requested |
-| `lillianrusing@gmail.com` | Read-only Google subscription; never modify |
-| `Nate (Speedshop)` | Work calendar; confirm before modifying |
+Read exact calendar names, the default writable calendar, confirmation requirements, and read-only subscriptions from `USER_CONTEXT.md`. If permissions or the default are missing, list available calendars and ask before writing. Never modify a read-only subscription.
 
 ## Call Fastmail
 
@@ -32,7 +27,7 @@ Use the Fastmail app exposed through the globally configured `server-1` MCP. All
 
 ## Create Events
 
-1. Default to `Calendar` unless the user specifies otherwise. Ask before writing to `Schedule` or `Nate (Speedshop)`; never write to `lillianrusing@gmail.com`.
+1. Use the configured default calendar unless the user specifies otherwise. Apply the calendar permissions in `USER_CONTEXT.md`; ask before changing managed calendars and never write to read-only subscriptions.
 2. Confirm the calendar, title, timing, timezone, location, description, recurrence, and participants in the proposal.
 3. For timed events, use an ISO local start, an IANA `timeZone`, and an ISO 8601 duration such as `PT40M` or `PT1H`.
 4. For true all-day events, set `isAllDay: true`, use a date-only start, omit timezone, and use a whole-day duration such as `P1D`. A midnight timed event is not an all-day event.

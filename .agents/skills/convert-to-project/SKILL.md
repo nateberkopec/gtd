@@ -11,7 +11,7 @@ Use the capture and existing context to propose:
 
 - **Name:** A concise outcome or verb phrase.
 - **Outcome:** A specific, verifiable end state.
-- **Parent:** Use the `todo` skill to find the appropriate existing parent; reuse current results when available. For this GTD workflow, choose a parent; the top-level Speedshop project cannot be the parent. Follow `../../../AGENTS.md` for Speedshop action storage.
+- **Parent:** Use the `todo` skill to find the appropriate existing parent; reuse current results when available. For this GTD workflow, choose a parent that respects the project-parent restrictions in `USER_CONTEXT.md`. Follow `../../../AGENTS.md` for business action storage.
 - **First next action:** An available, concrete action meeting the Next-Action Quality standard in `../clarify-item/SKILL.md`.
 - **Context and priority:** Use `assign-context`; before assigning priority or timing, read [Priority and Deadline Policy](../process-inbox/references/priority-and-deadline-policy.md).
 - **Supporting material:** Preserve supplied links and relevant notes.
@@ -26,7 +26,7 @@ During inbox processing, include the complete project proposal in the current ba
 
 Example:
 
-> **Summer Portugal trip booked** — Outcome: flights and hotel booked for two weeks in Portugal, with a rough itinerary. Parent: Life. First next action: check the work calendar for available two-week windows. Context: computer. Priority: P3. No deadline.
+> **Summer Portugal trip booked** — Outcome: flights and hotel booked for two weeks in Portugal, with a rough itinerary. Parent: an existing personal-project container. First next action: check the work calendar for available two-week windows. Context: computer. Priority: P3. No deadline.
 
 Use this proposal only when the capture supports it and the parent and context exist; ask about genuinely missing travel requirements rather than inventing them.
 

@@ -10,7 +10,7 @@ Use the `ynab` app on the personal `server-1` Executor, backed by `hs737/mcp-ser
 ## Discover and Read
 
 1. Connect `server-1`, then discover the `ynab` app's selected personal profile and exact tool signatures through Executor. Inputs contain the selected `accountId` and upstream `input`; do not guess signatures.
-2. Start with `overview_available_tools` for orientation. The default plan is `08734e5a-d7e9-4e6f-bf3e-45d209d1213f`; use an explicit different plan only when requested. All canonical monetary amounts are **milliunits: 1000 = $1.00**.
+2. Start with `overview_available_tools` for orientation. Read the default budget ID from `USER_CONTEXT.md` and verify it against available plans. If none is configured, ask the user to select from the available plans; use an explicit different plan only when requested. All canonical monetary amounts are **milliunits: 1000 = $1.00**.
 3. Prefer enriched reads for a question: `overview_month_health`, `triage_uncategorized`, `triage_unapproved`, spending analysis, or `reconcile_preview`. Use exact raw reads when inspecting records before edits. Use compact/category projections and bounded transaction pages; follow returned pagination rather than truncating the inventory.
 4. Observe `requests_remaining` and `requests_used_this_hour`. A range tool still spends one API request per month. Stop at rate limits and report the reopening time; do not retry in a loop.
 5. If no YNAB account is connected, request a browser connection through Executor and give the user its link. Never ask for a token in chat. Report unavailable reads as unavailable, not as an empty queue or a healthy budget.
@@ -21,7 +21,7 @@ Make this the final interactive step after inbox processing and its audits. Stay
 
 ### Open and Collect
 
-1. Open the budget once at the start of the review on the user's machine as a visual companion (`open "https://app.ynab.com/08734e5a-d7e9-4e6f-bf3e-45d209d1213f/budget"`). Use Executor for API reads and approved writes; opening the page alone does not complete this step.
+1. Open the selected budget once at the start of the review on the user's machine as a visual companion, constructing `https://app.ynab.com/<verified-budget-id>/budget` from its verified ID. Use Executor for API reads and approved writes; opening the page alone does not complete this step.
 2. Fetch the available categories and **all pages** of `triage_uncategorized`. Start with its default exclusions: tracking-account transactions and transfers between on-budget accounts cannot take categories. Explain exclusions, and retain budget-to-tracking transfers that genuinely require a category. Inspect split subtransactions; a categorized split parent is not proof all children are resolved.
 3. Fetch payee history or `bookkeeping_categorization_suggestions` once for the inventory, reusing results instead of making one history scan per item. The server's suggestion tool is a payee-history heuristic, **not a native YNAB suggestion**; filter its results to the actionable triage inventory.
 

@@ -23,7 +23,7 @@ Include the proposed state and wording in the current batch. Sending the request
 
 ## 3. Record the Authorized Disposition
 
-Follow the review authorization policy in `../../../AGENTS.md`. Use the `todo` skill to read projects unless current results are already available and choose the appropriate existing leaf project. Follow `../../../AGENTS.md` for Speedshop action storage.
+Follow the review authorization policy in `../../../AGENTS.md`. Use the `todo` skill to read projects unless current results are already available and choose the appropriate existing leaf project. Follow `../../../AGENTS.md` for business action storage.
 
 Before communication, use `assign-context` and the `todo` skill to create the user's action, such as `Email Maria to ask her to prepare the expense report`, with the accepted project, contexts, and normal priority. After communication, create `Waiting: Maria to prepare the expense report` at waiting priority, or update the existing delegation action when that transition is requested or accepted.
 

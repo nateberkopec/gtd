@@ -6,7 +6,7 @@ Source inventory: [macOS SQLite database paths and schemas](https://gist.github.
 
 ## Review window
 
-Review the previous seven calendar days in `Asia/Tokyo`. Cover the whole window even when output requires paging.
+Review the previous seven calendar days in the home timezone configured in `USER_CONTEXT.md`; ask if it is missing. Cover the whole window even when output requires paging.
 
 Use `sqlite3` directly in read-only mode:
 

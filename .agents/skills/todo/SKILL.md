@@ -18,7 +18,7 @@ Use the Todoist app exposed by the configured Executor MCP. Keep workflow judgme
 
 - Fetch projects before assigning or moving an action unless current complete results are already available.
 - Match project and label names case-insensitively after removing a leading `#` or `@`. Require one exact normalized match; ask or report candidates when ambiguous.
-- Assign actions only to leaf projects. Projects with children are containers; this includes `Life`, `Speedshop`, `Fulfillment`, `Growth`, and `Audience`.
+- Assign actions only to leaf projects. Projects with children are containers. Honor any additional container or project-parent restrictions configured in `USER_CONTEXT.md`.
 - Use stable IDs for mutations. Re-fetch a target immediately before a destructive mutation when its identity or scope is not already current.
 
 ## Preserve task state

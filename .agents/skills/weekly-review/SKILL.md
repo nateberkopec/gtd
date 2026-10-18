@@ -34,7 +34,7 @@ Goal: Empty your head and process all accumulated inputs.
 
 ### 1.1 Mind Sweep
 
-Start the mind-sweep UI with the `mindsweep` tool. Triggers scroll above the Pi prompt, and ordinary prompt submissions become captures while the sweep is active. Wait for the user's completion message before continuing.
+Start the mind-sweep UI with the `mindsweep` tool. Triggers scroll above the Pi prompt, and ordinary prompt submissions become captures while the sweep is active. Wait for the user's completion message before continuing. Then cover any additional mind-sweep prompts configured in `USER_CONTEXT.md`.
 
 ### 1.2 Review Recent Notes
 
@@ -81,7 +81,7 @@ Remind the user to consider each action:
 
 The user can review and edit the full list in Todoist. Independently, use the `todo` skill to fetch all active tasks and projects and inspect every task against the Next-Action Quality standard in `../clarify-item/SKILL.md`.
 
-Include all projects and priorities, Speedshop, subtasks, and waiting-for items. The Life-only project review in section 2.2 does not limit this task-quality review. Review existing Speedshop tasks here without migrating or duplicating them into client notes; follow `../../../AGENTS.md` for newly captured Speedshop actions.
+Include all projects and priorities, work and personal domains, subtasks, and waiting-for items. The configured project-review scope in section 2.2 does not limit this task-quality review. Review existing business tasks without migrating or duplicating them into another store; follow `../../../AGENTS.md` and the private business action-storage rules for newly captured actions.
 
 Read descriptions, comments, and relevant project context through the `todo` skill before flagging a failure. Batch supporting-context reads where practical. Check parent tasks when a subtask's meaning or availability depends on them.
 
@@ -98,9 +98,9 @@ Before assigning or reviewing priority, timing or snoozes, read [Priority and De
 
 ### 2.2 Review Projects
 
-Use the `todo` skill to inventory all active projects under **Life**, including empty ones. Keep this project review Life-only; the task-quality review above still covers all tasks.
+Use the `todo` skill to inventory all active projects under the outcome-project review roots configured in `USER_CONTEXT.md`, including empty ones. If no scope is configured, include all active projects. The task-quality review above always covers all tasks.
 
-Distinguish committed **outcome projects** from organizational containers, general action buckets such as `Other Life Actions`, and reference/choice lists. Scan the latter for classification, but do not count them as outcome projects. An empty project is not evidence that its commitment is finished.
+Distinguish committed **outcome projects** from organizational containers, general action buckets, and reference/choice lists. Scan the latter for classification, but do not count them as outcome projects. An empty project is not evidence that its commitment is finished.
 
 For each outcome project, read its recorded outcome from project comments and relevant support through the `todo` skill unless already available.
 
@@ -151,11 +151,7 @@ For each upcoming event:
 
 ### 2.6 Run Week Planner
 
-Tell the user:
-> "Run your week planner in a separate terminal:"
-> `/Users/nateberkopec/Documents/Code.nosync/personal/2026_plan/weekplanner`
-
-Wait for the user to finish; do not run the script for them.
+If a week planner command is configured in `USER_CONTEXT.md`, show that exact command and ask the user to run it in a separate terminal. Wait for the user to finish; do not run it for them. If no command is configured, skip this step.
 
 **Phase 2 Complete:**
 > "Phase 2 complete! Your system is current. Ready for Phase 3?"
@@ -168,7 +164,7 @@ Goal: Strategic thinking and possibility review.
 
 Use the `notes` skill through Executor to inventory every active note whose body contains `#somedaymaybe`. Require complete query coverage and use titles and snippets only for navigation.
 
-Read each note's complete content by exact ID before asking for dispositions; snippets alone are not sufficient. Separate Speedshop/work ideas from personal/Life ideas into distinct review batches, using contents as well as folders to identify the domain. If the domain is unclear, ask rather than guessing. Review about five notes from one domain at a time, with a heading naming the domain and subheadings giving each source note's title and folder so separate notes are not mistaken for one combined note. Present every individual idea as its own bullet line beneath its source note heading. For large notes, use smaller idea batches and identify the continuation. Propose misfiled notes for movement to the appropriate folder; move or create folders only with user authorization and verify the resulting placement. End each line with the source note's short ID, such as `(p830)`, while retaining the exact ID for tool calls. Keep each displayed idea, including its source ID, to 280 characters or fewer; summarize longer ideas without losing their core meaning. Supporting details and links remain in the original note: this display format does not authorize rewriting, splitting, or merging notes. Report note coverage separately from idea lines. If the user explicitly chooses overview or skips a note, honor that choice without changing it.
+Read each note's complete content by exact ID before asking for dispositions; snippets alone are not sufficient. Separate work and personal ideas into distinct review batches using the domains configured in `USER_CONTEXT.md`, using contents as well as folders to identify the domain. If the domain is unclear, ask rather than guessing. Review about five notes from one domain at a time, with a heading naming the domain and subheadings giving each source note's title and folder so separate notes are not mistaken for one combined note. Present every individual idea as its own bullet line beneath its source note heading. For large notes, use smaller idea batches and identify the continuation. Propose misfiled notes for movement to the appropriate folder; move or create folders only with user authorization and verify the resulting placement. End each line with the source note's short ID, such as `(p830)`, while retaining the exact ID for tool calls. Keep each displayed idea, including its source ID, to 280 characters or fewer; summarize longer ideas without losing their core meaning. Supporting details and links remain in the original note: this display format does not authorize rewriting, splitting, or merging notes. Report note coverage separately from idea lines. If the user explicitly chooses overview or skips a note, honor that choice without changing it.
 
 > "Let's look at your Someday/Maybe list. Any of these ready to become active projects?"
 
