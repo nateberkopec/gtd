@@ -66,10 +66,10 @@ Goal: Ensure your system accurately reflects reality.
 
 ### 2.1 Review Next Actions
 
-Open Todoist for the user's self-directed walkthrough:
+Open Todoist on the web for the user's self-directed walkthrough:
 
 ```
-open -a Todoist
+open https://app.todoist.com/app
 ```
 
 Remind the user to consider each action:
