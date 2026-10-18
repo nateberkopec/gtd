@@ -149,9 +149,9 @@ For each upcoming event:
 - Are there conflicts to resolve?
 - Anything to delegate or reschedule?
 
-### 2.6 Run Week Planner
+### 2.6 Apply the Week Schedule
 
-If a week planner command is configured in `USER_CONTEXT.md`, show that exact command and ask the user to run it in a separate terminal. Wait for the user to finish; do not run it for them. If no command is configured, skip this step.
+If a week planner command is configured in `USER_CONTEXT.md`, use `calendar-management` to check its timeboxing calendar for the current Monday–Sunday week. If that week has no events, run the configured command yourself for the current Monday, then verify the week's events now exist. If events already exist, report that the schedule is applied and do not run it. If no command is configured, skip this step.
 
 **Phase 2 Complete:**
 > "Phase 2 complete! Your system is current. Ready for Phase 3?"
