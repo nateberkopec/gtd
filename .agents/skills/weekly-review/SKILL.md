@@ -34,7 +34,7 @@ Goal: Empty your head and process all accumulated inputs.
 
 ### 1.1 Mind Sweep
 
-Start the mind sweep using the local workflow-tool binding in `USER_CONTEXT.md`. Wait for completion before continuing, then cover any additional configured prompts.
+Start the mind sweep using the binding in `user-context/local-tools.md`. Wait for completion before continuing, then cover any additional prompts in `user-context/review.md`.
 
 ### 1.2 Review Recent Notes
 
@@ -94,7 +94,7 @@ Before assigning or reviewing priority, timing or snoozes, read [Priority and De
 
 ### 2.2 Review Projects
 
-Use the `todo` skill to inventory all active projects under the outcome-project review roots configured in `USER_CONTEXT.md`, including empty ones. If no scope is configured, include all active projects. The task-quality review above always covers all tasks.
+Use the `todo` skill to inventory all active projects under the outcome-project review roots configured in `user-context/services/todo.md`, including empty ones. If no scope is configured, include all active projects. The task-quality review above always covers all tasks.
 
 Distinguish committed **outcome projects** from organizational containers, general action buckets, and reference/choice lists. Scan the latter for classification, but do not count them as outcome projects. An empty project is not evidence that its commitment is finished.
 
@@ -147,7 +147,7 @@ For each upcoming event:
 
 ### 2.6 Apply the Week Schedule
 
-If a week planner command is configured in `USER_CONTEXT.md`, use `calendar-management` to check its timeboxing calendar for the current Monday–Sunday week. If that week has no events, run the configured command yourself for the current Monday, then verify the week's events now exist. If events already exist, report that the schedule is applied and do not run it. If no command is configured, skip this step.
+If a week planner command is configured in `user-context/review.md`, use `calendar-management` to check its timeboxing calendar for the current Monday–Sunday week. If that week has no events, run the configured command yourself for the current Monday, then verify the week's events now exist. If events already exist, report that the schedule is applied and do not run it. If no command is configured, skip this step.
 
 **Phase 2 Complete:**
 > "Phase 2 complete! Your system is current. Ready for Phase 3?"
@@ -160,7 +160,7 @@ Goal: Strategic thinking and possibility review.
 
 Use the `notes` skill to inventory every active note whose body contains `#somedaymaybe`. Require complete query coverage and use titles and snippets only for navigation.
 
-Read each note's complete content by exact ID before asking for dispositions; snippets alone are not sufficient. Separate work and personal ideas into distinct review batches using the domains configured in `USER_CONTEXT.md`, using contents as well as folders to identify the domain. If the domain is unclear, ask rather than guessing. Review about five notes from one domain at a time, with a heading naming the domain and subheadings giving each source note's title and folder so separate notes are not mistaken for one combined note. Present every individual idea as its own bullet line beneath its source note heading. For large notes, use smaller idea batches and identify the continuation. Propose misfiled notes for movement to the appropriate folder; move or create folders only with user authorization and verify the resulting placement. End each line with an unambiguous short source ID while retaining the exact ID for service operations. Keep each displayed idea, including its source ID, to 280 characters or fewer; summarize longer ideas without losing their core meaning. Supporting details and links remain in the original note: this display format does not authorize rewriting, splitting, or merging notes. Report note coverage separately from idea lines. If the user explicitly chooses overview or skips a note, honor that choice without changing it. When full text is requested, present it in manageable pages.
+Read each note's complete content by exact ID before asking for dispositions; snippets alone are not sufficient. Separate work and personal ideas into distinct review batches using the domains configured in `user-context/services/todo.md`, using contents as well as folders to identify the domain. If the domain is unclear, ask rather than guessing. Review about five notes from one domain at a time, with a heading naming the domain and subheadings giving each source note's title and folder so separate notes are not mistaken for one combined note. Present every individual idea as its own bullet line beneath its source note heading. For large notes, use smaller idea batches and identify the continuation. Propose misfiled notes for movement to the appropriate folder; move or create folders only with user authorization and verify the resulting placement. End each line with an unambiguous short source ID while retaining the exact ID for service operations. Keep each displayed idea, including its source ID, to 280 characters or fewer; summarize longer ideas without losing their core meaning. Supporting details and links remain in the original note: this display format does not authorize rewriting, splitting, or merging notes. Report note coverage separately from idea lines. If the user explicitly chooses overview or skips a note, honor that choice without changing it. When full text is requested, present it in manageable pages.
 
 > "Let's look at your Someday/Maybe list. Any of these ready to become active projects?"
 

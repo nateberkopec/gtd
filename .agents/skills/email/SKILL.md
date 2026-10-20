@@ -7,7 +7,7 @@ description: Use the configured Email service to read and manage messages, threa
 
 ## Resolve the Service
 
-Read the Email service binding in `USER_CONTEXT.md`. Follow [Service Conventions](../../../docs/SERVICES.md) for discovery, missing capabilities, approval, and verification. Workflow judgment belongs to the calling skill.
+Read the Email service binding in `user-context/services/email.md`. Read shared access instructions in `user-context/access.md` first. Follow [Service Conventions](../../../docs/SERVICES.md) for discovery, missing capabilities, approval, and verification. Workflow judgment belongs to the calling skill.
 
 ## Read Mail
 

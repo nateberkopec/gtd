@@ -1,6 +1,6 @@
 # Priority and Deadline Policy
 
-Read before assigning or reviewing priority, timing, routing, or audit snoozes. The procedure is in [Priority and Deadline Audit](priority-and-deadline-audit.md). The Todo service binding in `USER_CONTEXT.md` maps these meanings to provider values and fields.
+Read before assigning or reviewing priority, timing, routing, or audit snoozes. The procedure is in [Priority and Deadline Audit](priority-and-deadline-audit.md). The Todo service binding in `user-context/services/todo.md` maps these meanings to provider values and fields.
 
 ## Priority Is Independent of Deadlines
 

@@ -7,13 +7,13 @@ description: Use the configured Todo service to manage tasks, projects, contexts
 
 ## Resolve the Service
 
-Read the Todo service binding in `USER_CONTEXT.md` before access. Follow [Service Conventions](../../../docs/SERVICES.md) for discovery, missing capabilities, approval, and verification. Use the binding's priority mapping and query semantics; do not infer them from another provider.
+Read the Todo service binding in `user-context/services/todo.md` before access. Read shared access instructions in `user-context/access.md` first. Follow [Service Conventions](../../../docs/SERVICES.md) for discovery, missing capabilities, approval, and verification. Use the binding's priority mapping and query semantics; do not infer them from another provider.
 
 ## Resolve Targets
 
 - Fetch projects before assigning or moving an action unless complete current results are available.
 - Match project and context names case-insensitively after removing a leading `#` or `@`. Require one exact normalized match; ask or report candidates when ambiguous.
-- Honor configured project restrictions and business action-storage exceptions in `USER_CONTEXT.md`. If a workflow routes an action elsewhere, do not create a duplicate here or migrate existing tasks merely because a destination is configured.
+- Honor project restrictions in the binding and destination exceptions in `user-context/business-actions.md`. If a workflow routes an action elsewhere, do not create a duplicate here or migrate existing tasks merely because a destination is configured.
 - Use stable IDs for mutations. Re-fetch a target immediately before a destructive mutation when its identity or scope is not current.
 
 ## Preserve Task State

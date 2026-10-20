@@ -1,27 +1,28 @@
 # GTD toolkit
 
-Personal GTD workflows for Pi, with service providers and access routes configured in the ignored local `USER_CONTEXT.md`.
+Personal GTD workflows for Pi, with private settings and service bindings in `user-context/`.
 
 ## Use
 
-Copy `USER_CONTEXT.example.md` to the ignored local `USER_CONTEXT.md` and configure the service bindings, timezone, storage locations, calendar permissions, and settings needed by your workflows. Discover and verify the configured providers' capabilities before use; no provider is selected by the template.
+Read [User Context](user-context/README.md). Create the private files needed for your workflow from their matching `.example.md` templates and configure confirmed settings. Examples do not select active providers. Credentials remain in connector secure storage, never in Git.
 
-Open this repository in Pi with the MCP connections specified by your bindings. Start inbox processing or a weekly review, or ask for a specific operation. Keep credentials in connector secure storage; never commit secrets or personal configuration.
+Open this repository in Pi with the MCP connections specified by your bindings. Start inbox processing or a weekly review, or ask for a specific operation.
+
+Mind-sweep triggers live in private `user-context/mindsweep-personal.md` and `user-context/mindsweep-professional.md`, loaded in that order. Create both from their matching templates before starting a sweep. Missing configuration is reported; the extension never silently uses examples. Files are re-read on each new sweep.
 
 ## Skill Convention
 
-**Service skills** (`todo`, `email`, `calendar-management`, `notes`, `tickler`, `read-review`, `budget`) explain how to operate and verify a service. **Workflow skills**, such as `process-inbox`, `weekly-review`, and `review-budget`, explain GTD decisions and sequencing and call those service skills. Provider-specific mechanics belong in `USER_CONTEXT.md`, not either kind of skill. See [Service Conventions](docs/SERVICES.md).
+**Service skills** (`todo`, `email`, `calendar-management`, `notes`, `tickler`, `read-review`, `budget`) explain operations and verification. **Workflow skills** (`process-inbox`, `weekly-review`, `review-budget`) explain GTD decisions and sequencing. Provider mechanics belong in private context bindings. See [Service Conventions](docs/SERVICES.md).
 
 ## Layout
 
 - `AGENTS.md` — assistant and maintainer instructions.
-- `USER_CONTEXT.example.md` — shareable configuration template.
-- `USER_CONTEXT.md` — private local settings; ignored by Git.
-- `.agents/skills/` — GTD workflows, service instructions, and supporting references.
-- `.agents/commands/` — prompts, exposed through the `.pi/prompts` symlink.
+- `user-context/` — tracked examples and loading guide; private settings are ignored.
+- `.agents/skills/` — service/workflow entry points and focused references.
+- `.agents/commands/` — prompts, exposed through `.pi/prompts`.
 - `.pi/agents/` — read-only inbox gatherers.
-- `.pi/extensions/` — interactive mind sweep and two-minute execution timer.
-- `docs/AGENTNATIVE.md` — architecture guidance.
-- `docs/SERVICES.md` — service/workflow skill convention and binding resolution.
+- `.pi/extensions/` — mind sweep and two-minute timer.
+- `docs/AGENTNATIVE.md` — architecture reference index.
+- `docs/SERVICES.md` — service/workflow convention index.
 
 There is no local application, installer, dependency setup, or CI suite.

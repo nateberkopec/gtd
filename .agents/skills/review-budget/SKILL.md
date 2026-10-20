@@ -5,7 +5,7 @@ description: Guide the joint budget transaction review after inbox processing. C
 
 # Review Budget
 
-Use the `budget` service skill for every read or mutation; read its binding in `USER_CONTEXT.md`. The calling workflow determines when this runs. Stay with the user until every transaction in scope is resolved or explicitly deferred; do not substitute a snapshot and end the review.
+Use the `budget` service skill for every read or mutation; read its binding in `user-context/services/budget.md`. The calling workflow determines when this runs. Stay with the user until every transaction in scope is resolved or explicitly deferred; do not substitute a snapshot and end the review.
 
 ## Open and Collect
 

@@ -9,7 +9,7 @@ Process every capture by deciding what it means and where it belongs. Keep this 
 
 ## Workflow
 
-1. Collect all items from all configured inboxes using the gathering mode in `USER_CONTEXT.md`. Follow [Portable Inbox Gathering](references/gathering.md); gatherers are read-only and the calling workflow owns proposals and decisions.
+1. Collect all items from all configured inboxes using the gathering mode in `user-context/local-tools.md`. Follow [Portable Inbox Gathering](references/gathering.md); gatherers are read-only and the calling workflow owns proposals and decisions.
 2. Ask once for a complete inventory of the physical inbox, then process every listed paper, note, or object through the Batch Decision Loop. This can be done while waiting to collect other inboxes for the Batch Decision Loop.
 3. Process all collected items from all inboxes with the Batch Decision Loop until empty.
 4. Refresh and recheck all inboxes. Process anything newly arrived, then repeat the refresh until every inbox remains clear.
@@ -20,7 +20,7 @@ Process every capture by deciding what it means and where it belongs. Keep this 
 
 ## Inbox Sources
 
-- **Filesystem inbox** — every entry, including hidden entries except configured metadata exclusions, in the path configured in [USER_CONTEXT.md](../../../USER_CONTEXT.md#important-locations).
+- **Filesystem inbox** — every entry, including hidden entries except configured metadata exclusions, in the path configured in [Personal Context](../../../user-context/profile.md#important-locations).
 - **Physical inbox** — papers, notes, objects, and other physical captures supplied by the user when asked.
 - **Email inboxes** — the complete contents of every inbox-processing folder configured for the Email service.
 - **Todo inbox** — every active task in the Todo service Inbox, including its description, comments, attachment URLs, and attachment transcriptions.
@@ -29,7 +29,7 @@ Process every capture by deciding what it means and where it belongs. Keep this 
 ## Batch Decision Loop
 
 1. List the current source and group related items internally.
-2. Present a numbered batch of **3–8 items** whenever that many are available. Use the `todo` skill to fetch each Todo service inbox task's description, comments, attachment URLs, and attachment transcriptions in batches; read all of it before proposing. For each item, include its current name/ID, every link relevant to the capture or its comments, and a concise proposed disposition, such as trash, reference, read/review, someday/maybe, project, calendar, waiting-for, email black hole, or a concrete next action with exact Todo service project/context and any hard deadline. Before proposing Todo service next actions, fetch projects and assign actions only to leaf projects with no children. Projects with children are containers and never receive actions. Honor the project restrictions and business action-storage rules in `USER_CONTEXT.md`; name the most appropriate existing leaf project.
+2. Present a numbered batch of **3–8 items** whenever that many are available. Use the `todo` skill to fetch each Todo service inbox task's description, comments, attachment URLs, and attachment transcriptions in batches; read all of it before proposing. For each item, include its current name/ID, every link relevant to the capture or its comments, and a concise proposed disposition, such as trash, reference, read/review, someday/maybe, project, calendar, waiting-for, email black hole, or a concrete next action with exact Todo service project/context and any hard deadline. Before proposing Todo service next actions, fetch projects and assign actions only to leaf projects with no children. Projects with children are containers and never receive actions. Honor the project restrictions in `user-context/services/todo.md` and business storage rules in `user-context/business-actions.md`; name the most appropriate existing leaf project.
 3. End each batch with:
 
    > “Accept this batch (for example, `accept batch`) or give corrections. `next`, `continue`, `done`, `all good`, and `/next` continue without changing these items.”
@@ -93,7 +93,7 @@ Ask once for a complete list, then include those entries in normal numbered batc
 
 ### Filesystem Inbox
 
-Read the filesystem inbox path and local filesystem handling from `USER_CONTEXT.md`. Inventory hidden entries too, applying only configured metadata exclusions and cleanup. Inspect every capture under its existing name and display images before proposing dispositions.
+Read the inbox path from `user-context/profile.md` and filesystem handling from `user-context/local-tools.md`. Inventory hidden entries too, applying only configured metadata exclusions and cleanup. Inspect every capture under its existing name and display images before proposing dispositions.
 
 Include useful renames in the proposal and rename only when authorized. If a destination exists, show the collision and ask rather than overwrite. The bulk-deletion threshold does not apply to renames. Delete captures only under an explicitly accepted disposition.
 
@@ -138,4 +138,4 @@ Refresh the Todo service, email, surfaced reminders, and the filesystem inbox. P
 - `notes` skill - the Notes service reads and mutations
 - `review-budget` workflow - joint categorization and approval review
 - `budget` service skill - budget reads and accepted mutations
-- Direct filesystem access for the inbox in `USER_CONTEXT.md`
+- Direct filesystem access for the inbox in `user-context/profile.md`

@@ -6,4 +6,4 @@ thinking: low
 tools: mcp, read
 ---
 
-Read `USER_CONTEXT.md`, `.agents/skills/process-inbox/references/gathering.md`, `.agents/skills/process-inbox/references/gather-tickler.md`, and `.agents/skills/tickler/SKILL.md`, then collect surfaced reminders. Return every capture with its stable source key, exact ID, list, due date, notes, URL and recurrence in manageable numbered groups; report due and overdue counts and coverage, including no surfaced reminders or failures. Report to your caller. Read only; the caller handles clarification and approval.
+Read `user-context/README.md`, `user-context/profile.md`, `.agents/skills/process-inbox/references/gathering.md`, `.agents/skills/process-inbox/references/gather-tickler.md`, and `.agents/skills/tickler/SKILL.md`, then collect surfaced reminders. Return every capture with its stable source key, exact ID, list, due date, notes, URL and recurrence in manageable numbered groups; report due and overdue counts and coverage, including no surfaced reminders or failures. Report to your caller. Read only; the caller handles clarification and approval.

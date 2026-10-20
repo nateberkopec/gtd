@@ -11,7 +11,7 @@ Use the capture and existing context to propose:
 
 - **Name:** A concise outcome or verb phrase.
 - **Outcome:** A specific, verifiable end state.
-- **Parent:** Use the `todo` skill to find the appropriate existing parent; reuse current results when available. For this GTD workflow, choose a parent that respects the project-parent restrictions in `USER_CONTEXT.md`. Follow the business action-storage binding in `USER_CONTEXT.md`, including destination validation; use the Todo service only when no exception applies.
+- **Parent:** Use the `todo` skill to find the appropriate existing parent; reuse current results when available. For this GTD workflow, choose a parent that respects the project-parent restrictions in `user-context/services/todo.md`. Follow the business action-storage binding in `user-context/business-actions.md`, including destination validation; use the Todo service only when no exception applies.
 - **First next action:** An available, concrete action meeting the Next-Action Quality standard in `../clarify-item/SKILL.md`.
 - **Context and priority:** Use `assign-context`; before assigning priority or timing, read [Priority and Deadline Policy](../process-inbox/references/priority-and-deadline-policy.md).
 - **Supporting material:** Preserve supplied links and relevant notes.

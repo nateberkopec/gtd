@@ -7,7 +7,7 @@ description: Use the configured Calendar service to read, create, edit, and dele
 
 ## Resolve the Service and Permissions
 
-Read the Calendar service binding in `USER_CONTEXT.md`, including exact names, default writable calendar, confirmation requirements, and read-only subscriptions. Follow [Service Conventions](../../../docs/SERVICES.md). If permissions or the default are missing, list calendars and ask before writing. Never modify a read-only subscription.
+Read the Calendar service binding in `user-context/services/calendar.md`, including exact names, default writable calendar, confirmation requirements, and read-only subscriptions. Read shared access instructions in `user-context/access.md` first. Follow [Service Conventions](../../../docs/SERVICES.md). If permissions or the default are missing, list calendars and ask before writing. Never modify a read-only subscription.
 
 ## Read Events
 

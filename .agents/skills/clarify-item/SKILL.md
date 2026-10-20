@@ -57,7 +57,7 @@ Ask yourself (or confirm with user):
 
 **If NO (not actionable):**
 - **Trash**: No longer needed or relevant → Delete it
-- **Reference**: Might be useful later → Follow `../filesystem-reference/SKILL.md` for destination selection: existing files default to the reference root in `USER_CONTEXT.md`, non-file reference notes to the Notes service through the `notes` skill, and read/review URLs to the Read/review service. Honor an explicitly requested destination.
+- **Reference**: Might be useful later → Follow `../filesystem-reference/SKILL.md` for destination selection: existing files default to the reference root in `user-context/profile.md`, non-file reference notes to the Notes service through the `notes` skill, and read/review URLs to the Read/review service. Honor an explicitly requested destination.
 - **Someday/Maybe**: Interesting but not committed → Add to the Notes service with `#somedaymaybe` through the `notes` skill
 
 Routing questions:

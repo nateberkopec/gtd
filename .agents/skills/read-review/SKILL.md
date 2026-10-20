@@ -7,7 +7,7 @@ description: Use the configured Read/review service to save reading material, in
 
 ## Resolve the Service
 
-Read the Read/review service binding in `USER_CONTEXT.md`. Follow [Service Conventions](../../../docs/SERVICES.md). The calling workflow decides whether material belongs here.
+Read the Read/review service binding in `user-context/services/read-review.md`. Read shared access instructions in `user-context/access.md` first. Follow [Service Conventions](../../../docs/SERVICES.md). The calling workflow decides whether material belongs here.
 
 ## Save Material
 

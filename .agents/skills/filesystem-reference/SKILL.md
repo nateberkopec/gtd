@@ -16,7 +16,7 @@ This skill files non-actionable reference material into a trusted filesystem ref
 
 ## Default Roots
 
-Read the filesystem reference root and inbox in [USER_CONTEXT.md](../../../USER_CONTEXT.md#important-locations) before choosing or inspecting a destination.
+Read the filesystem reference root and inbox in [Personal Context](../../../user-context/profile.md#important-locations) before choosing or inspecting a destination.
 
 Honor an explicitly requested destination. Otherwise, route existing files to the reference root above, non-file reference notes to the Notes service through the `notes` skill, and read/review URLs to the Read/review service. Inspect and use the default without asking the user to reconfirm it; do not convert existing files into the Notes service automatically.
 
@@ -38,7 +38,7 @@ Use the requested destination or the defaults above. If a migration source is mi
 
 Sources can include:
 - Files explicitly provided by the user
-- The filesystem inbox from `USER_CONTEXT.md`
+- The filesystem inbox from `user-context/profile.md`
 - Legacy reference roots (old sync)
 
 ### 3) Decide the Destination
