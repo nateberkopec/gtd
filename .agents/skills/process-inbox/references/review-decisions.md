@@ -15,35 +15,8 @@ A record expires for reuse when an outcome, project, parent or dependency change
 
 Conflicting records are unresolved unless a complete, valid replacement explicitly supersedes all conflicting records. Do not choose a decision merely because its timestamp is newer. An explicit user request to reconsider stops reuse immediately, even if the recorded facts still match.
 
-## Record an Accepted Decision
+## Record or Reconsider
 
-Show remembering as part of the proposal: the exact task IDs, decision and reason, relevant facts, invalidation conditions, and the comment writes on **both** tasks. Include a review-after date only when requested or accepted. Follow the review authorization policy in `../../../../AGENTS.md`: confirming that tasks are separate supplies the decision, but authorizes storage only when the comment writes were also requested or included in the accepted proposal. Advance-only replies (`next`, `continue`, `done`, `all good`, `/next`) create no comments.
+Before recording a decision, read [Record an Accepted Review Decision](record-review-decision.md) for proposal authorization, the exact record format, paired writes, and readback.
 
-Use this legible convention. Fill values from observed task data and the user's explanation, not invented facts:
-
-```text
-GTD review decision v1
-Record: separate-TASK_A-TASK_B-20260906T090000Z
-Scope: duplicate comparison only
-Tasks: TASK_A, TASK_B
-Decision: Keep both; these are separate commitments.
-Reason: The user confirmed these are bookings for different trips.
-Facts:
-- TASK_A: title="Book hotel"; project=PROJECT_A; parent=none; outcome=October trip hotel booked; dependency=none stated; evidence=description and user confirmation on 2026-09-06.
-- TASK_B: title="Book hotel"; project=PROJECT_B; parent=none; outcome=December trip hotel booked; dependency=none stated; evidence=description and user confirmation on 2026-09-06.
-Invalid when: either outcome, project, parent or dependency changes; either task is completed, missing or replaced; new evidence contradicts the reason; or the user asks to reconsider.
-Review after: none
-Supersedes: none
-```
-
-Choose one unique record identifier for this accepted decision and use the same complete text on both tasks. Record exact current titles and IDs. Name supporting comment IDs or links when relevant. “None stated” records missing information; it is not proof that there is no dependency. Assess whether missing information prevents this particular decision before recording it.
-
-For each affected task, use the `todo` skill to append the complete accepted record as a comment, then read the comments back. Verify the returned comment ID, full body and target on each task before reporting the decision remembered. Preserve existing comments and all task fields. This is not permission to change priorities, deadlines, labels, task quality or other commitments. Continue those reviews independently.
-
-## Partial Writes and Reconsideration
-
-If one write fails or its outcome is uncertain, report which comment writes are verified and which are unresolved. Re-fetch both tasks' comments before recovery. Keep verified records; do not append them again. Retry only an authorized missing write after confirming it is absent and the proposal's scope and facts still apply. If readback cannot establish the outcome, stop and report the uncertainty. A one-sided record is incomplete and cannot suppress a later duplicate proposal.
-
-When reconsidering, leave historical comments intact. Propose any new task changes under normal approval rules. To replace or withdraw a remembered decision, include new comments on both tasks in the proposal, give the replacement a new record identifier, and list the old record identifiers in `Supersedes`. A withdrawal records `Decision: Reconsider this pair; the prior separate-commitments decision no longer applies.` It does not authorize a merge or deletion. If a task is unavailable, report that the record cannot be fully superseded; the old pair is already ineligible for reuse.
-
-Expiration alone requires no comment mutation. Keep durable decision records only in the Todo service, not in local context files, caches, checkpoints or logs of review content.
+For a partial write, uncertain outcome, withdrawal, or reconsideration, read [Partial Writes and Reconsideration](recover-review-decision.md) before recovery or new comments. A one-sided record cannot suppress a later duplicate proposal.

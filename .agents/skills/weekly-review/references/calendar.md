@@ -1,0 +1,28 @@
+### 2.4 Review Past Calendar
+
+Use `calendar-management` to fetch the complete previous 14-day range. Apply that skill's calendar meanings and coverage rules.
+
+> "Let's look at the past two weeks. Did any meetings or events create action items that weren't captured?"
+
+Look for:
+- Meeting follow-ups
+- Commitments made
+- Reference material to file
+
+### 2.5 Review Upcoming Calendar
+
+Use `calendar-management` to fetch the complete upcoming 7-day range.
+
+> "Let's look ahead. What's coming up that needs preparation?"
+
+For each upcoming event:
+- Does it need prep work? Create actions
+- Are there conflicts to resolve?
+- Anything to delegate or reschedule?
+
+### 2.6 Apply the Week Schedule
+
+If a week planner command is configured in `user-context/review.md`, use `calendar-management` to check its timeboxing calendar for the current Monday–Sunday week. If that week has no events, run the configured command yourself for the current Monday, then verify the week's events now exist. If events already exist, report that the schedule is applied and do not run it. If no command is configured, skip this step.
+
+**Phase 2 Complete:**
+> "Phase 2 complete! Your system is current. Ready for Phase 3?"

@@ -7,7 +7,7 @@ description: Use the configured Notes service to find, read, create, append, upd
 
 ## Resolve the Service
 
-Read the Notes service binding in `user-context/services/notes.md`. Read shared access instructions in `user-context/access.md` first. Follow [Service Conventions](../../../docs/SERVICES.md) for discovery, missing capabilities, approval, and verification. The calling workflow decides what belongs in a note and how to present a review. For GTD note routing and required body tags, use the [Notes policy](../process-inbox/SKILL.md#notes-somedaymaybe-blog-post-ideas-and-reference), including when the user requests a note directly.
+Read the Notes service binding in `user-context/services/notes.md`. Read shared access instructions in `user-context/access.md` first. Follow [Service Conventions](../../../docs/SERVICES.md) for discovery, missing capabilities, approval, and verification. The calling workflow decides what belongs in a note and how to present a review. For GTD note routing and required body tags, use the [Notes policy](../process-inbox/references/routing-actions-notes.md#notes-somedaymaybe-blog-post-ideas-and-reference), including when the user requests a note directly.
 
 ## Find and Read
 

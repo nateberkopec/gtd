@@ -12,7 +12,7 @@ Use the capture and existing context to propose:
 - **Name:** A concise outcome or verb phrase.
 - **Outcome:** A specific, verifiable end state.
 - **Parent:** Use the `todo` skill to find the appropriate existing parent; reuse current results when available. For this GTD workflow, choose a parent that respects the project-parent restrictions in `user-context/services/todo.md`. Follow the business action-storage binding in `user-context/business-actions.md`, including destination validation; use the Todo service only when no exception applies.
-- **First next action:** An available, concrete action meeting the Next-Action Quality standard in `../clarify-item/SKILL.md`.
+- **First next action:** An available, concrete action meeting the [Next-Action Quality standard](../clarify-item/references/next-action-quality.md).
 - **Context and priority:** Use `assign-context`; before assigning priority or timing, read [Priority and Deadline Policy](../process-inbox/references/priority-and-deadline-policy.md).
 - **Supporting material:** Preserve supplied links and relevant notes.
 
@@ -34,9 +34,9 @@ Use this proposal only when the capture supports it and the parent and context e
 
 After the complete proposal is authorized, use the `todo` skill to create the project under the accepted parent and add an `Outcome: [clear outcome]` project comment. Use the returned project ID for subsequent operations.
 
-If the capture is an existing Todo service task, turn that same task into the accepted first next action. Follow Step 7 of `../clarify-item/SKILL.md` to preserve its ID, comments, and supporting material, changing only accepted fields. For a capture not already in the Todo service, create the first action in the new project with the accepted contexts and priority.
+If the capture is an existing Todo service task, turn that same task into the accepted first next action. Follow [Organize the Next Action](../clarify-item/references/organize-action.md) to preserve its ID, comments, and supporting material, changing only accepted fields. For a capture not already in the Todo service, create the first action in the new project with the accepted contexts and priority.
 
-Link existing supporting documents or add accepted project comments. For additional reference material, follow `../filesystem-reference/SKILL.md`; for non-file reference notes, follow the `notes` skill and the [Notes policy](../process-inbox/SKILL.md#notes-somedaymaybe-blog-post-ideas-and-reference).
+Link existing supporting documents or add accepted project comments. For additional reference material, follow `../filesystem-reference/SKILL.md`; for non-file reference notes, follow the `notes` skill and the [Notes policy](../process-inbox/references/routing-actions-notes.md#notes-somedaymaybe-blog-post-ideas-and-reference).
 
 Verify the project and first action. If an operation fails after the project is created, report the partial result and continue from it without creating a duplicate project or claiming completion.
 
