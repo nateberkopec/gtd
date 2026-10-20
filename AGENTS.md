@@ -18,4 +18,5 @@ Prefer `trash` for deletion.
 
 - Prefer skills/prompts over code; follow `docs/AGENTNATIVE.md`.
 - Keep tools atomic and composable; keep workflow judgment in skills.
+- Keep maintained files below 4,000 bytes. Split skills/docs by progressive disclosure and code by responsibility; `two-minutes.ts` is intentionally exempt.
 - Keep secrets and personal configuration out of Git. External-service credentials live in the configured connector's secure storage; personal settings and provider mechanics belong in ignored files under `user-context/`. Only its README and `.example.md` templates are tracked; keep templates free of real names, account identifiers, and private paths.

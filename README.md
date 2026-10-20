@@ -14,6 +14,8 @@ Mind-sweep triggers live in private `user-context/mindsweep-personal.md` and `us
 
 **Service skills** (`todo`, `email`, `calendar-management`, `notes`, `tickler`, `read-review`, `budget`) explain operations and verification. **Workflow skills** (`process-inbox`, `weekly-review`, `review-budget`) explain GTD decisions and sequencing. Provider mechanics belong in private context bindings. See [Service Conventions](docs/SERVICES.md).
 
+Keep maintained files below 4,000 bytes. Skill entry points link to references loaded for the relevant step; extensions split by responsibility. `two-minutes.ts` is intentionally unchanged and exempt from the size limit. Vendored dependencies and generated local artifacts are not maintained source.
+
 ## Layout
 
 - `AGENTS.md` — assistant and maintainer instructions.
