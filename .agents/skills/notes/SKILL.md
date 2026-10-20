@@ -1,47 +1,40 @@
 ---
 name: notes
-description: Read and manage Apple Notes through Executor. Use when creating reference, someday/maybe, or blog-idea notes; reviewing recent or tagged notes; reading or appending to an exact note; or updating, moving, or deleting notes.
+description: Use the configured Notes service to find, read, create, append, update, move, and delete notes. Use for recent or tagged notes, reference material, someday/maybe items, blog ideas, and exact-note edits.
 ---
 
-# Notes
+# Notes Service
 
-Use the Apple Notes app exposed through the globally configured `server-1` MCP. Keep GTD routing decisions in the calling skill and apply these identity, revision, and verification rules.
+## Resolve the Service
 
-## Call Apple Notes
+Read the Notes service binding in `USER_CONTEXT.md`. Follow [Service Conventions](../../../docs/SERVICES.md) for discovery, missing capabilities, approval, and verification. The calling workflow decides what belongs in a note and how to present a review. For GTD note routing and required body tags, use the [Notes policy](../process-inbox/SKILL.md#notes-somedaymaybe-blog-post-ideas-and-reference), including when the user requests a note directly.
 
-1. Use `server-1_execute`; never bypass Executor with direct local automation or database access.
-2. Discover the current profile, account, operation path, and signature with `tools.search({ query: "Apple Notes ..." })`. Use those identifiers in a subsequent execution; do not hardcode profile or account IDs in repository instructions.
-3. Prefer exact note IDs over titles. A title is a search term, not a stable identity.
-4. Batch independent reads when supported. Do not batch dependent read-modify-write operations because each write needs the latest revision.
+## Find and Read
 
-## Find and Read Notes
+- Search by title, content, tag, folder, or modification window as required. Follow the binding's pagination and coverage indicators; a truncated search is not a complete inventory.
+- Treat titles as search terms, not identities. When titles match multiple notes, show exact IDs, folders, and modified dates rather than guessing.
+- Read the complete content by exact ID. Preserve the revision token required by the binding for later edits.
+- Report locked or unwritable notes, truncated content, and missing or stripped rich content. Previews are navigation, not substitutes for a complete read.
 
-- Use `list-recent-notes` with an ISO `since` value for a modification window. If the result is saturated, continue from `nextSince` until complete; preserve exact IDs.
-- Use `query-notes` for boolean text or metadata searches, including `#somedaymaybe`. Raise `scanLimit` to 5000 and `limit` to 500 when a complete inventory is required. If `scanTruncated` or `truncated` is true, report incomplete coverage instead of silently treating the result as exhaustive.
-- Use `search-notes` for title/content lookup. When multiple notes match a title, present their IDs, folders, and modified dates rather than guessing.
-- Read selected notes with `get-note-content` by exact ID. Preserve the returned `contentHash` for any later mutation. Report `truncated`, stripped rich content, locked/unwritable notes, or incomplete rich content.
-- For reviews, read the complete decoded content; a snippet or body preview is navigation, not a substitute for reading the note. Default someday/maybe presentation to separate work and personal batches using the domains configured in `USER_CONTEXT.md`, with source-note title and folder headings so readers can distinguish separate notes. Present one individual idea per bullet line, ending with its source short note ID (e.g. `(p830)`). Keep each line's displayed idea and ID to 280 characters or fewer, summarizing longer ideas. Preserve full supporting material in the original note and exact IDs for tool calls; presentation summaries do not authorize note edits. When the user requests full text, present it in manageable pages instead.
+## Create
 
-## Create Notes
+- Use the accepted title, body, links, and supporting material. Use plain text unless formatting was requested.
+- Follow the binding's writable-tag representation rather than assuming metadata writes visible tags.
+- Use the configured default account and folder unless the user chose another. Resolve requested destinations before creation; create no folder implicitly.
+- A successful creation requires a durable exact ID and verification of accepted fields. Read back when the result does not verify them all.
+- For uncertain creation, search for the proposed title and content before considering a retry.
 
-- Someday/maybe notes may contain one idea or a loose grouping of related ideas. Follow the user's preferred grouping and include `#somedaymaybe` in the body. Preserve each idea and its supporting material; do not split or merge notes automatically.
-- Create one Apple Note per blog-post idea and include `#blogpostidea` in the body.
-- Reference notes contain a clear title and the accepted raw text, links, and supporting material. Do not create Todoist work merely because reference material exists.
-- Use `create-note` with separate `title` and plaintext `content` unless formatting was explicitly requested. Put searchable hashtags in `content`; the `tags` argument is returned metadata and does not write visible tags.
-- Use the default Notes account and folder unless the user chose another destination. Resolve a requested folder before creation; create no folder implicitly.
-- Treat creation as successful only when the result returns an exact ID and verified success. Read the new note by ID when the returned result does not verify every accepted field. Do not retry an uncertain creation without searching for the proposed title and content first.
+## Append, Update, and Move
 
-## Append and Update
+- Resolve one exact note ID and read its current complete content immediately before mutation. Supply the fresh revision token when required.
+- Prefer append for additional material. Preserve title, existing body, links, native objects, and formatting.
+- Replace the body only when the user accepted replacement and the current read confirms it is safe. Use the binding's native-object protections.
+- Move only to an accepted, resolved destination. Verify the same note ID and resulting placement.
+- Verify the returned ID, revision, and visible-text readback. If a timeout makes the outcome uncertain, re-read before considering a retry. Report revision conflicts rather than overwriting intervening edits.
 
-- Search for the target, require one exact note ID, then call `get-note-content` immediately before mutation.
-- Prefer `append-to-note` for additional material. Pass the exact ID and fresh `contentHash`; preserve the title, existing body, links, native objects, and formatting.
-- Use `update-note` only when the user accepted replacing the body and the read confirms it is safe. Never replace a whole body merely to append text.
-- For protected native-object notes, follow the discovered tool's `scopeText` requirement using a distinctive phrase from below the title.
-- Verify the returned ID, new content hash, and visible-text readback. If a timeout makes the outcome uncertain, re-read by ID before considering a retry.
+## Delete
 
-## Delete Notes
-
-- Follow the review authorization policy in `AGENTS.md`; deleting over three notes requires explicit reconfirmation.
-- Re-read every accepted note by exact ID immediately before deletion and pass its fresh `contentHash` to `delete-note` or `batch-delete-notes`.
-- Deletion moves a note to Recently Deleted. Never attempt permanent deletion from Recently Deleted.
-- Verify the exact ID is now in Recently Deleted or absent from the active search. Preserve and report revision conflicts rather than retrying them.
+- Follow `AGENTS.md`; deleting over three notes requires explicit reconfirmation.
+- Re-read every accepted note by exact ID immediately before deletion and supply its fresh revision token when required.
+- Use recoverable deletion only. Never permanently erase notes as part of this workflow.
+- Verify the exact ID is in the recovery location or absent from a complete active inventory. Report conflicts, partial failures, and unresolved outcomes without repeating successful writes.

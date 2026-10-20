@@ -5,7 +5,7 @@ description: Clarify captures and assess next-action quality. Use during inbox p
 
 # Clarify Item
 
-This skill implements the GTD "Clarify" phase for a single item. During inbox processing, use it to form a proposed disposition rather than interviewing by default. Ask only about genuine ambiguity, Whisper captures, or risky/legal/financial matters, and never ask for information the user already supplied.
+This skill implements the GTD "Clarify" phase for a single item. During inbox processing, use it to form a proposed disposition rather than interviewing by default. Ask only about genuine ambiguity, captures requiring source-specific clarification, or risky/legal/financial matters, and never ask for information the user already supplied.
 
 ## When to Use
 
@@ -39,7 +39,7 @@ Sources: David Allen on [next actions versus to-do items](https://gettingthingsd
 
 ## The Decision Tree
 
-Use these steps to form a proposal from the information already supplied. The questions are conditional prompts, not a mandatory interview. Ask only when missing information materially changes the disposition; preserve the one-at-a-time Whisper handling in `process-inbox`. Apply requested or accepted changes under the review authorization policy in `../../../AGENTS.md`.
+Use these steps to form a proposal from the information already supplied. The questions are conditional prompts, not a mandatory interview. Ask only when missing information materially changes the disposition; preserve the configured one-at-a-time capture handling in `process-inbox`. Apply requested or accepted changes under the review authorization policy in `../../../AGENTS.md`.
 
 ### Step 1: Understand the Item
 
@@ -47,7 +47,7 @@ First, ensure you understand what the item is. If the item description is vague,
 
 > "Can you tell me more about '[ITEM]'? What is this about?"
 
-**For image files:** Use `open` to display the image to the user before proceeding, so they can see what it contains.
+**For image files:** Display the image using the configured local filesystem handling before proceeding.
 
 ### Step 2: Is It Actionable?
 
@@ -57,8 +57,8 @@ Ask yourself (or confirm with user):
 
 **If NO (not actionable):**
 - **Trash**: No longer needed or relevant → Delete it
-- **Reference**: Might be useful later → Follow `../filesystem-reference/SKILL.md` for destination selection: existing files default to the reference root in `USER_CONTEXT.md`, non-file reference notes to Apple Notes through the `notes` skill, and read/review URLs to Matter. Honor an explicitly requested destination.
-- **Someday/Maybe**: Interesting but not committed → Add to Apple Notes with `#somedaymaybe` through the `notes` skill
+- **Reference**: Might be useful later → Follow `../filesystem-reference/SKILL.md` for destination selection: existing files default to the reference root in `USER_CONTEXT.md`, non-file reference notes to the Notes service through the `notes` skill, and read/review URLs to the Read/review service. Honor an explicitly requested destination.
+- **Someday/Maybe**: Interesting but not committed → Add to the Notes service with `#somedaymaybe` through the `notes` skill
 
 Routing questions:
 - "Is this something you might want to do someday, but not now?"
@@ -107,15 +107,15 @@ Before assigning priority or routing time-sensitive items, read [Priority and De
 
 Inbox processing remains decision-only. If doing or researching the action will take more than two minutes, create or propose a concrete next action and continue. If it can truly be completed within two minutes, identify it as a candidate; execute it only when the user explicitly invokes `/two-minutes`. That override must stop at 120 seconds, preserve unfinished findings as a next action, and return to inbox processing.
 
-### Step 7: Select the Todoist Project and Context
+### Step 7: Select the Todo Service Project and Context
 
 Before proposing or adding the next action, use the `todo` skill to fetch existing projects and available context labels unless current results are already available. An unclarified capture may remain in Inbox without a project or labels. For a clarified next action, choose its project and propose contexts before creating it; tool defaults do not replace these decisions.
 
 Propose the most appropriate exact existing leaf project; projects with children are containers and do not receive actions. Use the assign-context skill to propose available contexts as part of the same disposition.
 
-For an existing Todoist capture that remains in Todoist, use the `todo` skill to update its existing ID rather than deleting or completing it and creating a replacement. Preserve its comments, attachments, links, and every field outside the accepted change. Label changes replace the entire label set, so retain unrelated labels. Add new supporting material as a task comment when appropriate. Verify the same task ID after the update.
+For an existing Todo service capture that remains in the Todo service, use the `todo` skill to update its existing ID rather than deleting or completing it and creating a replacement. Preserve its comments, attachments, links, and every field outside the accepted change. Preserve unrelated labels according to the service skill and binding. Add new supporting material as a task comment when appropriate. Verify the same task ID after the update.
 
-Create a task only for a new action that is not already a Todoist task.
+Create a task only for a new action that is not already a Todo service task.
 
 For an accepted move to another store, verify the destination and preserved supporting material before disposing of the original capture.
 
@@ -124,22 +124,22 @@ For an accepted move to another store, verify the destination and preserved supp
 After clarifying, the item should be routed to one of:
 
 1. **Trash** - Deleted/ignored
-2. **Reference / Read-Review** - Routed via `filesystem-reference` to the filesystem, Apple Notes, or Matter as appropriate
-3. **Someday/Maybe** - Added to Apple Notes through `notes` with `#somedaymaybe`
+2. **Reference / Read-Review** - Routed via `filesystem-reference` to the filesystem, the Notes service, or the Read/review service as appropriate
+3. **Someday/Maybe** - Added to the Notes service through `notes` with `#somedaymaybe`
 4. **Project** - Handed off to `convert-to-project` skill
 5. **Calendar** - Time-specific action added through `calendar-management`
-6. **Next Action** - Existing Todoist task clarified in place with `modify`, or a new task created with `add`, with context labels
+6. **Next Action** - Existing Todo service task clarified in place, or a new task created with context labels
 
 ## Example Proposal
 
-**New capture, not already in Todoist:** "Register for React Summit at reactsummit.com; early-bird registration closes September 25, 2026."
+**New capture, not already in the Todo service:** "Register for React Summit at reactsummit.com; early-bird registration closes September 25, 2026."
 
-After checking projects and labels, propose: `Complete the React Summit registration form at reactsummit.com` in an appropriate existing leaf project, context `computer`, priority P3, deadline `2026-09-25`. The deadline alone does not justify P2. Include this in the inbox batch without asking the user to repeat the supplied details.
+After checking projects and labels, propose: `Complete the React Summit registration form at reactsummit.com` in an appropriate existing leaf project, context `computer`, priority normal, deadline `2026-09-25`. The deadline alone does not justify time-sensitive priority. Include this in the inbox batch without asking the user to repeat the supplied details.
 
-After acceptance, use the `todo` skill to create that task with the accepted leaf project ID, label `computer`, priority `p3`, and deadline `2026-09-25`.
+After acceptance, use the `todo` skill to create that task with the accepted leaf project ID, label `computer`, priority `normal`, and deadline `2026-09-25`.
 
-## Tools Used
+## Capabilities Used
 
-- `todo` - Read and mutate Todoist through Executor
-- `calendar-management` - Read and mutate Fastmail calendars through Executor
-- `notes` skill through Executor - Add reference and someday/maybe notes
+- `todo` - Read and mutate the Todo service
+- `calendar-management` - Read and mutate the Calendar service
+- `notes` skill - Add reference and someday/maybe notes

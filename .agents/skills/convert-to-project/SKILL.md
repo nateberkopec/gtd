@@ -11,7 +11,7 @@ Use the capture and existing context to propose:
 
 - **Name:** A concise outcome or verb phrase.
 - **Outcome:** A specific, verifiable end state.
-- **Parent:** Use the `todo` skill to find the appropriate existing parent; reuse current results when available. For this GTD workflow, choose a parent that respects the project-parent restrictions in `USER_CONTEXT.md`. Follow `../../../AGENTS.md` for business action storage.
+- **Parent:** Use the `todo` skill to find the appropriate existing parent; reuse current results when available. For this GTD workflow, choose a parent that respects the project-parent restrictions in `USER_CONTEXT.md`. Follow the business action-storage binding in `USER_CONTEXT.md`, including destination validation; use the Todo service only when no exception applies.
 - **First next action:** An available, concrete action meeting the Next-Action Quality standard in `../clarify-item/SKILL.md`.
 - **Context and priority:** Use `assign-context`; before assigning priority or timing, read [Priority and Deadline Policy](../process-inbox/references/priority-and-deadline-policy.md).
 - **Supporting material:** Preserve supplied links and relevant notes.
@@ -26,7 +26,7 @@ During inbox processing, include the complete project proposal in the current ba
 
 Example:
 
-> **Summer Portugal trip booked** — Outcome: flights and hotel booked for two weeks in Portugal, with a rough itinerary. Parent: an existing personal-project container. First next action: check the work calendar for available two-week windows. Context: computer. Priority: P3. No deadline.
+> **Summer Portugal trip booked** — Outcome: flights and hotel booked for two weeks in Portugal, with a rough itinerary. Parent: an existing personal-project container. First next action: check the work calendar for available two-week windows. Context: computer. Priority: normal. No deadline.
 
 Use this proposal only when the capture supports it and the parent and context exist; ask about genuinely missing travel requirements rather than inventing them.
 
@@ -34,9 +34,9 @@ Use this proposal only when the capture supports it and the parent and context e
 
 After the complete proposal is authorized, use the `todo` skill to create the project under the accepted parent and add an `Outcome: [clear outcome]` project comment. Use the returned project ID for subsequent operations.
 
-If the capture is an existing Todoist task, turn that same task into the accepted first next action. Follow Step 7 of `../clarify-item/SKILL.md` to preserve its ID, comments, and supporting material, changing only accepted fields. For a capture not already in Todoist, create the first action in the new project with the accepted contexts and priority.
+If the capture is an existing Todo service task, turn that same task into the accepted first next action. Follow Step 7 of `../clarify-item/SKILL.md` to preserve its ID, comments, and supporting material, changing only accepted fields. For a capture not already in the Todo service, create the first action in the new project with the accepted contexts and priority.
 
-Link existing supporting documents or add accepted project comments. For additional reference material, follow `../filesystem-reference/SKILL.md`; for non-file reference notes, follow the `notes` skill and the [Apple Notes policy](../process-inbox/SKILL.md#apple-notes-somedaymaybe-blog-post-ideas-and-reference).
+Link existing supporting documents or add accepted project comments. For additional reference material, follow `../filesystem-reference/SKILL.md`; for non-file reference notes, follow the `notes` skill and the [Notes policy](../process-inbox/SKILL.md#notes-somedaymaybe-blog-post-ideas-and-reference).
 
 Verify the project and first action. If an operation fails after the project is created, report the partial result and continue from it without creating a duplicate project or claiming completion.
 

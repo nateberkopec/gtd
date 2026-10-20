@@ -12,20 +12,20 @@ This skill files non-actionable reference material into a trusted filesystem ref
 - User wants to file reference documents or download cleanup
 - During inbox processing when an item is “reference”
 - During weekly review (“reference material to file”)
-- Migration/cleanup of filesystem reference (e.g., Dropbox → new sync)
+- Migration/cleanup of filesystem reference (e.g., old sync → new sync)
 
 ## Default Roots
 
 Read the filesystem reference root and inbox in [USER_CONTEXT.md](../../../USER_CONTEXT.md#important-locations) before choosing or inspecting a destination.
 
-Honor an explicitly requested destination. Otherwise, route existing files to the reference root above, non-file reference notes to Apple Notes through the `notes` skill, and read/review URLs to Matter. Inspect and use the default without asking the user to reconfirm it; do not convert existing files into Apple Notes automatically.
+Honor an explicitly requested destination. Otherwise, route existing files to the reference root above, non-file reference notes to the Notes service through the `notes` skill, and read/review URLs to the Read/review service. Inspect and use the default without asking the user to reconfirm it; do not convert existing files into the Notes service automatically.
 
 ## Core Principles
 
 - **Reference is non-actionable.** If an item needs action, create a task/project first, then file the reference.
-- **Read/Review lives in Matter.** Send it through the `read-review` skill; keep only reference material in this library.
+- **Read/Review lives in the Read/review service.** Send it through the `read-review` skill; keep only reference material in this library.
 - **Keep filing lightweight.** Prefer existing folders, shallow hierarchies, and consistent naming.
-- **Authorized changes only.** Follow the review authorization policy in `../../../AGENTS.md`; use `trash` for accepted deletions.
+- **Authorized changes only.** Follow the review authorization policy in `../../../AGENTS.md`; use the configured recoverable deletion mechanism for accepted deletions.
 - **Inbox is temporary.** Empty the filesystem inbox during processing; don’t store reference there.
 
 ## Workflow
@@ -39,7 +39,7 @@ Use the requested destination or the defaults above. If a migration source is mi
 Sources can include:
 - Files explicitly provided by the user
 - The filesystem inbox from `USER_CONTEXT.md`
-- Legacy reference roots (Dropbox, old sync)
+- Legacy reference roots (old sync)
 
 ### 3) Decide the Destination
 
@@ -50,7 +50,7 @@ For each item, determine one of:
 - **Archive** → move to `Archive/YYYY` under the reference root
 - **Actionable** → create task/project first, then file supporting material
 
-For a downloaded read/review document, prefer its original public HTTP(S) URL. Matter cannot import local-only files; when no public URL is available, ask whether to keep the file as reference or supply a hosted URL. Do not create a filesystem Read/Review folder.
+For a downloaded read/review document, prefer its original public HTTP(S) URL. Use `read-review` to check supported inputs; if local-only files are unsupported, ask whether to keep the file as reference or supply a hosted URL. Do not create a filesystem Read/Review folder.
 
 Use existing folders when possible. If no obvious match, include a proposed folder name in the filing disposition. Resolve material ambiguity before applying changes; an accepted destination needs no separate confirmation.
 
@@ -64,11 +64,11 @@ Use existing folders when possible. If no obvious match, include a proposed fold
 
 Summarize what moved where and call out any remaining backlog.
 
-## Migration Mode (Dropbox → New Sync)
+## Migration Mode (Old Sync → New Sync)
 
 When the user is migrating reference material:
 
-1. **Inventory the legacy root** (e.g., `~/Library/CloudStorage/Dropbox/Documents/Reference`)
+1. **Inventory the legacy root** (e.g., the configured legacy reference path)
 2. **Map top-level folders** to the new reference root (reuse names when possible)
 3. **Create a staging folder** (optional): `_Staging` under the reference root
 4. **Move in batches** with confirmation before large moves
@@ -78,7 +78,7 @@ When the user is migrating reference material:
 
 - “Is this strictly reference, or do we need a task first?”
 - “Where would you look for this later?”
-- “Should this go to Matter for Read/Review or into filesystem reference?”
+- “Should this go to the Read/review service for Read/Review or into filesystem reference?”
 - “Do you want to keep this folder structure or simplify it?”
 
 ## Example Session
@@ -93,9 +93,9 @@ Show the resolved destination path from the current context in the actual propos
 
 After acceptance, move them and report their destinations without asking again.
 
-## Tools Used
+## Capabilities Used
 
-- Direct filesystem access (list, read, move, delete via `trash`)
-- `todo` skill through Executor (if an item becomes actionable)
-- `read-review` skill through Executor (for read/review URLs)
-- `notes` skill through Executor (if a non-file reference note is needed)
+- Configured local filesystem access (list, read, move, recoverable delete)
+- `todo` skill (if an item becomes actionable)
+- `read-review` skill (for read/review URLs)
+- `notes` skill (if a non-file reference note is needed)

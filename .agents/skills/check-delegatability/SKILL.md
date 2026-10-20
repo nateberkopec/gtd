@@ -16,7 +16,7 @@ Propose a specific known person or role when supported by the capture. Ask only 
 These are different states:
 
 - **Not yet communicated:** Propose the user's next action, such as `Email Maria to ask her to prepare the expense report`, with the appropriate context. Choosing a delegate or creating a tracking task does not communicate the request.
-- **Already communicated:** Propose `Waiting: Maria to prepare the expense report`, priority `waiting` (Todoist P4).
+- **Already communicated:** Propose `Waiting: Maria to prepare the expense report`, priority `waiting`.
 - **Unclear:** Ask whether the person has already been asked; do not infer actual delegation from an intention to delegate.
 
 Include the proposed state and wording in the current batch. Sending the request is execution, not inbox organization; preserve the decision-only workflow and explicit two-minute override.
@@ -35,7 +35,7 @@ For an existing task, preserve supporting material and unrelated labels rather t
 
 Before assigning priority or timing to a delegation action or waiting-for entry, read [Priority and Deadline Policy](../process-inbox/references/priority-and-deadline-policy.md). For example, after a request with an agreed September 25, 2026 cutoff has been communicated, create the waiting-for task with waiting priority and deadline `2026-09-25`.
 
-If the user wants a future follow-up, use `../tickler/SKILL.md` to propose a separate Reminders tickler. Use an already supplied follow-up date; ask only if a requested tickler is missing its date. Do not require a follow-up date for every delegation.
+If the user wants a future follow-up, use `../tickler/SKILL.md` to propose a separate tickler. Use an already supplied follow-up date; ask only if a requested tickler is missing its date. Do not require a follow-up date for every delegation.
 
 ## Output
 

@@ -1,49 +1,45 @@
 # Priority and Deadline Policy
 
-Read this reference before assigning or reviewing a task's priority, date or deadline, choosing calendar/tickler routing, or applying an audit snooze. The audit procedure is in [Priority and Deadline Audit](priority-and-deadline-audit.md).
+Read before assigning or reviewing priority, timing, routing, or audit snoozes. The procedure is in [Priority and Deadline Audit](priority-and-deadline-audit.md). The Todo service binding in `USER_CONTEXT.md` maps these meanings to provider values and fields.
 
 ## Priority Is Independent of Deadlines
 
-Priorities below are as they appear in the Todoist app and in Executor's Todoist tools. Todoist filter queries such as `p2` use the same values.
-
-| App/API | Meaning |
+| Meaning | Policy |
 | --- | --- |
-| `p1` | Absolute highest priority. Only when the user explicitly says so; never propose moving something here. |
-| `p2` | Someone is waiting on me to finish it, or it loses value the longer it sits undone (teeth cleaning: my teeth are dirty in the meantime). |
-| `p3` | Normal next action. The default. |
-| `p4` | Blocked or waiting on someone else. Nothing else belongs here. |
+| Highest | Only when the user explicitly says so; never propose promoting a task here. |
+| Time-sensitive | Someone is waiting on the user, or the action loses value with each day of delay (for example, teeth remain dirty while cleaning is delayed). |
+| Normal | Default available next action. |
+| Waiting | Blocked or waiting on someone else; nothing else belongs here. |
 
-A deadline alone never justifies P2. Use P2 only when each day of delay has a cost or loses value. Keep an action P3 when completing it early is no more valuable than completing it at the cutoff.
+A deadline alone never justifies time-sensitive priority. Keep an action normal when early completion is no more valuable than completion at the cutoff.
 
-## Dates, Deadlines, Calendar and Tickler
+## Dates, Deadlines, Calendar, and Tickler
 
-Todoist dates are not part of this GTD system. Route time-sensitive commitments by their meaning:
+Scheduling dates are not part of this GTD task system. Route timing by meaning:
 
-- **Scheduled commitment:** Propose a calendar entry using [Calendar Management](../../calendar-management/SKILL.md).
-- **Hard external cutoff:** Record the last acceptable completion date as a dedicated Todoist deadline, independently of priority. A task can have both a deadline and a cost of delay.
-- **Future resurfacing or follow-up:** Propose a Reminders tickler using [Tickler](../../tickler/SKILL.md).
-- **Otherwise:** Leave the next action undated.
+- **Scheduled commitment:** calendar entry through `calendar-management`.
+- **Hard external cutoff:** dedicated Todo service deadline, independently of priority.
+- **Future resurfacing or follow-up:** reminder through `tickler`.
+- **Otherwise:** undated next action.
 
-When an action names a future cutoff in its text, verify that Todoist records it as a deadline rather than a date. Flag every dated next action for conversion to a deadline or removal of the date.
-
-Use the `todo` skill to clear the due date and set `deadlineDate` to convert a Todoist date into a deadline, or clear the deadline field to remove one.
+When action text names a future cutoff, verify a dedicated deadline exists. Flag every scheduled task date for conversion to a genuine deadline or removal. Use the `todo` skill and configured field semantics; report a missing dedicated-deadline capability rather than treating a scheduling date as equivalent.
 
 ## Review Corrections
 
-Apply each check only to its own priority or date/deadline inventory:
+Apply each check only to its own inventory:
 
-- **P4** — the wording must show a dependency or block ("Waiting: …", "after X ships"). Otherwise propose P3, or P2 if someone is waiting on the user.
-- **P2** — the action must name someone waiting on the user or a cost that grows with delay. Otherwise propose P3.
-- **P3** — propose P2 when someone is waiting on the user or the value decays; propose P4 when it is actually blocked.
-- **P1** — list every item and ask whether it still belongs there; propose P2 unless the user confirms it. Do not propose P1 for anything.
-- **Deadlines** — flag missing hard deadlines, deadlines encoded only in task text, and Todoist dates that should be converted to deadlines or removed.
+- **Waiting:** wording must show a dependency or block. Otherwise propose normal, or time-sensitive if someone is waiting on the user.
+- **Time-sensitive:** wording must name someone waiting on the user or a cost that grows with delay. Otherwise propose normal.
+- **Normal:** propose time-sensitive for value decay or someone waiting on the user; waiting for an actual block.
+- **Highest:** list every item and ask whether it still belongs; propose time-sensitive unless confirmed. Never propose promoting an item to highest.
+- **Deadlines:** flag missing hard cutoffs, cutoffs recorded only in text, and scheduling dates requiring conversion or removal.
 
 ## Audit Snoozes
 
-Rejection leaves the task unchanged. Snooze only when requested or explicitly included in an accepted proposal, specifying the dimension:
+Rejection leaves a task unchanged. Snooze only when requested or included in an accepted proposal, specifying the dimension:
 
-- `priority_audit_snoozed` suppresses priority recommendations only, including on already-labeled tasks.
-- `deadline_audit_snoozed` suppresses date/deadline recommendations only.
-- Apply both only when both exclusions are authorized. Neither label suppresses deduplication or task-quality review.
+- Priority-audit snooze suppresses priority recommendations only.
+- Deadline-audit snooze suppresses date/deadline recommendations only.
+- Apply both only when both exclusions are authorized. Neither suppresses duplicates or task-quality review.
 
-Keep the other dimension active. On a request to reconsider, remove only the relevant snooze label and audit that dimension. Include snoozing in the original proposal when useful rather than asking an extra question after every rejection. Follow the [review authorization policy](../../../../AGENTS.md) for all changes.
+Use the Todo service binding's persistent markers. Keep the other dimension active, and remove only the requested marker on reconsideration. Include snoozing in the proposal when useful rather than asking again after each rejection. Follow [review authorization](../../../../AGENTS.md).

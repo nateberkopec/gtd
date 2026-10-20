@@ -1,5 +1,5 @@
 # Gather Email
 
-Follow the [email skill](../../email/SKILL.md). Read `USER_CONTEXT.md`, then enumerate Fastmail `Inbox`, `+SaneLater`, and `+SaneNews` separately, using `search_email` with `in:<folder>`, pages of at most 50 and the same query with each `nextCursor` until `hasMore` is false. Read an exact message when sender, subject, date and preview do not suffice to understand it.
+Follow the [email skill](../../email/SKILL.md). Read the Email service binding in `USER_CONTEXT.md`, then enumerate every configured inbox-processing folder separately through the complete scope. Read an exact message when sender, subject, date, and preview do not suffice.
 
-For each message retain `email:<folder>:<id>`, sender, subject, folder, date, preview, and any relevant body, article URL or link. Group clearly related messages into one capture while retaining every message ID and folder. Report counts for all three queues, including zeros, and any incomplete coverage. Reading mail is not permission to archive, move or delete it.
+Retain `email:<folder>:<id>`, sender, subject, folder, date, preview, relevant body, and links. Group clearly related messages only while retaining every exact message ID and folder. Report per-folder counts, including zeros, and incomplete coverage. Gathering never archives, moves, or deletes mail.

@@ -1,13 +1,13 @@
 ---
 name: assign-context
-description: Suggest and assign context tags to actions based on where/how they can be done. Use after clarifying an item to determine what contexts (location, tool, energy level) are needed. Fetches available contexts from Todoist labels.
+description: Suggest and assign context tags to actions based on where/how they can be done. Use after clarifying an item to determine what contexts (location, tool, energy level) are needed. Reads available contexts through the Todo service.
 ---
 
 # Assign Context
 
 ## 1. Read Available Contexts
 
-Use the `todo` skill to fetch Todoist labels unless current results are already available. Use actual available labels rather than assuming generic GTD contexts exist.
+Use the `todo` skill to fetch available Todo service contexts unless current results are already available. Use actual available labels rather than assuming generic GTD contexts exist.
 
 ## 2. Propose Contexts
 
@@ -19,6 +19,6 @@ If multiple existing contexts genuinely apply, propose them together. If none fi
 
 ## 3. Apply Authorized Labels
 
-Follow the review authorization policy in `../../../AGENTS.md`. Use the `todo` skill to update an existing task or create a new one. A label update replaces the label set, so preserve unrelated labels and change only the contexts covered by the accepted proposal. Include proposed contexts in the same operation that creates a next action.
+Follow the review authorization policy in `../../../AGENTS.md`. Use the `todo` skill to update an existing task or create a new one. Preserve unrelated labels according to the Todo service binding and change only the accepted contexts. Include proposed contexts in the same operation that creates a next action.
 
 Before assigning task priority, read [Priority and Deadline Policy](../process-inbox/references/priority-and-deadline-policy.md). A context label does not replace the waiting priority or determine the task's destination.

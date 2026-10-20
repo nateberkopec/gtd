@@ -1,8 +1,8 @@
-# Review Decisions in Todoist
+# Review Decisions in the Todo service
 
 Read this reference before proposing duplicate-task corrections in inbox processing or weekly review, or when the user asks to remember or reconsider a duplicate decision.
 
-Keep all persistent review-decision state in comments on the affected Todoist tasks. Use the existing `task-comments` and `task-comment-add` tools. This convention remembers a **pair of separate commitments**, not a blanket exemption from review.
+Keep all persistent review-decision state in comments on the affected Todo service tasks. Use the `todo` skill to read and append task comments through the configured service. This convention remembers a **pair of separate commitments**, not a blanket exemption from review.
 
 ## Recall Before Proposing
 
@@ -46,4 +46,4 @@ If one write fails or its outcome is uncertain, report which comment writes are 
 
 When reconsidering, leave historical comments intact. Propose any new task changes under normal approval rules. To replace or withdraw a remembered decision, include new comments on both tasks in the proposal, give the replacement a new record identifier, and list the old record identifiers in `Supersedes`. A withdrawal records `Decision: Reconsider this pair; the prior separate-commitments decision no longer applies.` It does not authorize a merge or deletion. If a task is unavailable, report that the record cannot be fully superseded; the old pair is already ineligible for reuse.
 
-Expiration alone requires no comment mutation. Keep durable decision records only in Todoist, not in local context files, caches, checkpoints or logs of review content.
+Expiration alone requires no comment mutation. Keep durable decision records only in the Todo service, not in local context files, caches, checkpoints or logs of review content.

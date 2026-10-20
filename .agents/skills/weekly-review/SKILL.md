@@ -34,11 +34,11 @@ Goal: Empty your head and process all accumulated inputs.
 
 ### 1.1 Mind Sweep
 
-Start the mind-sweep UI with the `mindsweep` tool. Triggers scroll above the Pi prompt, and ordinary prompt submissions become captures while the sweep is active. Wait for the user's completion message before continuing. Then cover any additional mind-sweep prompts configured in `USER_CONTEXT.md`.
+Start the mind sweep using the local workflow-tool binding in `USER_CONTEXT.md`. Wait for completion before continuing, then cover any additional configured prompts.
 
 ### 1.2 Review Recent Notes
 
-Use the `notes` skill through Executor to list every note modified in the last 7 days. Follow `list-recent-notes` pagination through the complete window and preserve exact note IDs. Use titles and previews for navigation; read exact notes when their contents may imply an uncaptured commitment.
+Use the `notes` skill to list every note modified in the last 7 days. Require complete coverage of the window and preserve exact note IDs. Use titles and previews for navigation; read exact notes when their contents may imply an uncaptured commitment.
 
 Present any recently modified notes to the user:
 > "Here are notes modified in the last week: [list]. Anything here that needs capturing or acting on?"
@@ -50,9 +50,9 @@ If no recent notes:
 
 Run the `process-inbox` skill after the mind sweep and recent-notes review so their new captures are processed before Phase 2. When that skill finishes, resume this review here.
 
-### 1.4 Review Recent Mac Activity
+### 1.4 Review Recent Activity
 
-Read and complete [macOS Activity Recall](references/macos-activity-recall.md). Use the activity evidence to find forgotten commitments after inbox processing, then clarify and organize accepted findings before reviewing existing actions, duplicates, or priorities.
+Read and complete [Activity Recall](references/activity-recall.md). Use the activity evidence to find forgotten commitments after inbox processing, then clarify and organize accepted findings before reviewing existing actions, duplicates, or priorities.
 
 **Phase 1 Complete:**
 
@@ -66,11 +66,7 @@ Goal: Ensure your system accurately reflects reality.
 
 ### 2.1 Review Next Actions
 
-Open Todoist on the web for the user's self-directed walkthrough:
-
-```
-open https://app.todoist.com/app
-```
+Open the configured Todo service's web companion, if available, for the user's self-directed walkthrough.
 
 Remind the user to consider each action:
 - Is it still actionable and relevant?
@@ -79,7 +75,7 @@ Remind the user to consider each action:
 - Does a real deadline or calendar commitment need recording?
 - Is it truly blocked or waiting on someone?
 
-The user can review and edit the full list in Todoist. Independently, use the `todo` skill to fetch all active tasks and projects and inspect every task against the Next-Action Quality standard in `../clarify-item/SKILL.md`.
+The user can review and edit the full list in the Todo service. Independently, use the `todo` skill to fetch all active tasks and projects and inspect every task against the Next-Action Quality standard in `../clarify-item/SKILL.md`.
 
 Include all projects and priorities, work and personal domains, subtasks, and waiting-for items. The configured project-review scope in section 2.2 does not limit this task-quality review. Review existing business tasks without migrating or duplicating them into another store; follow `../../../AGENTS.md` and the private business action-storage rules for newly captured actions.
 
@@ -89,12 +85,12 @@ Present only quality problems in numbered batches: task ID and text, the substan
 
 Also inspect these anomaly queues, one queue at a time. Reuse the quality review's findings and decisions for overlapping tasks:
 
-1. **Overdue** — use the `todo` skill to query tasks with legacy overdue Todoist dates. Also check dedicated deadlines in the full task inventory, since Todoist's overdue filter covers due dates. Before proposing corrections, read [Priority and Deadline Policy](../process-inbox/references/priority-and-deadline-policy.md), including its dimension-specific audit snoozes. Propose correction of missed deadlines, conversion of genuine cutoffs to deadlines, or removal of unsupported dates.
-2. **Duplicates** — follow the Deduplication Audit in `../process-inbox/SKILL.md`. Before proposing corrections or remembering/reconsidering a separate-commitments decision, read [Review Decisions in Todoist](../process-inbox/references/review-decisions.md) and discover records in candidate and related task comments. Reuse end-of-inbox findings only while their evidence remains current; fresh sessions must fetch the comments again. Include near-duplicates from the quality review and all affected descendants in any proposed deletion.
+1. **Overdue** — use the `todo` skill to identify tasks with overdue legacy scheduling dates and independently inspect dedicated deadlines in the full inventory. Do not assume a provider's overdue view includes deadlines. Before proposing corrections, read [Priority and Deadline Policy](../process-inbox/references/priority-and-deadline-policy.md), including its dimension-specific audit snoozes. Propose correction of missed deadlines, conversion of genuine cutoffs to deadlines, or removal of unsupported dates.
+2. **Duplicates** — follow the Deduplication Audit in `../process-inbox/SKILL.md`. Before proposing corrections or remembering/reconsidering a separate-commitments decision, read [Review Decisions in the Todo service](../process-inbox/references/review-decisions.md) and discover records in candidate and related task comments. Reuse end-of-inbox findings only while their evidence remains current; fresh sessions must fetch the comments again. Include near-duplicates from the quality review and all affected descendants in any proposed deletion.
 3. **False waiting items** — use the waiting-for findings from the quality review. Propose corrections when evidence shows no dependency; ask when the communication or blocking state is unknown.
-4. **Stale/dusty** — from the active inventory, select tasks with no due date that were created more than 90 days ago. Propose keeping active, tickling for later, or deleting; ask when commitment is unclear. Staleness alone never justifies P2. A kept task changes priority only if it meets the same criteria as any other task.
+4. **Stale/dusty** — from the active inventory, select tasks with no due date that were created more than 90 days ago. Propose keeping active, tickling for later, or deleting; ask when commitment is unclear. Staleness alone never justifies time-sensitive priority. A kept task changes priority only if it meets the same criteria as any other task.
 
-Before assigning or reviewing priority, timing or snoozes, read [Priority and Deadline Policy](../process-inbox/references/priority-and-deadline-policy.md). When running the full priority/deadline audit, follow [Priority and Deadline Audit](../process-inbox/references/priority-and-deadline-audit.md). Reuse Phase 1 findings while their evidence remains current. The stale check uses the Todoist creation date, includes subtasks, and runs every weekly review. Keep review decision-only; execute work only through an explicit `/two-minutes` override.
+Before assigning or reviewing priority, timing or snoozes, read [Priority and Deadline Policy](../process-inbox/references/priority-and-deadline-policy.md). When running the full priority/deadline audit, follow [Priority and Deadline Audit](../process-inbox/references/priority-and-deadline-audit.md). Reuse Phase 1 findings while their evidence remains current. The stale check uses the Todo service creation date, includes subtasks, and runs every weekly review. Keep review decision-only; execute work only through an explicit `/two-minutes` override.
 
 ### 2.2 Review Projects
 
@@ -117,13 +113,13 @@ Report outcome projects reviewed separately from containers and lists scanned. C
 
 ### 2.3 Review Waiting For
 
-Use the `todo` skill to fetch active P4 tasks.
+Use the `todo` skill to fetch active waiting tasks.
 
 > "Let's check what you're waiting for from others."
 
 Review progress and follow-up needs, reusing the waiting-for quality assessment from section 2.1. Ask about new or unresolved status information rather than re-clarifying every entry.
 
-Then use the `email` skill to inspect the user's **Sent folder for the last 7 days**. Page through the complete `in:Sent after:7d` result in the user's timezone. Read messages to identify requests, delegated work, unanswered questions, and commitments that may need follow-up. For candidates, search relevant replies in Inbox and Archive and reuse existing actions and waiting-for entries.
+Then use the `email` skill to inspect every message in the configured sent folder for the last 7 days in the user's timezone. Read messages to identify requests, delegated work, unanswered questions, and commitments that may need follow-up. For candidates, search relevant replies in the configured reply-search scope and reuse existing actions and waiting-for entries.
 
 Present only likely follow-up or waiting-for gaps, with the sent date, recipient, subject/message ID, reason, and proposed next action or dependency. Ask the user whether follow-up is needed or the matter was resolved elsewhere; apply only accepted changes. Report how many sent messages were checked and any coverage or reply-search limitations.
 
@@ -162,16 +158,16 @@ Goal: Strategic thinking and possibility review.
 
 ### 3.1 Review Someday/Maybe
 
-Use the `notes` skill through Executor to inventory every active note whose body contains `#somedaymaybe`. Require complete query coverage and use titles and snippets only for navigation.
+Use the `notes` skill to inventory every active note whose body contains `#somedaymaybe`. Require complete query coverage and use titles and snippets only for navigation.
 
-Read each note's complete content by exact ID before asking for dispositions; snippets alone are not sufficient. Separate work and personal ideas into distinct review batches using the domains configured in `USER_CONTEXT.md`, using contents as well as folders to identify the domain. If the domain is unclear, ask rather than guessing. Review about five notes from one domain at a time, with a heading naming the domain and subheadings giving each source note's title and folder so separate notes are not mistaken for one combined note. Present every individual idea as its own bullet line beneath its source note heading. For large notes, use smaller idea batches and identify the continuation. Propose misfiled notes for movement to the appropriate folder; move or create folders only with user authorization and verify the resulting placement. End each line with the source note's short ID, such as `(p830)`, while retaining the exact ID for tool calls. Keep each displayed idea, including its source ID, to 280 characters or fewer; summarize longer ideas without losing their core meaning. Supporting details and links remain in the original note: this display format does not authorize rewriting, splitting, or merging notes. Report note coverage separately from idea lines. If the user explicitly chooses overview or skips a note, honor that choice without changing it.
+Read each note's complete content by exact ID before asking for dispositions; snippets alone are not sufficient. Separate work and personal ideas into distinct review batches using the domains configured in `USER_CONTEXT.md`, using contents as well as folders to identify the domain. If the domain is unclear, ask rather than guessing. Review about five notes from one domain at a time, with a heading naming the domain and subheadings giving each source note's title and folder so separate notes are not mistaken for one combined note. Present every individual idea as its own bullet line beneath its source note heading. For large notes, use smaller idea batches and identify the continuation. Propose misfiled notes for movement to the appropriate folder; move or create folders only with user authorization and verify the resulting placement. End each line with an unambiguous short source ID while retaining the exact ID for service operations. Keep each displayed idea, including its source ID, to 280 characters or fewer; summarize longer ideas without losing their core meaning. Supporting details and links remain in the original note: this display format does not authorize rewriting, splitting, or merging notes. Report note coverage separately from idea lines. If the user explicitly chooses overview or skips a note, honor that choice without changing it. When full text is requested, present it in manageable pages.
 
 > "Let's look at your Someday/Maybe list. Any of these ready to become active projects?"
 
 For each note or selected idea within it:
 - **Activate:** Create project, define next action
 - **Keep:** Still interesting, leave it
-- **Delete:** No longer appeals. After acceptance, re-read the exact note ID, pass its fresh content hash to the Notes deletion operation, and verify that it moved to Recently Deleted. Never delete by title alone.
+- **Delete:** No longer appeals. After acceptance, use `notes` to re-read and recoverably delete the exact note, with its configured revision protection and verification. Never delete by title alone.
 
 ### 3.2 New Ideas and Possibilities
 
@@ -204,16 +200,16 @@ At the end, summarize:
 - Outcome projects reviewed: [N]
 - Containers and lists scanned: [N]
 - Waiting-for items checked: [N]
-- Mac activity sources checked: [N]
-- Mac activity candidates reviewed: [N]
+- Activity recall sources checked: [N]
+- Activity recall candidates reviewed: [N]
 
-## Tools Used
+## Capabilities Used
 
-- `todo` skill through Executor - Todoist queues and mutations
-- `email` skill through Executor - Fastmail review
-- `calendar-management` skill through Executor - Calendar review
-- `notes` skill through Executor - Apple Notes review
-- `mindsweep` - Interactive mind-sweep UI and capture
+- `todo` skill - the Todo service queues and mutations
+- `email` skill - the Email service review
+- `calendar-management` skill - Calendar review
+- `notes` skill - the Notes service review
+- Configured mind-sweep capability - Interactive capture
 - `process-inbox` skill - For Phase 1
 - `clarify-item` skill - For new captures
 - `assign-context` skill - For new actions

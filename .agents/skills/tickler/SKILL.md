@@ -1,58 +1,44 @@
 ---
 name: tickler
-description: Manage the GTD tickler file in Apple Reminders through Executor. Use when something should resurface on a specific future date or when reviewing, editing, completing, or deleting surfaced tickler reminders.
+description: Use the configured Tickler service to create future resurfacing reminders and review, edit, complete, or delete due and overdue reminders, including recurrence.
 ---
 
-# Tickler
+# Tickler Service
 
-Apple Reminders is the GTD tickler backend. A tickler reminder surfaces on its due date and is then clarified like any other input. Do not use a calendar merely to make an item resurface.
+## Resolve the Service
 
-## Call Apple Reminders
+Read the Tickler service binding in `USER_CONTEXT.md`. Follow [Service Conventions](../../../docs/SERVICES.md). Resolve the default list for creation or the exact named list when specified. Preserve exact reminder and list IDs, never display indexes.
 
-1. Use `server-1_execute`; never bypass Executor with a local Reminders backend.
-2. Discover the current profile, account, operation path, and signature with `tools.search({ query: "Apple Reminders ..." })`. Use those identifiers in a subsequent execution; do not hardcode profile, account, list, or reminder IDs in repository instructions.
-3. Use `get_default_list` for creation unless the user specifies another list. Use `list_lists` to resolve any named list and to map list IDs during review.
-4. Preserve exact reminder and list IDs for proposals and mutations. Never use a display index.
+A tickler surfaces on its due date and is clarified like any other input. Use calendar events only for commitments that must occur at a specific date or time.
 
 ## Create Ticklers
 
-1. Confirm the date only when the user did not provide it. Write a concise title that will be understandable when it resurfaces.
-2. Use `create_reminder` in the resolved default list unless the user chose another list. For a date-only tickler, set an ISO date with `all_day: true` and omit the timezone. For a timed reminder, use an ISO date-time and the IANA timezone from [USER_CONTEXT.md](../../../USER_CONTEXT.md#preferences-and-home-location).
-3. Preserve supporting material in `notes` and one relevant source link in `url` when supplied.
-4. After creation, verify the exact returned ID, list ID, title, due date, all-day state, notes, URL, and recurrence. If the outcome is uncertain, search for the proposed fields before retrying.
+1. Ask for a date only when it is missing. Write a title understandable when it resurfaces.
+2. Use the resolved list. Preserve date-only versus timed semantics using the binding's encoding and the home timezone for timed reminders.
+3. Preserve supporting notes, relevant source links, and accepted recurrence.
+4. Verify returned ID, list, title, date, all-day state, notes, URL, and recurrence. If uncertain, search for the proposed fields before considering a retry.
 
-Use calendar events only for commitments that must occur at a specific date or time.
+## Recurrence
 
-## Recurring Ticklers
-
-Create recurrence with the structured `recurrence` fields supported by `create_reminder`:
-
-- `frequency`: `daily`, `weekly`, `monthly`, or `yearly`
-- `interval`: repeat every N units
-- `days_of_week`, `days_of_month`, `months_of_year`, or `set_positions` when needed
-- `end_date` or `occurrence_count`, never an invented end condition
-
-A recurrence requires a due date that defines the first occurrence. Completing a recurring reminder should roll it to its next occurrence in Reminders; verify the resulting incomplete occurrence rather than creating another reminder.
-
-To change a schedule, re-fetch the exact reminder, then use `update_reminder` with only accepted fields. Use `clear_recurrence` only when removing the schedule was accepted. Verify the updated recurrence and due date afterward.
+- Use supported structured recurrence to express the accepted frequency, interval, selected weekdays/month days/months/positions, and end condition. Never invent an end condition.
+- The due date defines the first occurrence.
+- Completing a recurring reminder must advance the existing series, not create a duplicate. Verify the next incomplete occurrence according to the binding.
+- Re-fetch before schedule changes. Send only accepted changes; remove recurrence only when that removal was accepted. Verify recurrence and date afterward.
 
 ## Review Surfaced Ticklers
 
-Read the home timezone from `USER_CONTEXT.md`. Fetch incomplete reminders across all lists with due dates through the end of today, then separate:
+Read the home timezone. Fetch every incomplete reminder across all lists due through the end of today. Separate overdue items (before today, or timed before now) from today's all-day and upcoming timed reminders.
 
-- **Overdue:** due before today, or a timed reminder before now
-- **Due:** all-day reminders due today and timed reminders due today that have not passed
+Follow the binding's limits and continuation rules. Report incomplete coverage when a saturated result cannot be continued.
 
-Use a sufficiently high limit for the complete reminder inventory. If the response supplies `nextCursor` or otherwise indicates truncation and no continuation input is available, report incomplete coverage.
-
-Process surfaced reminders through `clarify-item`. Read the exact current reminder before proposing or applying a mutation, including its title, list, due date, notes, URL, recurrence, and completion state.
+Process surfaced items through `clarify-item`. Read the exact current reminder, including title, list, date, notes, URL, recurrence, and completion state, before proposing or applying changes.
 
 ## Complete, Edit, and Delete
 
 Follow the review authorization policy in `AGENTS.md`.
 
-- Complete an accepted reminder with `complete_reminder`; verify its completed state or the next occurrence for a recurring reminder.
-- Edit with `update_reminder`, sending only accepted replacement fields or explicit `clear_*` flags; omitted fields remain unchanged.
-- Delete an accepted reminder with `delete_reminder`. For more than three reminders, reconfirm the exact current count and identities first.
-- Use bulk complete/delete only for a displayed, accepted set. Run the supported dry run first, compare every exact ID, then apply once.
-- After mutation, re-fetch by exact ID or query the same list. Report partial failures or uncertain outcomes without retrying successful writes.
+- Complete only accepted reminders; verify completion or the next recurring occurrence.
+- Send only accepted field changes or explicit removals; preserve omitted fields.
+- Reconfirm deletion of more than three reminders with exact current identities and count.
+- Use bulk operations only for a displayed accepted set. If the binding supports a dry run, run it first and compare every exact ID before applying once.
+- Re-fetch by exact ID or query the same list after writes. Report partial failures and uncertain outcomes without replaying successful writes.

@@ -10,5 +10,5 @@ Source rules:
 
 - [Filesystem](gather-filesystem.md)
 - [Email](gather-email.md)
-- [Todoist](gather-todoist.md)
+- [Todo](gather-todo.md)
 - [Tickler](gather-tickler.md)
