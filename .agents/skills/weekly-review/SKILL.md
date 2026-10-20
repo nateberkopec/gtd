@@ -173,19 +173,13 @@ For each note or selected idea within it:
 - **Keep:** Still interesting, leave it
 - **Delete:** No longer appeals. After acceptance, re-read the exact note ID, pass its fresh content hash to the Notes deletion operation, and verify that it moved to Recently Deleted. Never delete by title alone.
 
-### 3.2 Billionaire Review
-
-Refresh the full active-task inventory through the `todo` skill.
-
-Assess every task using the `billionaire` skill's buy-back criteria: time and attention removed, suitability for a specialist or service, delegation overhead, residual user work, and risk. Present exactly the five strongest candidates, ranked, with the task ID and text, what to pay for, why it is a strong candidate, and what the user would still need to do. This is a candidate review, not researched provider mode: do not research providers, change tasks, make purchases, or contact anyone unless the user requests it.
-
-### 3.3 New Ideas and Possibilities
+### 3.2 New Ideas and Possibilities
 
 > "Based on this review, any new ideas or projects emerging? Anything you want to start?"
 
 Capture new projects or someday/maybe items.
 
-### 3.4 Review Roles and Balance
+### 3.3 Review Roles and Balance
 
 > "Think about your various life roles (work, family, personal, health). Is any area being neglected?"
 
@@ -194,7 +188,7 @@ If imbalance detected, consider:
 - Delegating in overloaded areas
 - Saying no to new commitments
 
-### 3.5 Goals Check
+### 3.4 Goals Check
 
 > "How do your current projects align with your bigger goals? Anything missing?"
 
