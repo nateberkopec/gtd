@@ -1,0 +1,26 @@
+#!/bin/sh
+set -eu
+
+cd "$(dirname "$0")/.."
+worktree=$(pwd -P)
+git_dir=$(git rev-parse --absolute-git-dir)
+common_dir=$(git rev-parse --path-format=absolute --git-common-dir)
+[ "$git_dir" != "$common_dir" ] || exit 0
+
+source_checkout=${PASEO_SOURCE_CHECKOUT_PATH:-$(dirname "$common_dir")}
+source_context="$source_checkout/user-context"
+
+for source in "$source_context"/*.md "$source_context"/services/*.md; do
+    [ -f "$source" ] || continue
+    relative="user-context/${source#"$source_context"/}"
+    case "$relative" in
+        user-context/README.md|*.example.md) continue ;;
+    esac
+    git check-ignore -q -- "$relative" || continue
+    destination="$worktree/$relative"
+    if [ -e "$destination" ] || [ -L "$destination" ]; then
+        continue
+    fi
+    mkdir -p "$(dirname "$destination")"
+    ln -s "$source" "$destination"
+done
