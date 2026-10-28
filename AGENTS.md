@@ -11,7 +11,7 @@ Prefer `trash` for deletion.
 - Follow [Service Conventions](docs/SERVICES.md): service skills explain how to operate a capability; workflow skills explain GTD decisions and sequencing. Workflows call service skills rather than repeating provider mechanics. Discover current MCP tools and signatures through the configured route before access.
 - Before routing a business action, read `user-context/business-actions.md` for destination rules and validation; otherwise use the Todo service. Review existing actions in place without migrating or duplicating them.
 - Do not access (or attempt to access) external services through CLIs. Always use MCP instead.
-- During reviews, presenting or discussing a proposal does not authorize changes. Apply changes when the user clearly requests them or accepts the displayed proposal; do not require special wording. Acceptance covers the proposed operations, not additional cleanup. `next`, `continue`, `done`, `all good`, and `/next` advance without changes.
+- During reviews, presenting or discussing a proposal does not authorize changes. Apply changes when the user clearly requests them or accepts the displayed proposal; do not require special wording. Acceptance covers the proposed operations, not additional cleanup. `next`, `continue`, `all good`, and `/next` advance without changes. `done` means the item has no remaining next action: close it at its source (see process-inbox Batch Decisions); a bare `done` on a batch applies to every displayed item, subject to the deletion reconfirmation threshold.
 - Apply accepted changes once, then re-fetch and verify. Re-fetch, show the exact plan, and reconfirm only before deleting a project, deleting over three items, or if names/IDs/counts changed.
 
 ## Maintainer

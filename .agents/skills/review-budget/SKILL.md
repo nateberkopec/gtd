@@ -22,7 +22,7 @@ Present small numbered batches, normally 3–5 transactions. Show date, payee, a
 - **Payee-history suggestion:** optional, explicitly labeled heuristic; never present it as native advice.
 - **Proposed action:** exact category change and, separately, whether approval is proposed. Categorization does not authorize approval.
 
-Highlight disagreements. Ask for acceptance, corrections, or explicit deferral. `next`, `continue`, `done`, `all good`, and `/next` authorize neither financial writes nor deferral. A correction revises the proposal unless it clearly instructs an exact change. Apply only accepted operations through the `budget` skill and its configured connector approval, then re-read and verify. Keep unresolved items visible and do not repeat explicit deferrals within the review.
+Highlight disagreements. Ask for acceptance, corrections, or explicit deferral. `next`, `continue`, `all good`, and `/next` authorize neither financial writes nor deferral. Ask what an ambiguous `done` means; it never authorizes financial writes. A correction revises the proposal unless it clearly instructs an exact change. Apply only accepted operations through the `budget` skill and its configured connector approval, then re-read and verify. Keep unresolved items visible and do not repeat explicit deferrals within the review.
 
 ## Remaining Unapproved Transactions
 
