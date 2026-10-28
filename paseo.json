@@ -1,0 +1,5 @@
+{
+  "worktree": {
+    "setup": ["cd \"$PASEO_WORKTREE_PATH\" && ./.agents/setup"]
+  }
+}

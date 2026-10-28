@@ -27,4 +27,10 @@ Keep maintained files below 4,000 bytes. Skill entry points link to references l
 - `docs/AGENTNATIVE.md` — architecture reference index.
 - `docs/SERVICES.md` — service/workflow convention index.
 
-There is no local application, installer, dependency setup, or CI suite.
+## Paseo Worktrees
+
+Paseo runs `.agents/setup` from the new worktree through `paseo.json`. The script links ignored private Markdown files in `user-context/` and `user-context/services/` from the source checkout, using `PASEO_SOURCE_CHECKOUT_PATH` or Git's common directory to locate it. Existing paths, including dangling symlinks, are preserved; tracked context and examples stay local to the worktree. Links share the source files, so edits affect the source checkout too.
+
+Run `./.agents/setup` to set up an existing linked worktree. Repeated runs are safe, and running it in the main checkout does nothing. Pi's normal project loading handles the tracked extensions and gatherer agents; no additional trust configuration is needed.
+
+There is no local application, dependency setup, or CI suite.
