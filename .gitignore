@@ -1,0 +1,34 @@
+# Environment variables
+.env
+fnox.toml
+/user-context/*
+!/user-context/README.md
+!/user-context/*.example.md
+!/user-context/services/
+/user-context/services/*
+!/user-context/services/*.example.md
+
+# Pi tool metadata (prompts are a symlink to .agents/commands)
+.pi/*
+!.pi/prompts
+!.pi/extensions/
+!.pi/extensions/**
+!.pi/agents/
+!.pi/agents/**
+
+/tmp/
+
+# Logs
+*.log
+/log/
+/logs/
+
+# OS specific files
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+Icon?
+ehthumbs.db
+Thumbs.db
