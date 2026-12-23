@@ -1,6 +1,6 @@
 ## Inbox Sources
 
-- **Filesystem inbox** — every entry, including hidden entries except configured metadata exclusions, in the path configured in [Personal Context](../../../../user-context/profile.md#important-locations).
+- **Filesystem inbox** — every entry, including hidden entries except configured metadata exclusions, in the path configured in Personal Context (GTD context `profile.md`).
 - **Physical inbox** — papers, notes, objects, and other physical captures supplied by the user when asked.
 - **Email inboxes** — the complete contents of every inbox-processing folder configured for the Email service.
 - **Todo inbox** — every active task in the Todo service Inbox, including its description, comments, attachment URLs, and attachment transcriptions.
@@ -16,6 +16,6 @@ Ask once for a complete list, then include those entries in normal numbered batc
 
 ### Filesystem Inbox
 
-Read the inbox path from `user-context/profile.md` and filesystem handling from `user-context/local-tools.md`. Inventory hidden entries too, applying only configured metadata exclusions and cleanup. Inspect every capture under its existing name and display images before proposing dispositions.
+Read the inbox path from GTD context `profile.md` (`gtd-context/references/profile.md` or local `user-context/profile.md`) and filesystem handling from GTD context `local-tools.md` (`gtd-context/references/local-tools.md` or local `user-context/local-tools.md`). Inventory hidden entries too, applying only configured metadata exclusions and cleanup. Inspect every capture under its existing name and display images before proposing dispositions.
 
 Include useful renames in the proposal and rename only when authorized. If a destination exists, show the collision and ask rather than overwrite. The bulk-deletion threshold does not apply to renames. Delete captures only under an explicitly accepted disposition.

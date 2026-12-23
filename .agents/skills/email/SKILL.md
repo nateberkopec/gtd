@@ -7,7 +7,7 @@ description: Use the configured Email service to read and manage messages, threa
 
 ## Resolve the Service
 
-Read the Email service binding in `user-context/services/email.md`. Read shared access instructions in `user-context/access.md` first. Follow [Service Conventions](../../../docs/SERVICES.md) for discovery, missing capabilities, approval, and verification. Workflow judgment belongs to the calling skill.
+Read the Email service binding in GTD context `services/email.md` (`gtd-context/references/services/email.md` or local `user-context/services/email.md`). Read shared access instructions in GTD context `access.md` (`gtd-context/references/access.md` or local `user-context/access.md`) first. Follow GTD service conventions (discover exact tools via the configured route, report missing capabilities without switching providers, honor approval gates, and re-fetch to verify mutations) for discovery, missing capabilities, approval, and verification. Workflow judgment belongs to the calling skill.
 
 ## Read Mail
 

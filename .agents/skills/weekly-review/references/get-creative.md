@@ -11,7 +11,7 @@ Review a rotating sample, not the whole list. Use the `notes` skill to inventory
 - Relevant: plausibly advances an active project, area, or current goal.
 - Oldest: longest since last review, or since capture if never reviewed.
 
-Read each chosen note completely by exact ID. Group by work and personal domain using `user-context/services/todo.md`; ask when unclear. Under each note's title and folder, list its distinct ideas as single lines of 280 characters or fewer, summarizing without changing the note. Keep is the default: do not label idea lines with a disposition. After the idea lines, list exceptions and other proposals (Activate, Revisit later, Delete, or a question) in a separate **Proposed changes** section, each naming its source note: ideas that now fit an active project, duplicates across notes, and stale ideas that no longer fit current goals. Report how many notes were reviewed and how many remain unreviewed.
+Read each chosen note completely by exact ID. Group by work and personal domain using GTD context `services/todo.md` (`gtd-context/references/services/todo.md` or local `user-context/services/todo.md`); ask when unclear. Under each note's title and folder, list its distinct ideas as single lines of 280 characters or fewer, summarizing without changing the note. Keep is the default: do not label idea lines with a disposition. After the idea lines, list exceptions and other proposals (Activate, Revisit later, Delete, or a question) in a separate **Proposed changes** section, each naming its source note: ideas that now fit an active project, duplicates across notes, and stale ideas that no longer fit current goals. Report how many notes were reviewed and how many remain unreviewed.
 
 > "Here are this week's someday/maybe picks. Anything ready to become active, worth a revisit date, or ready to let go?"
 
@@ -40,7 +40,7 @@ If imbalance detected, consider:
 
 ### 3.4 Goals Check
 
-Read the goals source configured in `user-context/review.md`, if present.
+Read the goals source configured in GTD context `review.md` (`gtd-context/references/review.md` or local `user-context/review.md`), if present.
 
 > "How do your current projects align with your bigger goals? Anything missing?"
 

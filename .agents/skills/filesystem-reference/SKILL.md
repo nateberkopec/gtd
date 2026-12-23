@@ -16,7 +16,7 @@ This skill files non-actionable reference material into a trusted filesystem ref
 
 ## Default Roots
 
-Read the filesystem reference root and inbox in [Personal Context](../../../user-context/profile.md#important-locations) before choosing or inspecting a destination.
+Read the filesystem reference root and inbox in Personal Context (GTD context `profile.md`) before choosing or inspecting a destination.
 
 Honor an explicitly requested destination. Otherwise, route existing files to the reference root above, non-file reference notes to the Notes service through the `notes` skill, and read/review URLs to the Read/review service. Inspect and use the default without asking the user to reconfirm it; do not convert existing files into the Notes service automatically.
 
@@ -25,7 +25,7 @@ Honor an explicitly requested destination. Otherwise, route existing files to th
 - **Reference is non-actionable.** If an item needs action, create a task/project first, then file the reference.
 - **Read/Review lives in the Read/review service.** Send it through the `read-review` skill; keep only reference material in this library.
 - **Keep filing lightweight.** Prefer existing folders, shallow hierarchies, and consistent naming.
-- **Authorized changes only.** Follow the review authorization policy in `../../../AGENTS.md`; use the configured recoverable deletion mechanism for accepted deletions.
+- **Authorized changes only.** Follow the review authorization policy in the session `AGENTS.md`; use the configured recoverable deletion mechanism for accepted deletions.
 - **Inbox is temporary.** Empty the filesystem inbox during processing; don’t store reference there.
 
 ## Workflow
@@ -38,7 +38,7 @@ Use the requested destination or the defaults above. If a migration source is mi
 
 Sources can include:
 - Files explicitly provided by the user
-- The filesystem inbox from `user-context/profile.md`
+- The filesystem inbox from GTD context `profile.md` (`gtd-context/references/profile.md` or local `user-context/profile.md`)
 - Legacy reference roots (old sync)
 
 ### 3) Decide the Destination

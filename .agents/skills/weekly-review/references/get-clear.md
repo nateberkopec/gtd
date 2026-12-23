@@ -4,7 +4,7 @@ Goal: Empty your head and process all accumulated inputs.
 
 ### 1.1 Mind Sweep
 
-Ask the user whether they're ready for the mind sweep and wait for their confirmation. Only then start it using the binding in `user-context/local-tools.md`. Reaching this step alone does not authorize starting it. Wait for completion before continuing, then cover any additional prompts in `user-context/review.md`.
+Ask the user whether they're ready for the mind sweep and wait for their confirmation. Only then start it using the binding in GTD context `local-tools.md` (`gtd-context/references/local-tools.md` or local `user-context/local-tools.md`). Reaching this step alone does not authorize starting it. Wait for completion before continuing, then cover any additional prompts in GTD context `review.md` (`gtd-context/references/review.md` or local `user-context/review.md`).
 
 ### 1.2 Review Recent Notes
 

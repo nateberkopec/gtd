@@ -1,6 +1,6 @@
 # Priority and Deadline Policy
 
-Read before assigning or reviewing priority, timing, routing, or audit snoozes. The procedure is in [Priority and Deadline Audit](priority-and-deadline-audit.md). The Todo service binding in `user-context/services/todo.md` maps these meanings to provider values and fields.
+Read before assigning or reviewing priority, timing, routing, or audit snoozes. The procedure is in [Priority and Deadline Audit](priority-and-deadline-audit.md). The Todo service binding in GTD context `services/todo.md` (`gtd-context/references/services/todo.md` or local `user-context/services/todo.md`) maps these meanings to provider values and fields.
 
 ## Priority Is Independent of Deadlines
 
@@ -42,4 +42,4 @@ Rejection leaves a task unchanged. Snooze only when requested or included in an 
 - Deadline-audit snooze suppresses date/deadline recommendations only.
 - Apply both only when both exclusions are authorized. Neither suppresses duplicates or task-quality review.
 
-Use the Todo service binding's persistent markers. Keep the other dimension active, and remove only the requested marker on reconsideration. Include snoozing in the proposal when useful rather than asking again after each rejection. Follow [review authorization](../../../../AGENTS.md).
+Use the Todo service binding's persistent markers. Keep the other dimension active, and remove only the requested marker on reconsideration. Include snoozing in the proposal when useful rather than asking again after each rejection. Follow the session `AGENTS.md` review authorization policy.

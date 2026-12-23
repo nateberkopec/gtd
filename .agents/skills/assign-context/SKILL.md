@@ -19,6 +19,6 @@ If multiple existing contexts genuinely apply, propose them together. If none fi
 
 ## 3. Apply Authorized Labels
 
-Follow the review authorization policy in `../../../AGENTS.md`. Use the `todo` skill to update an existing task or create a new one. Preserve unrelated labels according to the Todo service binding and change only the accepted contexts. Include proposed contexts in the same operation that creates a next action.
+Follow the review authorization policy in the session `AGENTS.md`. Use the `todo` skill to update an existing task or create a new one. Preserve unrelated labels according to the Todo service binding and change only the accepted contexts. Include proposed contexts in the same operation that creates a next action.
 
 Before assigning task priority, read [Priority and Deadline Policy](../process-inbox/references/priority-and-deadline-policy.md). A context label does not replace the waiting priority or determine the task's destination.

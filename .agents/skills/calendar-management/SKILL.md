@@ -7,7 +7,7 @@ description: Use the configured Calendar service to read, create, edit, and dele
 
 ## Resolve the Service and Permissions
 
-Read the Calendar service binding in `user-context/services/calendar.md`, including exact names, default writable calendar, confirmation requirements, and read-only subscriptions. Read shared access instructions in `user-context/access.md` first. Follow [Service Conventions](../../../docs/SERVICES.md). If permissions or the default are missing, list calendars and ask before writing. Never modify a read-only subscription.
+Read the Calendar service binding in GTD context `services/calendar.md` (`gtd-context/references/services/calendar.md` or local `user-context/services/calendar.md`), including exact names, default writable calendar, confirmation requirements, and read-only subscriptions. Read shared access instructions in GTD context `access.md` (`gtd-context/references/access.md` or local `user-context/access.md`) first. Follow GTD service conventions (discover exact tools via the configured route, report missing capabilities without switching providers, honor approval gates, and re-fetch to verify mutations). If permissions or the default are missing, list calendars and ask before writing. Never modify a read-only subscription.
 
 ## Read Events
 

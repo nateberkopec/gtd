@@ -1,6 +1,6 @@
 # Record an Accepted Review Decision
 
-Show remembering as part of the proposal: the exact task IDs, decision and reason, relevant facts, invalidation conditions, and the comment writes on **both** tasks. Include a review-after date only when requested or accepted. Follow the review authorization policy in `../../../../AGENTS.md`: confirming that tasks are separate supplies the decision, but authorizes storage only when the comment writes were also requested or included in the accepted proposal. Advance-only replies (`next`, `continue`, `all good`, `/next`) create no comments.
+Show remembering as part of the proposal: the exact task IDs, decision and reason, relevant facts, invalidation conditions, and the comment writes on **both** tasks. Include a review-after date only when requested or accepted. Follow the review authorization policy in the session `AGENTS.md`: confirming that tasks are separate supplies the decision, but authorizes storage only when the comment writes were also requested or included in the accepted proposal. Advance-only replies (`next`, `continue`, `all good`, `/next`) create no comments.
 
 Use this legible convention. Fill values from observed task data and the user's explanation, not invented facts:
 

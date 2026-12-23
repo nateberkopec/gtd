@@ -26,7 +26,7 @@ Ask:
 
 ## Review Mutation Safety
 
-Follow the review authorization and reconfirmation policy in `../../../AGENTS.md`. Use known information to propose changes; helper-skill questions are conditional, not mandatory interviews.
+Follow the review authorization and reconfirmation policy in the session `AGENTS.md`. Use known information to propose changes; helper-skill questions are conditional, not mandatory interviews.
 
 ## Review Sequence
 
