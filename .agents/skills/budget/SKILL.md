@@ -7,7 +7,7 @@ description: Use the configured Budget service to read budgets and transactions,
 
 ## Resolve and Read
 
-Read the Budget service binding in `user-context/services/budget.md`. Read shared access instructions in `user-context/access.md` first. Follow [Service Conventions](../../../docs/SERVICES.md), including the configured connector approval policy. Never use the web companion as a substitute for service reads or writes.
+Read the Budget service binding in GTD context `services/budget.md` (`gtd-context/references/services/budget.md` or local `user-context/services/budget.md`). Read shared access instructions in GTD context `access.md` (`gtd-context/references/access.md` or local `user-context/access.md`) first. Follow GTD service conventions (discover exact tools via the configured route, report missing capabilities without switching providers, honor approval gates, and re-fetch to verify mutations), including the configured connector approval policy. Never use the web companion as a substitute for service reads or writes.
 
 - Verify the configured default budget against available budgets. If missing, ask the user to select one; use a different budget only when requested.
 - Follow the binding's monetary units, read projections, pagination, and rate limits. Use exact current records before edits. Report unavailable reads as unavailable, not as empty queues or a healthy budget.

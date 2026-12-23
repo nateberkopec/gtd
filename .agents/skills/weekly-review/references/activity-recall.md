@@ -4,7 +4,7 @@ Use the configured Activity recall service as a second-pass memory prompt after 
 
 ## Resolve and Read
 
-Read source selection, access instructions, exclusions, and coverage limitations from `user-context/services/activity-recall.md`. If no service is configured, report the step unavailable rather than selecting local sources implicitly. Follow [Service Conventions](../../../../docs/SERVICES.md).
+Read source selection, access instructions, exclusions, and coverage limitations from GTD context `services/activity-recall.md` (`gtd-context/references/services/activity-recall.md` or local `user-context/services/activity-recall.md`). If no service is configured, report the step unavailable rather than selecting local sources implicitly. Follow GTD service conventions (discover exact tools via the configured route, report missing capabilities without switching providers, honor approval gates, and re-fetch to verify mutations).
 
 Cover the previous seven calendar days in the home timezone; ask if the timezone is missing. Follow every page and report inaccessible or incomplete sources as unchecked. Keep extracted activity in-session rather than durable files. Use read-only access and never alter permissions or source data.
 

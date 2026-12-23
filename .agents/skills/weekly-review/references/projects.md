@@ -1,6 +1,6 @@
 ### 2.2 Review Projects
 
-Use the `todo` skill to inventory all active projects under the outcome-project review roots configured in `user-context/services/todo.md`, including empty ones. If no scope is configured, include all active projects. The [next-action quality review](next-action-quality.md) always covers all tasks.
+Use the `todo` skill to inventory all active projects under the outcome-project review roots configured in GTD context `services/todo.md` (`gtd-context/references/services/todo.md` or local `user-context/services/todo.md`), including empty ones. If no scope is configured, include all active projects. The [next-action quality review](next-action-quality.md) always covers all tasks.
 
 Distinguish committed **outcome projects** from organizational containers, general action buckets, and reference/choice lists. Scan the latter for classification, but do not count them as outcome projects. An empty project is not evidence that its commitment is finished.
 

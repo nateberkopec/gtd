@@ -22,7 +22,7 @@ For each upcoming event:
 
 ### 2.6 Apply the Week Schedule
 
-If a week planner command is configured in `user-context/review.md`, use `calendar-management` to inspect the timeboxing calendar for the current Monday–Sunday week. Existing events on that calendar are hard conflicts to keep. Present the current weekly hour budget alongside those existing events, discuss any budget adjustments with the user, then run the configured command for the current Monday to fill in the remaining free slots without overwriting existing events. Verify the resulting schedule and discuss any final modifications. If no command is configured, skip this step.
+If a week planner command is configured in GTD context `review.md` (`gtd-context/references/review.md` or local `user-context/review.md`), use `calendar-management` to inspect the timeboxing calendar for the current Monday–Sunday week. Existing events on that calendar are hard conflicts to keep. Present the current weekly hour budget alongside those existing events, discuss any budget adjustments with the user, then run the configured command for the current Monday to fill in the remaining free slots without overwriting existing events. Verify the resulting schedule and discuss any final modifications. If no command is configured, skip this step.
 
 **Phase 2 Complete:**
 > "Phase 2 complete! Your system is current. Ready for Phase 3?"

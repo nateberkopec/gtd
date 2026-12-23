@@ -7,7 +7,7 @@ description: Use the configured Tickler service to create future resurfacing rem
 
 ## Resolve the Service
 
-Read the Tickler service binding in `user-context/services/tickler.md`. Read shared access instructions in `user-context/access.md` first. Follow [Service Conventions](../../../docs/SERVICES.md). Resolve the default list for creation or the exact named list when specified. Preserve exact reminder and list IDs, never display indexes.
+Read the Tickler service binding in GTD context `services/tickler.md` (`gtd-context/references/services/tickler.md` or local `user-context/services/tickler.md`). Read shared access instructions in GTD context `access.md` (`gtd-context/references/access.md` or local `user-context/access.md`) first. Follow GTD service conventions (discover exact tools via the configured route, report missing capabilities without switching providers, honor approval gates, and re-fetch to verify mutations). Resolve the default list for creation or the exact named list when specified. Preserve exact reminder and list IDs, never display indexes.
 
 A tickler surfaces on its due date and is clarified like any other input. Use calendar events only for commitments that must occur at a specific date or time.
 

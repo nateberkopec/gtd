@@ -11,7 +11,7 @@ Remind the user to consider each action:
 
 The user can review and edit the full list in the Todo service. Independently, use the `todo` skill to fetch all active tasks and projects and inspect every task against the [Next-Action Quality standard](../../clarify-item/references/next-action-quality.md).
 
-Include all projects and priorities, work and personal domains, subtasks, and waiting-for items. The configured project-review scope in section 2.2 does not limit this task-quality review. Review existing business tasks without migrating or duplicating them into another store; follow `../../../../AGENTS.md` and the private business action-storage rules for newly captured actions.
+Include all projects and priorities, work and personal domains, subtasks, and waiting-for items. The configured project-review scope in section 2.2 does not limit this task-quality review. Review existing business tasks without migrating or duplicating them into another store; follow the session `AGENTS.md` and the private business action-storage rules for newly captured actions.
 
 Read descriptions, comments, and relevant project context through the `todo` skill before flagging a failure. Batch supporting-context reads where practical. Check parent tasks when a subtask's meaning or availability depends on them.
 

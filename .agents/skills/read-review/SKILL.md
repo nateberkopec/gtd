@@ -7,7 +7,7 @@ description: Use the configured Read/review service to save reading material, in
 
 ## Resolve the Service
 
-Read the Read/review service binding in `user-context/services/read-review.md`. Read shared access instructions in `user-context/access.md` first. Follow [Service Conventions](../../../docs/SERVICES.md). The calling workflow decides whether material belongs here.
+Read the Read/review service binding in GTD context `services/read-review.md` (`gtd-context/references/services/read-review.md` or local `user-context/services/read-review.md`). Read shared access instructions in GTD context `access.md` (`gtd-context/references/access.md` or local `user-context/access.md`) first. Follow GTD service conventions (discover exact tools via the configured route, report missing capabilities without switching providers, honor approval gates, and re-fetch to verify mutations). The calling workflow decides whether material belongs here.
 
 ## Save Material
 

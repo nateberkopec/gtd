@@ -11,7 +11,7 @@ Use the capture and existing context to propose:
 
 - **Name:** A concise outcome or verb phrase.
 - **Outcome:** A specific, verifiable end state.
-- **Parent:** Use the `todo` skill to find the appropriate existing parent; reuse current results when available. For this GTD workflow, choose a parent that respects the project-parent restrictions in `user-context/services/todo.md`. Follow the business action-storage binding in `user-context/business-actions.md`, including destination validation; use the Todo service only when no exception applies.
+- **Parent:** Use the `todo` skill to find the appropriate existing parent; reuse current results when available. Respect project-parent restrictions in GTD context `services/todo.md` and business action-storage rules in `business-actions.md` (under `gtd-context/references/` or local `user-context/`); use the Todo service only when no exception applies.
 - **First next action:** An available, concrete action meeting the [Next-Action Quality standard](../clarify-item/references/next-action-quality.md).
 - **Context and priority:** Use `assign-context`; before assigning priority or timing, read [Priority and Deadline Policy](../process-inbox/references/priority-and-deadline-policy.md).
 - **Supporting material:** Preserve supplied links and relevant notes.
@@ -22,7 +22,7 @@ Additional planning is optional. Keep later dependent steps in project support r
 
 ## 2. Present and Resolve the Proposal
 
-During inbox processing, include the complete project proposal in the current batch. Resolve genuine ambiguity before requesting acceptance. Follow the review authorization policy in `../../../AGENTS.md`; approval covers the displayed project, outcome, and action together rather than requiring a separate question for each field.
+During inbox processing, include the complete project proposal in the current batch. Resolve genuine ambiguity before requesting acceptance. Follow the review authorization policy in the session `AGENTS.md`; approval covers the displayed project, outcome, and action together rather than requiring a separate question for each field.
 
 Example:
 

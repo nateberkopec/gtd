@@ -1,6 +1,6 @@
 # Decision Tree
 
-Use these steps to form a proposal from the information already supplied. The questions are conditional prompts, not a mandatory interview. Ask only when missing information materially changes the disposition; preserve the configured one-at-a-time capture handling in `process-inbox`. Apply requested or accepted changes under the review authorization policy in `../../../../AGENTS.md`.
+Use these steps to form a proposal from the information already supplied. The questions are conditional prompts, not a mandatory interview. Ask only when missing information materially changes the disposition; preserve the configured one-at-a-time capture handling in `process-inbox`. Apply requested or accepted changes under the review authorization policy in the session `AGENTS.md`.
 
 ### Step 1: Understand the Item
 
@@ -8,7 +8,7 @@ First, ensure you understand what the item is. If the item description is vague,
 
 > "Can you tell me more about '[ITEM]'? What is this about?"
 
-**For image files:** Display the image using the filesystem handling in `user-context/local-tools.md` before proceeding.
+**For image files:** Display the image using the filesystem handling in GTD context `local-tools.md` (`gtd-context/references/local-tools.md` or local `user-context/local-tools.md`) before proceeding.
 
 ### Step 2: Is It Actionable?
 
@@ -18,7 +18,7 @@ Ask yourself (or confirm with user):
 
 **If NO (not actionable):**
 - **Trash**: No longer needed or relevant → Delete it
-- **Reference**: Might be useful later → Follow `../../filesystem-reference/SKILL.md` for destination selection: existing files default to the reference root in `user-context/profile.md`, non-file reference notes to the Notes service through the `notes` skill, and read/review URLs to the Read/review service. Honor an explicitly requested destination.
+- **Reference**: Might be useful later → Follow `../../filesystem-reference/SKILL.md` for destination selection: existing files default to the reference root in GTD context `profile.md` (`gtd-context/references/profile.md` or local `user-context/profile.md`), non-file reference notes to the Notes service through the `notes` skill, and read/review URLs to the Read/review service. Honor an explicitly requested destination.
 - **Someday/Maybe**: Interesting but not committed → Add to the Notes service with `#somedaymaybe` through the `notes` skill
 
 Routing questions:
